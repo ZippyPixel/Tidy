@@ -27,10 +27,13 @@
     "clearSearch": "লেখা মুছুন",
     "suggestions": "পরামর্শ",
     "close": "বন্ধ করুন",
-    "settingsDescription": "থিম, তাপমাত্রার একক ও ভাষা",
+    "settingsDescription": "থিম, তাপমাত্রার একক, অবস্থান ও ভাষা",
     "submitSearch": "এই শহরের আবহাওয়া দেখুন",
     "about": "টাইডি সম্পর্কে",
-    "home": "টাইডি হোম"
+    "home": "টাইডি হোম",
+    "preciseLocation": "সঠিক অবস্থান",
+    "preciseLocationOn": "আপনার ডিভাইসের অবস্থান ব্যবহার হচ্ছে",
+    "preciseLocationOff": "আনুমানিক, আপনার নেটওয়ার্ক থেকে"
   },
   "weather": {
     "currentLocation": "বর্তমান অবস্থান",

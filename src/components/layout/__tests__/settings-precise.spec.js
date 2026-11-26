@@ -1,0 +1,185 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import SettingsPanel from '@/components/layout/SettingsPanel.vue'
+import { activeI18n } from '@/i18n'
+import useLocationStore from '@/stores/location'
+import useWeatherStore from '@/stores/weather'
+import fixture from '@/utils/__tests__/fixtures/weatherapi-forecast.json'
+
+const i18n = activeI18n()
+const IP = { lat: 51.5074, lon: -0.1278, source: 'ip' }
+
+let wrapper
+let pinia
+
+function stubGeo({ allow = true, permission = 'prompt', position = [40.71284, -74.00601] } = {}) {
+  const geolocation = {
+    getCurrentPosition: vi.fn((ok, fail) => {
+      if (allow) ok({ coords: { latitude: position[0], longitude: position[1] } })
+      else fail({ code: 1, message: 'denied' })
+    })
+  }
+  const permissions = { query: vi.fn(async () => ({ state: permission })) }
+  vi.stubGlobal('navigator', { ...navigator, geolocation, permissions })
+  return { geolocation, permissions }
+}
+
+const cookies = () =>
+  Object.fromEntries(
+    document.cookie
+      .split('; ')
+      .filter(Boolean)
+      .map((c) => c.split('='))
+  )
+
+function clearCookies() {
+  for (const name of Object.keys(cookies())) document.cookie = `${name}=; path=/; max-age=0`
+}
+
+const forecastQueries = () =>
+  globalThis.$fetch.mock.calls.filter(([url]) => url === '/api/forecast').map(([, o]) => o.query.q)
+
+function mountPanel(initial = {}) {
+  const location = useLocationStore(pinia)
+  location.setInitial({ fallback: IP, ...initial })
+  wrapper = mount(SettingsPanel, { global: { plugins: [pinia, i18n] } })
+  return location
+}
+
+const switchState = () => wrapper.find('[data-precise-switch]').attributes('data-state')
+
+beforeEach(() => {
+  pinia = createPinia()
+  setActivePinia(pinia)
+  clearCookies()
+  globalThis.$fetch = vi.fn(async () => fixture)
+})
+
+afterEach(() => {
+  wrapper?.unmount()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+describe('Settings → Precise location', () => {
+  it('is off by default and labelled', () => {
+    mountPanel()
+    expect(wrapper.text()).toContain('Precise location')
+    expect(switchState()).toBe('unchecked')
+  })
+
+  it('on: asks for the position, loads it and saves it rounded to 2 decimals', async () => {
+    const { geolocation } = stubGeo()
+    const location = mountPanel()
+    await wrapper.find('[data-precise-row]').trigger('click')
+    await flushPromises()
+    expect(geolocation.getCurrentPosition).toHaveBeenCalledTimes(1)
+    expect(location.precise).toBe(true)
+    expect(switchState()).toBe('checked')
+    expect(forecastQueries()).toEqual(['40.71284,-74.00601'])
+    expect(cookies()['tidy-precise']).toBe('1')
+    expect(decodeURIComponent(cookies()['tidy-coords'])).toBe('40.71,-74.01')
+    expect(wrapper.find('[data-precise-error]').exists()).toBe(false)
+  })
+
+  it('denied: switches back off and shows the location error', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    stubGeo({ allow: false })
+    const location = mountPanel()
+    await wrapper.find('[data-precise-row]').trigger('click')
+    await flushPromises()
+    expect(location.precise).toBe(false)
+    expect(switchState()).toBe('unchecked')
+    expect(wrapper.find('[data-precise-error]').text()).toBe('Unable to retrieve your location')
+    expect(cookies()['tidy-precise']).toBe('0')
+    expect(cookies()['tidy-coords']).toBeUndefined()
+    expect(forecastQueries()).toEqual([])
+  })
+
+  it('off: forgets the saved position and goes back to the IP place', async () => {
+    const { geolocation } = stubGeo()
+    document.cookie = 'tidy-precise=1; path=/'
+    document.cookie = 'tidy-coords=40.71%2C-74.01; path=/'
+    const location = mountPanel({ precise: true, saved: { lat: 40.71, lon: -74.01 } })
+    expect(switchState()).toBe('checked')
+    await wrapper.find('[data-precise-row]').trigger('click')
+    await flushPromises()
+    expect(location.precise).toBe(false)
+    expect(location.saved).toBeNull()
+    expect(switchState()).toBe('unchecked')
+    expect(cookies()['tidy-precise']).toBe('0')
+    expect(cookies()['tidy-coords']).toBeUndefined()
+    expect(forecastQueries()).toEqual(['51.5074,-0.1278'])
+    expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
+  })
+})
+
+describe('a later visit with Precise location on (app.vue → checkPermission)', () => {
+  const saved = { lat: 40.71, lon: -74.01 }
+
+  async function visit(permission, position) {
+    const geo = stubGeo({ permission, position })
+    const location = mountPanel({ precise: true, saved, source: 'precise' })
+    // the server rendered the saved place
+    await useWeatherStore(pinia).getWeatherByCoords(saved.lat, saved.lon)
+    globalThis.$fetch.mockClear()
+    await location.checkPermission()
+    await flushPromises()
+    return { location, ...geo }
+  }
+
+  it('revoked (denied): turns the toggle off and falls back, without prompting', async () => {
+    const { location, geolocation } = await visit('denied')
+    expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
+    expect(location.precise).toBe(false)
+    expect(switchState()).toBe('unchecked')
+    expect(forecastQueries()).toEqual(['51.5074,-0.1278'])
+  })
+
+  it('granted: refreshes the position silently', async () => {
+    const { location, geolocation } = await visit('granted', [40.75, -73.99])
+    expect(geolocation.getCurrentPosition).toHaveBeenCalledTimes(1)
+    expect(location.precise).toBe(true)
+    expect(location.saved).toEqual({ lat: 40.75, lon: -73.99 })
+    expect(decodeURIComponent(cookies()['tidy-coords'])).toBe('40.75,-73.99')
+    expect(forecastQueries()).toEqual(['40.75,-73.99'])
+  })
+
+  it('granted but not moved: no refetch', async () => {
+    await visit('granted', [40.7101, -74.0099])
+    expect(forecastQueries()).toEqual([])
+  })
+
+  it('prompt: never asks on load and keeps the saved place', async () => {
+    const { location, geolocation } = await visit('prompt')
+    expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
+    expect(location.precise).toBe(true)
+    expect(forecastQueries()).toEqual([])
+  })
+
+  it('does nothing when Precise location is off', async () => {
+    const { permissions, geolocation } = stubGeo({ permission: 'granted' })
+    const location = mountPanel()
+    await location.checkPermission()
+    expect(permissions.query).not.toHaveBeenCalled()
+    expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
+  })
+})
+
+describe('the header locate button with Precise location on', () => {
+  it('updates the saved position', async () => {
+    stubGeo({ position: [23.78, 90.36] })
+    const location = mountPanel({ precise: true, saved: { lat: 40.71, lon: -74.01 } })
+    await useWeatherStore(pinia).detectUserLocation()
+    expect(location.saved).toEqual({ lat: 23.78, lon: 90.36 })
+  })
+
+  it('saves nothing when it is off', async () => {
+    stubGeo({ position: [23.78, 90.36] })
+    const location = mountPanel()
+    await useWeatherStore(pinia).detectUserLocation()
+    expect(location.saved).toBeNull()
+    expect(cookies()['tidy-coords']).toBeUndefined()
+  })
+})

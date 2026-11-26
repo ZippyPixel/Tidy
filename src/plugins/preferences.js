@@ -12,6 +12,13 @@ import usePrayerStore from '@/stores/prayer'
 import useWearStore from '@/stores/wear'
 import useThemeStore from '@/stores/theme'
 import useLocaleStore from '@/stores/locale'
+import useLocationStore from '@/stores/location'
+import {
+  COORDS_COOKIE_KEY,
+  PRECISE_COOKIE_KEY,
+  parseCoordsCookie,
+  parsePreciseCookie
+} from '@/utils/startPlace'
 
 // Runs on both server and client before the app renders, so the very first paint
 // already has the right language and theme. Replaces the localStorage reads that
@@ -38,6 +45,11 @@ export default defineNuxtPlugin((nuxtApp) => {
     )
   )
   useWearStore(nuxtApp.$pinia).setInitial(parseWearCookie(useCookie(WEAR_COOKIE_KEY).value))
+
+  // Precise location: on only with a saved position to start from (plugins/startPlace.js)
+  const saved = parseCoordsCookie(useCookie(COORDS_COOKIE_KEY).value)
+  const precise = parsePreciseCookie(useCookie(PRECISE_COOKIE_KEY).value) && !!saved
+  useLocationStore(nuxtApp.$pinia).setInitial({ precise, saved: precise ? saved : null })
 
   if (themeCookie.value === 'dark' || themeCookie.value === 'light') {
     themeStore.setInitialTheme(themeCookie.value === 'dark')

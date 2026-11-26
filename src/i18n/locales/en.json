@@ -27,10 +27,13 @@
     "clearSearch": "Clear search",
     "suggestions": "Suggestions",
     "close": "Close",
-    "settingsDescription": "Theme, temperature unit and language",
+    "settingsDescription": "Theme, temperature unit, location and language",
     "submitSearch": "Show weather for this city",
     "about": "About Tidy",
-    "home": "Tidy home"
+    "home": "Tidy home",
+    "preciseLocation": "Precise location",
+    "preciseLocationOn": "Using your device location",
+    "preciseLocationOff": "Approximate, from your network"
   },
   "weather": {
     "currentLocation": "Current Location",
