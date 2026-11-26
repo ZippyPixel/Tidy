@@ -6,6 +6,7 @@ import useUnitStore from '@/stores/unit'
 import { currentLocale } from '@/i18n'
 import { hourlyWindow, normalizeHour } from '@/utils/hourly'
 import { zoneOffsetMs } from '@/utils/astro'
+import useLocationStore from '@/stores/location'
 
 export default defineStore('weather', {
   state: () => ({
@@ -67,6 +68,7 @@ export default defineStore('weather', {
     }
   },
   actions: {
+    // the header's "Get current location" button: a click, so it may prompt
     async detectUserLocation() {
       this.locating = true
       try {
@@ -89,6 +91,9 @@ export default defineStore('weather', {
           async (position) => {
             const { latitude, longitude } = position.coords
             this.userLocation = { latitude, longitude }
+            this.locationError = null
+            // with Precise location on, this is the new saved position too
+            useLocationStore().rememberPosition(latitude, longitude)
             try {
               await this.getWeatherByCoords(latitude, longitude)
               resolve()
