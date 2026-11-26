@@ -53,7 +53,8 @@
     "low": "সর্বনিম্ন",
     "high": "সর্বোচ্চ",
     "nowBetween": "এখন, দিনের সর্বনিম্ন ও সর্বোচ্চের মাঝে",
-    "uvUnavailable": "ইউভি সূচক পাওয়া যায়নি"
+    "uvUnavailable": "ইউভি সূচক পাওয়া যায়নি",
+    "approximate": "আনুমানিক"
   },
   "forecast": {
     "dayCount": "{count} দিনের পূর্বাভাস | {count} দিনের পূর্বাভাস"
@@ -393,7 +394,9 @@
       "kmFrom": "{place} থেকে {km} কিমি",
       "timesIn": "সময় {zone} অনুযায়ী (UTC{offset})",
       "nowLocal": "স্থানীয় সময় {time} · {day}",
-      "nowHere": "{time} · {day}"
+      "nowHere": "{time} · {day}",
+      "approximate": "আনুমানিক অবস্থান",
+      "usePrecise": "সঠিক অবস্থান ব্যবহার করুন"
     },
     "chart": {
       "title": "জোয়ার-ভাটার চার্ট",

@@ -19,6 +19,13 @@
         >
           {{ location || '—' }}
         </h1>
+        <!-- the place is an IP guess: a quiet note, Settings → Precise location fixes it -->
+        <span
+          v-if="approximate"
+          data-approximate
+          class="text-[13px] font-medium leading-4 text-muted-foreground"
+          :title="$t('header.preciseLocationOff')"
+        >{{ $t('weather.approximate') }}</span>
         <span class="text-[15px] text-muted-foreground">{{ day }}</span>
       </div>
     </div>
@@ -29,6 +36,7 @@
 <script>
 import { mapState } from 'pinia'
 import useWeatherStore from '@/stores/weather'
+import useLocationStore from '@/stores/location'
 import { Skeleton } from '@/components/ui/skeleton'
 import ShareButton from '@/components/share/ShareButton.vue'
 import { useWeatherSkeleton } from '@/composables/useSkeletonGate'
@@ -40,7 +48,8 @@ export default {
     return useWeatherSkeleton()
   },
   computed: {
-    ...mapState(useWeatherStore, ['location', 'day'])
+    ...mapState(useWeatherStore, ['location', 'day']),
+    ...mapState(useLocationStore, ['approximate'])
   }
 }
 </script>

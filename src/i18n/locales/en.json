@@ -53,7 +53,8 @@
     "low": "Low",
     "high": "High",
     "nowBetween": "Now, between the day’s low and high",
-    "uvUnavailable": "UV index not available"
+    "uvUnavailable": "UV index not available",
+    "approximate": "Approximate"
   },
   "forecast": {
     "dayCount": "{count} Day Forecast | {count} Days Forecast"
@@ -393,7 +394,9 @@
       "kmFrom": "{km} km from {place}",
       "timesIn": "Times in {zone} (UTC{offset})",
       "nowLocal": "{time} local time · {day}",
-      "nowHere": "{time} · {day}"
+      "nowHere": "{time} · {day}",
+      "approximate": "Approximate location",
+      "usePrecise": "Use precise location"
     },
     "chart": {
       "title": "Tide chart",
