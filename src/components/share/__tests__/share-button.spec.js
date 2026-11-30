@@ -5,7 +5,6 @@ import { createPinia, setActivePinia } from 'pinia'
 import ShareButton from '@/components/share/ShareButton.vue'
 import LocationHeading from '@/components/weather/LocationHeading.vue'
 import { activeI18n } from '@/i18n'
-import useShareStore from '@/stores/share'
 import useWeatherStore from '@/stores/weather'
 import fixture from '@/utils/__tests__/fixtures/weatherapi-forecast.json'
 
@@ -15,17 +14,19 @@ function setup(component, props = {}) {
   const pinia = createPinia()
   setActivePinia(pinia)
   const wrapper = mount(component, { props, global: { plugins: [pinia, i18n] } })
-  return { wrapper, share: useShareStore() }
+  return { wrapper }
 }
 
 describe('share entry points', () => {
-  it('opens the composer on the moment of where it is', async () => {
-    const { wrapper, share } = setup(ShareButton, { variant: 'icon', origin: 'tides' })
+  it('links to the share page on the moment of where it is', () => {
+    const { wrapper } = setup(ShareButton, { variant: 'icon', origin: 'tides' })
+    expect(wrapper.element.tagName).toBe('A')
+    expect(wrapper.attributes('href')).toBe('/share?m=beach')
     expect(wrapper.attributes('aria-label')).toBe('Share the tide')
-    await wrapper.trigger('click')
-    expect(share.open).toBe(true)
-    expect(share.origin).toBe('tides')
-    expect(share.everOpened).toBe(true)
+    expect(wrapper.attributes('aria-haspopup')).toBeUndefined()
+    expect(setup(ShareButton).wrapper.attributes('href')).toBe('/share?m=today')
+    expect(setup(ShareButton, { origin: 'sky' }).wrapper.attributes('href')).toBe('/share?m=sky')
+    expect(setup(ShareButton, { origin: 'wear' }).wrapper.attributes('href')).toBe('/share?m=outfit')
   })
 
   it('reads "Share", and "Share today" from md', () => {
@@ -47,10 +48,7 @@ describe('share entry points', () => {
     expect(wrapper.find('[data-share-button]').exists()).toBe(true)
   })
 
-  it('falls back to the dashboard for an unknown origin', () => {
-    setActivePinia(createPinia())
-    const share = useShareStore()
-    share.openShare('nowhere')
-    expect(share.origin).toBe('dashboard')
+  it('falls back to Today for an unknown origin', () => {
+    expect(setup(ShareButton, { origin: 'nowhere' }).wrapper.attributes('href')).toBe('/share?m=today')
   })
 })

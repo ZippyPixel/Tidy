@@ -1260,8 +1260,8 @@
       "change": "Change",
       "remove": "Remove",
       "meta": "{size} MB · on this device",
-      "taken": "Weather from when it was taken",
-      "takenHint": "{when} · tides, sun and moon for that moment",
+      "taken": "Use the photo's time",
+      "takenHint": "{when}: tides, sun and moon for that moment",
       "noWeather": "No weather on record for then, so the weather lines and details are hidden.",
       "needed": "Choose a photo first."
     },
@@ -1375,7 +1375,8 @@
       "stickerCopiedBody": "Open a story in Instagram, tap and hold on your photo, then Paste. Pinch to size it.",
       "sentWith": "Sent with the image",
       "another": "Make another",
-      "close": "Done"
+      "close": "Done",
+      "keepEditing": "Keep editing"
     },
     "text": {
       "today": "Today's weather in {place}, made with TIDY.",
@@ -1449,7 +1450,92 @@
         "tide": "Tide",
         "wear": "What to wear"
       },
-      "label": "{name}, {what}. {w} by {h}, column {col}, row {row}."
+      "label": "{name}, {what}. {w} by {h}, column {col}, row {row}.",
+      "start": "Start from",
+      "clear": "Clear card",
+      "hintPhone": "Tap a widget to put it on the card, or a ticked one to take it off. Hold and drag one to place it exactly.",
+      "hintComputer": "Click a widget to add it, or drag it onto the card. Ticked widgets are on the card: click to remove.",
+      "groups": {
+        "basics": "Basics",
+        "weather": "Weather",
+        "sky": "Sun and moon",
+        "more": "More"
+      },
+      "tileOn": "{name}, {w} by {h}, on the card. Activate to remove",
+      "tileOff": "{name}, {w} by {h}. Activate to add",
+      "titleLocationOff": "Location is off in Settings",
+      "titleOnPhone": "On the card: tap to take it off",
+      "titleOnComputer": "On the card: click to remove",
+      "titleAddPhone": "Tap to add, or hold and drag",
+      "titleAddComputer": "Click to add, or drag onto the card"
+    },
+    "page": {
+      "headTitle": "Share",
+      "subtitle": "Drag widgets around the card, then share it.",
+      "back": "Back",
+      "done": "Done",
+      "grid": "Grid",
+      "gridLabel": "Show the grid",
+      "safeZonesLabel": "Show Instagram's safe zones",
+      "editLabel": "Edit the card",
+      "widgets": "Widgets",
+      "settings": "Settings",
+      "settingsDescription": "Background, size, location and the TIDY link.",
+      "loading": "Loading the card…",
+      "saveImage": "Save image",
+      "copySticker": "Copy sticker",
+      "exportSize": {
+        "story": "1080 × 1920",
+        "post": "1080 × 1350",
+        "square": "1080 × 1080",
+        "sticker": "Transparent PNG"
+      }
+    },
+    "toast": {
+      "undo": "Undo",
+      "added": "Added {name}",
+      "removed": "Removed {name}",
+      "back": "{name} is back",
+      "noRoom": "No room for {name}. Remove a widget first.",
+      "cleared": "Cleared the card",
+      "dropped": "{names} didn't fit, so it is back in Widgets",
+      "droppedMany": "{names} didn't fit, so they are back in Widgets",
+      "startedOver": "Started over from {moment}",
+      "hintTap": "Drag to move. Drop on the trash to remove.",
+      "hintKeys": "Arrow keys move it. Delete removes it."
+    },
+    "announce": {
+      "added": "Added {name}, column {col}, row {row}",
+      "moved": "Moved {name}, column {col}, row {row}",
+      "cantMove": "{name} can't move there"
+    },
+    "settings": {
+      "background": "Background",
+      "lookHint": {
+        "sky": "Your sky, now",
+        "photo": "Pick one",
+        "photoChosen": "Your photo",
+        "sticker": "No background"
+      },
+      "ink": {
+        "white": "White ink",
+        "dark": "Dark ink"
+      },
+      "sizeHint": {
+        "story": "Instagram and WhatsApp stories · 1080 × 1920",
+        "post": "Feed posts · 1080 × 1350",
+        "square": "Anywhere square · 1080 × 1080",
+        "sticker": "A transparent PNG, cropped to your widgets: paste it onto your own story."
+      },
+      "location": "Location",
+      "off": "Off",
+      "placeHint": {
+        "city": "Your city on the card. The link is rounded to about 1 km.",
+        "region": "Region and country on the card. The link is rounded to about 10 km.",
+        "off": "No place on the card, and the link opens TIDY without one."
+      },
+      "linkHint": "{site} on the card and in the message, so friends can open this weather.",
+      "note": "TIDY draws the card on this device. Your photo is never uploaded, and the image holds only what you see on it."
     }
   }
 }

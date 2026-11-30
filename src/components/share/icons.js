@@ -26,6 +26,11 @@ export const SHARE_ICONS = {
   copy: 'M9 9h10v12H9z M5 15V3h10',
   check: 'M20 6 9 17l-5-5',
   back: 'm15 18-6-6 6-6',
+  arrowBack: 'M19 12H5 M12 19l-7-7 7-7',
+  grid: 'M4 4h16v16H4z M4 10h16 M4 15h16 M10 4v16 M15 4v16',
+  widgets: 'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M17 14v6 M14 17h6',
+  settings: 'M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6',
+  trash: 'M3 6h18 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6 M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M10 11v6 M14 11v6',
   close: 'M18 6 6 18 M6 6l12 12',
   guides: 'M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2',
   shield: 'M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z M9 12l2 2 4-4'
@@ -44,5 +49,3 @@ export const CONDITION_GLYPHS = {
   night: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z',
   nightPartly: 'M13 16a3 3 0 1 1 0 6H7a5 5 0 1 1 4.9-6Z M10.1 9A6 6 0 0 1 16 4a4 4 0 0 0 6 6 6 6 0 0 1-3 5.2'
 }
-
-export const MOMENT_ICONS = { today: SHARE_ICONS.today, beach: SHARE_ICONS.tide, sky: SHARE_ICONS.moon, outfit: SHARE_ICONS.wear }
