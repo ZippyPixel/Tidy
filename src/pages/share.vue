@@ -11,25 +11,58 @@
       </button>
       <span aria-hidden="true" class="hidden h-6 w-px flex-none bg-border md:block" />
       <div class="flex min-w-0 flex-1 flex-col gap-px">
-        <h1 class="truncate text-[17px] font-semibold leading-6 tracking-[-0.01em] md:text-lg">{{ title }}</h1>
-        <span class="hidden truncate text-[13px] leading-[18px] text-muted-foreground md:block">{{ $t('share.page.subtitle') }}</span>
+        <h1 class="truncate text-[17px] font-semibold leading-6 tracking-[-0.01em] md:text-lg">
+          {{ title }}
+        </h1>
+        <span class="hidden truncate text-[13px] leading-[18px] text-muted-foreground md:block">{{
+          $t('share.page.subtitle')
+        }}</span>
       </div>
       <!-- phones: the view toggles live up here -->
       <div class="share-fade-drag flex flex-none items-center gap-0.5 md:hidden">
-        <button type="button" class="share-icon-toggle" :aria-pressed="String(grid)" :aria-label="$t('share.page.gridLabel')" :title="$t('share.page.gridLabel')" @click="grid = !grid">
+        <button
+          type="button"
+          class="share-icon-toggle"
+          :aria-pressed="String(grid)"
+          :aria-label="$t('share.page.gridLabel')"
+          :title="$t('share.page.gridLabel')"
+          @click="grid = !grid"
+        >
           <ShareIcon name="grid" :size="18" :stroke-width="1.8" />
         </button>
-        <button v-if="canGuide" type="button" class="share-icon-toggle" :aria-pressed="String(guides)" :aria-label="$t('share.page.safeZonesLabel')" :title="$t('share.page.safeZonesLabel')" @click="guides = !guides">
+        <button
+          v-if="canGuide"
+          type="button"
+          class="share-icon-toggle"
+          :aria-pressed="String(guides)"
+          :aria-label="$t('share.page.safeZonesLabel')"
+          :title="$t('share.page.safeZonesLabel')"
+          @click="guides = !guides"
+        >
           <ShareIcon name="guides" :size="18" :stroke-width="2" />
         </button>
       </div>
       <!-- computers: the two actions -->
       <div class="share-dim-drag hidden flex-none items-center gap-2 md:flex">
-        <button type="button" class="share-btn share-btn-secondary h-10 px-4 text-sm" :disabled="!ready" @click="run(buttons.secondary)">
-          <ShareIcon :name="iconFor(buttons.secondary)" :size="18" :stroke-width="2" />{{ labelFor(buttons.secondary) }}
+        <button
+          type="button"
+          class="share-btn share-btn-secondary h-10 px-4 text-sm"
+          :disabled="!ready"
+          @click="run(buttons.secondary)"
+        >
+          <ShareIcon :name="iconFor(buttons.secondary)" :size="18" :stroke-width="2" />{{
+            labelFor(buttons.secondary)
+          }}
         </button>
-        <button type="button" class="share-btn share-btn-primary h-10 px-[18px] text-sm" :disabled="!ready" @click="run(buttons.primary)">
-          <ShareIcon :name="iconFor(buttons.primary)" :size="18" :stroke-width="2" />{{ labelFor(buttons.primary) }}
+        <button
+          type="button"
+          class="share-btn share-btn-primary h-10 px-[18px] text-sm"
+          :disabled="!ready"
+          @click="run(buttons.primary)"
+        >
+          <ShareIcon :name="iconFor(buttons.primary)" :size="18" :stroke-width="2" />{{
+            labelFor(buttons.primary)
+          }}
         </button>
       </div>
     </header>
@@ -38,7 +71,13 @@
     <main class="share-stage" :style="{ '--ratio': ratio }">
       <div class="share-card-col">
         <ClientOnly>
-          <div v-if="!showSkeleton" ref="cardWrap" data-vaul-no-drag class="share-card-wrap" :class="fadeClass">
+          <div
+            v-if="!showSkeleton"
+            ref="cardWrap"
+            data-vaul-no-drag
+            class="share-card-wrap"
+            :class="fadeClass"
+          >
             <ShareCard
               ref="card"
               v-bind="cardProps"
@@ -59,30 +98,55 @@
           </div>
           <template #fallback>
             <div class="share-card-wrap">
-              <Skeleton class="h-full w-full rounded-none" :style="{ aspectRatio: `1 / ${ratio}` }" />
+              <Skeleton
+                class="h-full w-full rounded-none"
+                :style="{ aspectRatio: `1 / ${ratio}` }"
+              />
             </div>
           </template>
         </ClientOnly>
         <div class="share-dim-drag hidden h-12 flex-none items-center justify-center gap-2 md:flex">
-          <button type="button" class="share-bar-toggle" :aria-pressed="String(grid)" @click="grid = !grid">
+          <button
+            type="button"
+            class="share-bar-toggle"
+            :aria-pressed="String(grid)"
+            @click="grid = !grid"
+          >
             <ShareIcon name="grid" :size="16" :stroke-width="1.8" />{{ $t('share.page.grid') }}
           </button>
-          <button v-if="canGuide" type="button" class="share-bar-toggle" :aria-pressed="String(guides)" @click="guides = !guides">
+          <button
+            v-if="canGuide"
+            type="button"
+            class="share-bar-toggle"
+            :aria-pressed="String(guides)"
+            @click="guides = !guides"
+          >
             <ShareIcon name="guides" :size="16" :stroke-width="2" />{{ $t('share.safeZones') }}
           </button>
-          <span class="ml-1.5 whitespace-nowrap text-xs tabular-nums leading-4 text-muted-foreground">{{ $t(`share.page.exportSize.${sticker ? 'sticker' : format}`) }}</span>
+          <span
+            class="ml-1.5 whitespace-nowrap text-xs tabular-nums leading-4 text-muted-foreground"
+            >{{ $t(`share.page.exportSize.${sticker ? 'sticker' : format}`) }}</span
+          >
         </div>
         <ShareToast :toast="toast" @undo="runUndo" />
       </div>
       <p v-if="message" role="status" class="share-message">{{ message }}</p>
-      <p v-else class="sr-only" role="status">{{ busy ? $t('share.actions.making') : showSkeleton ? $t('share.page.loading') : '' }}</p>
+      <p v-else class="sr-only" role="status">
+        {{ busy ? $t('share.actions.making') : showSkeleton ? $t('share.page.loading') : '' }}
+      </p>
     </main>
 
     <ClientOnly>
       <!-- md: one column with Widgets | Settings tabs; lg+: both columns -->
       <template v-if="isMd">
         <div class="share-tabs share-dim-drag">
-          <SegmentedControl v-model="tab" kind="tabs" full-width :options="tabOptions" :aria-label="$t('share.page.editLabel')" />
+          <SegmentedControl
+            v-model="tab"
+            kind="tabs"
+            full-width
+            :options="tabOptions"
+            :aria-label="$t('share.page.editLabel')"
+          />
         </div>
         <section
           class="share-col share-col-left share-dim-drag"
@@ -90,7 +154,9 @@
           aria-labelledby="share-widgets-title"
         >
           <h2 id="share-widgets-title" class="share-col-head">{{ $t('share.page.widgets') }}</h2>
-          <div class="tidy-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 pb-7 pt-[18px]">
+          <div
+            class="tidy-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 pb-7 pt-[18px]"
+          >
             <ShareWidgetsPanel v-bind="widgetsProps" v-on="widgetsEvents" />
           </div>
         </section>
@@ -100,7 +166,9 @@
           aria-labelledby="share-settings-title"
         >
           <h2 id="share-settings-title" class="share-col-head">{{ $t('share.page.settings') }}</h2>
-          <div class="tidy-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 pb-7 pt-[18px]">
+          <div
+            class="tidy-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 pb-7 pt-[18px]"
+          >
             <ShareSettingsPanel v-bind="settingsProps" v-on="settingsEvents" />
           </div>
         </section>
@@ -109,7 +177,11 @@
       <!-- phones: the tools and the two actions, under the thumb -->
       <template v-else>
         <footer class="share-foot share-fade-drag">
-          <div role="toolbar" :aria-label="$t('share.page.editLabel')" class="flex flex-none gap-0.5">
+          <div
+            role="toolbar"
+            :aria-label="$t('share.page.editLabel')"
+            class="flex flex-none gap-0.5"
+          >
             <button
               v-for="tl in tools"
               :key="tl"
@@ -119,7 +191,9 @@
               :aria-expanded="String(sheet === tl)"
               @click="openSheet(tl)"
             >
-              <ShareIcon :name="tl" :size="22" :stroke-width="1.8" /><span>{{ $t(`share.page.${tl}`) }}</span>
+              <ShareIcon :name="tl" :size="22" :stroke-width="1.8" /><span>{{
+                $t(`share.page.${tl}`)
+              }}</span>
             </button>
           </div>
           <button
@@ -132,8 +206,15 @@
           >
             <ShareIcon :name="iconFor(buttons.secondary)" :size="20" :stroke-width="2" />
           </button>
-          <button type="button" class="share-btn share-btn-primary h-12 min-w-0 flex-1 px-4" :disabled="!ready" @click="run(buttons.primary)">
-            <ShareIcon :name="iconFor(buttons.primary)" :size="18" :stroke-width="2" />{{ labelFor(buttons.primary) }}
+          <button
+            type="button"
+            class="share-btn share-btn-primary h-12 min-w-0 flex-1 px-4"
+            :disabled="!ready"
+            @click="run(buttons.primary)"
+          >
+            <ShareIcon :name="iconFor(buttons.primary)" :size="18" :stroke-width="2" />{{
+              labelFor(buttons.primary)
+            }}
           </button>
         </footer>
         <ShareSheet
@@ -161,43 +242,108 @@
       <!-- after sharing: what happened, and the next step for Instagram -->
       <template v-if="done">
         <div class="share-scrim" @click="done = ''" />
-        <div role="dialog" aria-modal="true" aria-labelledby="share-done-title" class="share-done" @keydown.esc="done = ''">
-          <span aria-hidden="true" class="-mt-2 h-1 w-9 self-center rounded-sm bg-input md:hidden" />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="share-done-title"
+          class="share-done"
+          @keydown.esc="done = ''"
+        >
+          <span
+            aria-hidden="true"
+            class="-mt-2 h-1 w-9 self-center rounded-sm bg-input md:hidden"
+          />
           <div class="flex items-center gap-4">
             <div class="share-done-thumb" :style="{ width: `${thumbWidth}px` }">
               <ShareCard v-bind="cardProps" :pixel-width="thumbWidth" />
             </div>
             <div class="flex min-w-0 flex-col gap-1">
-              <span class="inline-flex items-center gap-1 text-[13px] font-semibold leading-4 text-primary">
-                <ShareIcon name="check" :size="16" :stroke-width="2.4" />{{ $t(`share.done.${done}`) }}
+              <span
+                class="inline-flex items-center gap-1 text-[13px] font-semibold leading-4 text-primary"
+              >
+                <ShareIcon name="check" :size="16" :stroke-width="2.4" />{{
+                  $t(`share.done.${done}`)
+                }}
               </span>
-              <h3 id="share-done-title" class="text-xl font-semibold leading-[26px] [text-wrap:balance]">{{ doneText.title }}</h3>
-              <span class="text-sm leading-5 text-muted-foreground [text-wrap:pretty]">{{ doneText.body }}</span>
+              <h3
+                id="share-done-title"
+                class="text-xl font-semibold leading-[26px] [text-wrap:balance]"
+              >
+                {{ doneText.title }}
+              </h3>
+              <span class="text-sm leading-5 text-muted-foreground [text-wrap:pretty]">{{
+                doneText.body
+              }}</span>
             </div>
           </div>
           <div v-if="done === 'shared'" class="flex flex-col gap-1 rounded-tile bg-muted p-3">
-            <span class="text-xs font-medium leading-4 text-muted-foreground">{{ $t('share.done.sentWith') }}</span>
+            <span class="text-xs font-medium leading-4 text-muted-foreground">{{
+              $t('share.done.sentWith')
+            }}</span>
             <span class="break-words text-sm leading-5">{{ text }}</span>
           </div>
           <div class="flex flex-wrap justify-end gap-2">
-            <button ref="keepEditing" type="button" class="share-btn share-btn-secondary h-11 px-[18px]" @click="done = ''">{{ $t('share.done.keepEditing') }}</button>
-            <button type="button" class="share-btn share-btn-primary h-11 px-[22px]" @click="goBack">{{ $t('share.done.close') }}</button>
+            <button
+              ref="keepEditing"
+              type="button"
+              class="share-btn share-btn-secondary h-11 px-[18px]"
+              @click="done = ''"
+            >
+              {{ $t('share.done.keepEditing') }}
+            </button>
+            <button
+              type="button"
+              class="share-btn share-btn-primary h-11 px-[22px]"
+              @click="goBack"
+            >
+              {{ $t('share.done.close') }}
+            </button>
           </div>
         </div>
       </template>
 
       <!-- the export: the same card at 1080 px with `edit` off, off-screen, captured to a PNG -->
-      <div aria-hidden="true" inert class="pointer-events-none fixed left-[-20000px] top-0" style="width: 1080px">
-        <ShareCard ref="exportCard" v-bind="cardProps" :checker="false" :sky-image="skyImage" :pixel-width="1080" />
+      <div
+        aria-hidden="true"
+        inert
+        class="pointer-events-none fixed left-[-20000px] top-0"
+        style="width: 1080px"
+      >
+        <ShareCard
+          ref="exportCard"
+          v-bind="cardProps"
+          :checker="false"
+          :sky-image="skyImage"
+          :pixel-width="1080"
+        />
       </div>
     </ClientOnly>
 
-    <input ref="file" type="file" accept="image/*" tabindex="-1" aria-hidden="true" class="sr-only" @change="onFile" />
+    <!-- a tile on its way to the card -->
+    <div
+      v-if="chip"
+      aria-hidden="true"
+      class="share-chip-float"
+      :style="{ left: `${chip.x}px`, top: `${chip.y}px` }"
+    >
+      <ShareIcon :name="chip.id" :size="16" :stroke-width="2" />{{ chip.name
+      }}<span class="text-[11px] opacity-70">{{ chip.size }}</span>
+    </div>
+
+    <input
+      ref="file"
+      type="file"
+      accept="image/*"
+      tabindex="-1"
+      aria-hidden="true"
+      class="sr-only"
+      @change="onFile"
+    />
   </div>
 </template>
 
 <script>
-import { markRaw, ref, shallowRef } from 'vue'
+import { getCurrentInstance, markRaw, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMediaQuery } from '@vueuse/core'
 import { mapWritableState } from 'pinia'
@@ -209,6 +355,7 @@ import ShareSheet from '@/components/share/ShareSheet.vue'
 import ShareToast from '@/components/share/ShareToast.vue'
 import ShareWidgetsPanel from '@/components/share/ShareWidgetsPanel.vue'
 import { Skeleton } from '@/components/ui/skeleton'
+import useGridDrag from '@/composables/useGridDrag'
 import useShareData from '@/composables/useShareData'
 import { useWeatherSkeleton } from '@/composables/useSkeletonGate'
 import { currentIntlTag } from '@/i18n'
@@ -216,9 +363,24 @@ import useShareStore from '@/stores/share'
 import useTidesStore from '@/stores/tides'
 import useWeatherStore from '@/stores/weather'
 import { EXPORT_WIDTH, exportHeight, ORIGINS } from '@/utils/share/shareContent'
-import { GRIDS, addWidget, convert, gridKey, removeWidget } from '@/utils/share/shareGrid'
+import {
+  GRIDS,
+  SIZE,
+  addWidget,
+  convert,
+  gridKey,
+  placeWithPush,
+  removeWidget
+} from '@/utils/share/shareGrid'
 import { shareFileName, shareQuery, shareUrl, siteLabel } from '@/utils/share/shareLink'
-import { canShareFiles, copyFile, downloadFile, shareButtons, shareFile, shareText } from '@/utils/share/shareActions'
+import {
+  canShareFiles,
+  copyFile,
+  downloadFile,
+  shareButtons,
+  shareFile,
+  shareText
+} from '@/utils/share/shareActions'
 import { captureCard, paintSvg } from '@/utils/share/capture'
 import { readPhotoTakenAt } from '@/utils/share/photoTime'
 
@@ -234,7 +396,16 @@ const FROM = Object.fromEntries(Object.entries(ORIGINS).map(([origin, moment]) =
 
 export default {
   name: 'SharePage',
-  components: { SegmentedControl, ShareCard, ShareIcon, ShareSettingsPanel, ShareSheet, ShareToast, ShareWidgetsPanel, Skeleton },
+  components: {
+    SegmentedControl,
+    ShareCard,
+    ShareIcon,
+    ShareSettingsPanel,
+    ShareSheet,
+    ShareToast,
+    ShareWidgetsPanel,
+    Skeleton
+  },
   setup() {
     const { t } = useI18n()
     useHead({
@@ -248,8 +419,20 @@ export default {
     const sky = shallowRef(null)
     const share = useShareData({ t, nowMs, takenAt, sky })
     // public runtime config (NUXT_PUBLIC_SITE_URL): the site the card links back to
-    const siteOrigin = typeof useRuntimeConfig === 'function' ? useRuntimeConfig().public?.siteUrl || '' : ''
+    const siteOrigin =
+      typeof useRuntimeConfig === 'function' ? useRuntimeConfig().public?.siteUrl || '' : ''
+    // press, drag and drop on the card and from the tray; the page commits what it settles on
+    const vm = getCurrentInstance()
+    const dragger = useGridDrag({
+      cardEl: () => vm.proxy.$refs.card?.$el || null,
+      grid: () => vm.proxy.G,
+      layout: () => vm.proxy.layout,
+      onStart: (d) => vm.proxy.onDragStart(d),
+      onDrop: (d) => vm.proxy.finishDrag(d)
+    })
     return {
+      drag: dragger.drag,
+      dragger,
       // ≥ md picks the surfaces (columns or drawers) and the actions (download or share)
       isMd: useMediaQuery('(min-width: 768px)'),
       siteOrigin,
@@ -272,8 +455,6 @@ export default {
       toast: null,
       flash: null,
       announce: '',
-      /** a live drag (useGridDrag); null when nothing is in the air */
-      drag: null,
       canShare: false,
       // the export
       blob: null,
@@ -308,12 +489,33 @@ export default {
     layout() {
       return this.store.layoutFor(this.key)
     },
-    /** what the card shows: the layout, or the preview while something is being dragged */
+    /** what the card shows: the layout, or the preview while something is in the air */
     cardLayout() {
-      return this.drag?.preview || this.layout
+      const d = this.drag
+      if (d && d.from === 'card') return d.preview || this.layout
+      if (d && d.over) return d.preview || [...this.layout, { id: d.id, x: d.cx, y: d.cy }]
+      return this.layout
     },
+    /** the lifted widget, the ghost and the trash for the card to draw */
     cardDrag() {
-      return this.drag?.card || null
+      const d = this.drag
+      if (!d || (d.from === 'tray' && !d.over)) return null
+      const card = d.from === 'card'
+      return {
+        id: d.id,
+        left: d.left,
+        top: d.top,
+        trash: card && d.trash,
+        showTrash: card,
+        ghost: d.over && !d.trash ? { x: d.cx, y: d.cy, ok: d.ok } : null
+      }
+    },
+    /** a tile picked up from the tray, before it reaches the card */
+    chip() {
+      const d = this.drag
+      if (!d || d.from !== 'tray' || d.over) return null
+      const [w, h] = SIZE[d.id]
+      return { id: d.id, name: this.name(d.id), size: `${w}×${h}`, x: d.px, y: d.py }
     },
     pristine() {
       return !this.store.layouts[this.key]
@@ -331,7 +533,10 @@ export default {
       return this.$t(`share.title.${FROM[this.moment] || 'dashboard'}`)
     },
     tabOptions() {
-      return ['widgets', 'settings'].map((value) => ({ value, label: this.$t(`share.page.${value}`) }))
+      return ['widgets', 'settings'].map((value) => ({
+        value,
+        label: this.$t(`share.page.${value}`)
+      }))
     },
     linkOrigin() {
       return this.siteOrigin || (typeof window !== 'undefined' ? window.location.origin : '')
@@ -351,7 +556,9 @@ export default {
     },
     placeLabel() {
       if (this.placeMode === 'off') return ''
-      return this.placeMode === 'region' ? this.data.regionName || this.place?.country || '' : this.data.placeName
+      return this.placeMode === 'region'
+        ? this.data.regionName || this.place?.country || ''
+        : this.data.placeName
     },
     cardData() {
       return { ...this.data, placeName: this.placeLabel }
@@ -383,7 +590,12 @@ export default {
     text() {
       // the place goes in the message only when it is on the card
       const onCard = this.layout.some((o) => o.id === 'place')
-      return shareText({ t: this.$t, moment: this.moment, placeName: onCard ? this.placeLabel : '', url: this.url })
+      return shareText({
+        t: this.$t,
+        moment: this.moment,
+        placeName: onCard ? this.placeLabel : '',
+        url: this.url
+      })
     },
     fileName() {
       return shareFileName(this.placeLabel, this.date)
@@ -392,8 +604,17 @@ export default {
       const taken = this.photo?.taken
       if (taken == null) return ''
       const tz = this.weather.coords?.tzId || 'UTC'
-      const day = new Intl.DateTimeFormat(currentIntlTag(), { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' }).format(taken)
-      const time = new Intl.DateTimeFormat(currentIntlTag(), { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(taken)
+      const day = new Intl.DateTimeFormat(currentIntlTag(), {
+        timeZone: tz,
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short'
+      }).format(taken)
+      const time = new Intl.DateTimeFormat(currentIntlTag(), {
+        timeZone: tz,
+        hour: 'numeric',
+        minute: '2-digit'
+      }).format(taken)
       return `${day} · ${time}`
     },
     thumbWidth() {
@@ -402,18 +623,35 @@ export default {
     doneText() {
       const t = this.$t
       if (this.done === 'shared')
-        return { title: t('share.done.sharedTitle'), body: t(this.link ? 'share.done.sharedBody' : 'share.done.sharedBodyNoLink') }
+        return {
+          title: t('share.done.sharedTitle'),
+          body: t(this.link ? 'share.done.sharedBody' : 'share.done.sharedBodyNoLink')
+        }
       if (this.done === 'saved')
-        return { title: t('share.done.savedTitle'), body: t(this.canGuide ? 'share.done.savedBodyStory' : 'share.done.savedBody') }
+        return {
+          title: t('share.done.savedTitle'),
+          body: t(this.canGuide ? 'share.done.savedBodyStory' : 'share.done.savedBody')
+        }
       return this.sticker
         ? { title: t('share.done.stickerCopiedTitle'), body: t('share.done.stickerCopiedBody') }
         : { title: t('share.done.copiedTitle'), body: t('share.done.copiedBody') }
     },
     widgetsProps() {
-      return { layout: this.layout, moment: this.moment, pristine: this.pristine, placeOff: this.placeMode === 'off', phone: this.phone }
+      return {
+        layout: this.layout,
+        moment: this.moment,
+        pristine: this.pristine,
+        placeOff: this.placeMode === 'off',
+        phone: this.phone
+      }
     },
     widgetsEvents() {
-      return { moment: this.pickMoment, clear: this.clearCard, tile: this.pickTile, 'tile-pointerdown': this.onTileDown }
+      return {
+        moment: this.pickMoment,
+        clear: this.clearCard,
+        tile: this.pickTile,
+        'tile-pointerdown': this.onTileDown
+      }
     },
     settingsProps() {
       return {
@@ -487,7 +725,13 @@ export default {
       if (this.sky) return
       try {
         const [A, s] = await Promise.all([import('astronomy-engine'), import('@/utils/sky')])
-        this.sky = markRaw({ A, createSky: s.createSky, dayStart: s.dayStart, dayStartAt: s.dayStartAt, phaseKey: s.phaseKey })
+        this.sky = markRaw({
+          A,
+          createSky: s.createSky,
+          dayStart: s.dayStart,
+          dayStartAt: s.dayStartAt,
+          phaseKey: s.phaseKey
+        })
       } catch {
         // golden hour stays empty and the sun and moon come from the forecast only
       }
@@ -561,7 +805,7 @@ export default {
      * close the drawer first so the result shows on the card. Both have Undo in the toast.
      */
     pickTile(id) {
-      if (this.suppressClick && Date.now() - this.suppressClick < 400) return
+      if (this.dragger.clickSuppressed()) return
       if (id === 'place' && this.placeMode === 'off') return
       if (this.phone) this.closeSheet()
       if (this.layout.some((o) => o.id === id)) {
@@ -599,10 +843,13 @@ export default {
       this.moment = id
       this.store.layouts = {}
       if (edited) {
-        this.showToast(this.$t('share.toast.startedOver', { moment: this.$t(`share.moments.${id}.name`) }), () => {
-          this.moment = prev.moment
-          this.store.layouts = prev.layouts
-        })
+        this.showToast(
+          this.$t('share.toast.startedOver', { moment: this.$t(`share.moments.${id}.name`) }),
+          () => {
+            this.moment = prev.moment
+            this.store.layouts = prev.layouts
+          }
+        )
       }
     },
     /** a new size or look: its own layout, else the current one carried across, else its preset */
@@ -620,13 +867,15 @@ export default {
       if (patch.format) this.format = patch.format
       if (dropped.length) {
         const names = dropped.map((d) => this.name(d)).join(', ')
-        this.showToast(this.$t(dropped.length > 1 ? 'share.toast.droppedMany' : 'share.toast.dropped', { names }))
+        this.showToast(
+          this.$t(dropped.length > 1 ? 'share.toast.droppedMany' : 'share.toast.dropped', { names })
+        )
       }
     },
 
     /* ── the card: a tap only wiggles and says how to move it; nothing is selected ── */
     onWidgetClick(event, id) {
-      if (this.suppressClick && Date.now() - this.suppressClick < 400) return
+      if (this.dragger.clickSuppressed()) return
       // a keyboard "click" (Enter/Space) is handled in onWidgetKey
       if (event.detail === 0) return
       this.tapHint(id, false)
@@ -638,12 +887,84 @@ export default {
       this.say(`${this.name(id)}. ${this.$t('share.toast.hintKeys')}`)
       if (keys) this.focusWidget(id)
     },
-    onWidgetKey() {},
-    onWidgetDown() {},
-    onTileDown() {},
-    onSheetEscape() {},
+    /** arrows move one cell with the push rules, Delete removes, Enter/Space says how */
+    onWidgetKey(event, id) {
+      const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
+        event.key
+      ]
+      if (dir) {
+        event.preventDefault()
+        this.moveBy(id, dir[0], dir[1])
+      } else if (event.key === 'Delete' || event.key === 'Backspace') {
+        event.preventDefault()
+        this.remove(id, { viaKeys: true })
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        this.tapHint(id, true)
+      }
+    },
+    moveBy(id, dx, dy) {
+      const it = this.layout.find((o) => o.id === id)
+      if (!it) return
+      const next = placeWithPush(this.layout, id, it.x + dx, it.y + dy, this.G, it)
+      this.focusWidget(id)
+      if (!next) {
+        this.say(this.$t('share.announce.cantMove', { name: this.name(id) }))
+        return
+      }
+      this.commit(next)
+      this.say(
+        this.$t('share.announce.moved', {
+          name: this.name(id),
+          col: it.x + dx + 1,
+          row: it.y + dy + 1
+        })
+      )
+    },
+    onWidgetDown(event, id) {
+      this.dragger.pressWidget(event, id)
+    },
+    onTileDown(event, id) {
+      this.dragger.pressTile(event, id)
+    },
+    /** a drag began: a tile's drawer steps aside so the whole card is there to drop on */
+    onDragStart(d) {
+      this.toast = null
+      if (d.from === 'tray' && this.phone) this.closeSheet()
+    },
+    finishDrag(d) {
+      const name = this.name(d.id)
+      if (d.from === 'card' && d.trash) {
+        this.remove(d.id)
+        return
+      }
+      if (d.over && d.ok) {
+        const it = d.preview.find((o) => o.id === d.id)
+        const restore = this.restorer()
+        this.commit(d.preview)
+        const where = { name, col: it.x + 1, row: it.y + 1 }
+        if (d.from === 'tray') {
+          this.pop(d.id)
+          this.showToast(this.$t('share.toast.added', { name }), () => {
+            restore()
+            this.say(this.$t('share.toast.removed', { name }))
+          })
+          this.say(this.$t('share.announce.added', where))
+        } else {
+          this.say(this.$t('share.announce.moved', where))
+        }
+        return
+      }
+      if (d.over) this.say(this.$t('share.announce.noRoomThere', { name }))
+    },
+    /** Escape lets go of a drag first; only then does it close the drawer */
+    onSheetEscape(event) {
+      if (this.dragger.isPressing()) event.preventDefault()
+    },
     focusWidget(id) {
-      this.$nextTick(() => this.$refs.cardWrap?.querySelector(`[data-wid="${id}"]`)?.focus({ preventScroll: true }))
+      this.$nextTick(() =>
+        this.$refs.cardWrap?.querySelector(`[data-wid="${id}"]`)?.focus({ preventScroll: true })
+      )
     },
 
     /* ── phone drawers ── */
@@ -651,7 +972,12 @@ export default {
       this.sheet = this.sheet === id ? '' : id
     },
     closeSheet() {
-      const ref = this.sheet === 'widgets' ? this.$refs.widgetsSheet : this.sheet === 'settings' ? this.$refs.settingsSheet : null
+      const ref =
+        this.sheet === 'widgets'
+          ? this.$refs.widgetsSheet
+          : this.sheet === 'settings'
+          ? this.$refs.settingsSheet
+          : null
       if (ref) ref.requestClose()
       else this.sheet = ''
     },
@@ -729,10 +1055,17 @@ export default {
 
     /* ── actions ── */
     iconFor(action) {
-      return { share: 'share', shareSticker: 'share', save: 'save', download: 'save', copy: 'copy' }[action]
+      return {
+        share: 'share',
+        shareSticker: 'share',
+        save: 'save',
+        download: 'save',
+        copy: 'copy'
+      }[action]
     },
     labelFor(action) {
-      if (action === 'copy') return this.$t(this.phone ? 'share.page.copySticker' : 'share.actions.copyImage')
+      if (action === 'copy')
+        return this.$t(this.phone ? 'share.page.copySticker' : 'share.actions.copyImage')
       if (action === 'save') return this.$t('share.page.saveImage')
       return this.$t(`share.actions.${action}`)
     },
@@ -761,7 +1094,9 @@ export default {
           this.done = downloadFile(file)
         }
       } catch {
-        this.message = this.$t(action === 'copy' ? 'share.actions.copyFailed' : 'share.actions.failed')
+        this.message = this.$t(
+          action === 'copy' ? 'share.actions.copyFailed' : 'share.actions.failed'
+        )
       }
     }
   }
@@ -783,9 +1118,7 @@ export default {
   white-space: nowrap;
   outline-color: hsl(var(--ring));
   outline-offset: 2px;
-  transition:
-    background-color 120ms linear,
-    border-color 120ms linear;
+  transition: background-color 120ms linear, border-color 120ms linear;
 }
 .share-chip:hover:enabled {
   background: hsl(var(--foreground) / 0.04);
@@ -837,9 +1170,7 @@ export default {
   white-space: nowrap;
   outline-color: hsl(var(--ring));
   outline-offset: 2px;
-  transition:
-    background-color 160ms,
-    color 160ms;
+  transition: background-color 160ms, color 160ms;
 }
 .share-seg-btn:focus-visible {
   outline-style: solid;
@@ -998,7 +1329,11 @@ export default {
 @media (min-width: 768px) {
   .share-stage {
     padding-top: 12px;
-    background: radial-gradient(110% 80% at 50% 38%, hsl(var(--surface-raised, var(--card))), hsl(var(--muted)));
+    background: radial-gradient(
+      110% 80% at 50% 38%,
+      hsl(var(--surface-raised, var(--card))),
+      hsl(var(--muted))
+    );
   }
 }
 .share-card-col {
@@ -1017,9 +1352,7 @@ export default {
   overflow: hidden;
   border-radius: max(12px, 4cqw);
   line-height: 0;
-  box-shadow:
-    0 1px 2px hsl(220 30% 10% / 0.12),
-    0 16px 40px hsl(220 30% 10% / 0.24);
+  box-shadow: 0 1px 2px hsl(220 30% 10% / 0.12), 0 16px 40px hsl(220 30% 10% / 0.24);
   touch-action: none;
   transition: width 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -1171,6 +1504,25 @@ export default {
 }
 .is-dragging .share-dim-drag {
   opacity: 0.5;
+}
+
+.share-chip-float {
+  position: fixed;
+  z-index: 70;
+  display: flex;
+  height: 36px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px hsl(220 30% 6% / 0.35);
+  pointer-events: none;
+  transform: translate(-50%, -130%);
 }
 
 .share-message {

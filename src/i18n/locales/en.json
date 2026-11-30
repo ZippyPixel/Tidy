@@ -1507,7 +1507,8 @@
     "announce": {
       "added": "Added {name}, column {col}, row {row}",
       "moved": "Moved {name}, column {col}, row {row}",
-      "cantMove": "{name} can't move there"
+      "cantMove": "{name} can't move there",
+      "noRoomThere": "No room there for {name}"
     },
     "settings": {
       "background": "Background",

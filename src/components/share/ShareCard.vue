@@ -84,6 +84,9 @@
         }}</span>
       </div>
 
+      <!-- while dragging: where it will land (white), or no room (red) -->
+      <span v-if="ghostStyle" aria-hidden="true" class="pointer-events-none absolute box-border" :style="ghostStyle" />
+
       <!-- the widgets, each on its cells -->
       <div class="absolute inset-0" :style="layerStyle">
         <div
@@ -327,7 +330,12 @@
         <span v-if="link && site" :style="urlStyle">{{ site }}</span>
       </div>
 
-      <slot name="chrome" />
+      <!-- drop here to remove, like a story sticker -->
+      <div v-if="liveDrag && liveDrag.showTrash" aria-hidden="true" class="share-trash" :class="{ 'is-over': liveDrag.trash }">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path :d="TRASH" />
+        </svg>
+      </div>
 
       <!-- Instagram's story overlays: drawn in the editor only, never exported -->
       <template v-if="guides && format === 'story' && !sticker">
@@ -371,6 +379,7 @@ import { aqiScale, uvScale, visibilityScale } from '@/utils/share/scales'
 import { sunArc } from '@/utils/share/sunArc'
 import { moonGlyphPath } from '@/utils/share/moonGlyph'
 
+const TRASH = SHARE_ICONS.trash
 const ARROW_UP = 'M12 19V5 M5.5 11.5 12 5l6.5 6.5'
 const ARROW_DOWN = 'M12 5v14 M18.5 12.5 12 19l-6.5-6.5'
 
@@ -431,7 +440,7 @@ export default {
   emits: ['widget-pointerdown', 'widget-keydown', 'widget-click'],
   data() {
     uid += 1
-    return { uid: `tidy-card${uid}-`, hintId: `tidy-card${uid}-hint`, S, ARROW_UP, ARROW_DOWN }
+    return { uid: `tidy-card${uid}-`, hintId: `tidy-card${uid}-hint`, S, ARROW_UP, ARROW_DOWN, TRASH }
   },
   computed: {
     sticker() {
@@ -542,6 +551,24 @@ export default {
     },
     showEmpty() {
       return this.edit && !this.lay.length && !this.liveDrag
+    },
+    ghostStyle() {
+      const d = this.liveDrag
+      const g = d && d.ghost
+      if (!g) return null
+      const r = cellRect(this.G, { id: d.id, x: g.x, y: g.y })
+      return {
+        left: this.u(r.l + 1),
+        top: this.u(r.t + 1),
+        width: this.u(r.w - 2),
+        height: this.u(r.h - 2),
+        borderRadius: this.u(10),
+        transition: 'left 90ms ease, top 90ms ease',
+        background: g.ok ? (this.darkInk ? 'rgba(17,24,39,0.08)' : 'rgba(255,255,255,0.18)') : 'rgba(220,38,38,0.3)',
+        border: g.ok
+          ? `1.5px dashed ${this.darkInk ? 'rgba(17,24,39,0.6)' : 'rgba(255,255,255,0.92)'}`
+          : '2px solid rgba(252,165,165,0.98)'
+      }
     },
     cells() {
       const G = this.G
@@ -1095,6 +1122,33 @@ export default {
   animation: share-fade-in 160ms ease;
 }
 
+.share-trash {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(17, 24, 39, 0.7);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  animation: share-fade-in 160ms ease;
+  transition:
+    transform 140ms ease,
+    background-color 140ms ease;
+}
+.share-trash.is-over {
+  background: #dc2626;
+  transform: scale(1.16);
+}
+
 @keyframes share-fade-in {
   from {
     opacity: 0;
@@ -1170,7 +1224,8 @@ export default {
 
 @media (prefers-reduced-motion: reduce) {
   .share-w,
-  .share-fade {
+  .share-fade,
+  .share-trash {
     transition: none !important;
     animation: none !important;
   }

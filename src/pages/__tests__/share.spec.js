@@ -40,7 +40,10 @@ async function setup({ phone = false, m = 'today' } = {}) {
   globalThis.useRuntimeConfig = () => ({ public: { siteUrl: 'https://tidy.example' } })
   const router = { back: vi.fn(), push: vi.fn() }
   const wrapper = mount(SharePage, {
-    global: { plugins: [pinia, i18n], mocks: { $route: { path: '/share', query: { m } }, $router: router } },
+    global: {
+      plugins: [pinia, i18n],
+      mocks: { $route: { path: '/share', query: { m } }, $router: router }
+    },
     attachTo: document.body
   })
   mounted.push(wrapper)
@@ -50,7 +53,8 @@ async function setup({ phone = false, m = 'today' } = {}) {
 
 const button = (wrapper, text) => wrapper.findAll('button').find((b) => b.text().trim() === text)
 const tile = (wrapper, id) => wrapper.find(`.share-col-left [data-add="${id}"]`)
-const widgets = (wrapper) => wrapper.findAll('.share-card-wrap [data-wid]').map((w) => w.attributes('data-wid'))
+const widgets = (wrapper) =>
+  wrapper.findAll('.share-card-wrap [data-wid]').map((w) => w.attributes('data-wid'))
 const toast = (wrapper) => wrapper.find('.share-toast')
 // a pointer click (detail 1); a keyboard "click" has detail 0
 const tap = async (wrapper, el) => {
@@ -116,7 +120,9 @@ describe('share page', () => {
 
   it('takes a ticked tile off with Undo', async () => {
     const { wrapper } = await setup()
-    expect(tile(wrapper, 'uv').attributes('aria-label')).toBe('UV index, 2 by 1, on the card. Activate to remove')
+    expect(tile(wrapper, 'uv').attributes('aria-label')).toBe(
+      'UV index, 2 by 1, on the card. Activate to remove'
+    )
     await tile(wrapper, 'uv').trigger('click')
     expect(widgets(wrapper)).not.toContain('uv')
     expect(toast(wrapper).text()).toContain('Removed UV index')
@@ -190,10 +196,44 @@ describe('share page', () => {
     }
   })
 
+  it('arrow keys move a widget with the push rules; Delete removes it', async () => {
+    const { wrapper, store } = await setup()
+    const wind = () => wrapper.find('.share-card-wrap [data-wid="wind"]')
+    // Today story: wind 0 6, visibility 2 6 → one step right is free
+    await wind().trigger('keydown', { key: 'ArrowRight' })
+    expect(store.layouts.story.find((o) => o.id === 'wind')).toEqual({ id: 'wind', x: 1, y: 6 })
+    expect(wrapper.find('[aria-live="polite"]').text()).toBe('Moved Wind, column 2, row 7')
+    // one more: visibility is in the way and gets pushed
+    await wind().trigger('keydown', { key: 'ArrowRight' })
+    expect(store.layouts.story.find((o) => o.id === 'wind')).toEqual({ id: 'wind', x: 2, y: 6 })
+    expect(store.layouts.story.some((o) => o.id === 'visibility')).toBe(true)
+    await wind().trigger('keydown', { key: 'Delete' })
+    expect(widgets(wrapper)).not.toContain('wind')
+    expect(toast(wrapper).text()).toContain('Removed Wind')
+  })
+
+  it('Enter on a widget says how to move it, and selects nothing', async () => {
+    const { wrapper } = await setup()
+    await wrapper.find('.share-card-wrap [data-wid="uv"]').trigger('keydown', { key: 'Enter' })
+    expect(toast(wrapper).text()).toBe('Arrow keys move it. Delete removes it.')
+  })
+
+  it('a drop on the trash removes the widget, with Undo', async () => {
+    const { wrapper } = await setup()
+    wrapper.vm.finishDrag({ id: 'aqi', from: 'card', trash: true, over: true })
+    await wrapper.vm.$nextTick()
+    expect(widgets(wrapper)).not.toContain('aqi')
+    await button(wrapper, 'Undo').trigger('click')
+    expect(widgets(wrapper)).toContain('aqi')
+  })
+
   it('choosing Photo opens the picker, and cancelling it changes nothing', async () => {
     const { wrapper, store } = await setup()
     const click = vi.spyOn(wrapper.vm.$refs.file, 'click')
-    await wrapper.findAll('[role="radio"]').find((r) => r.text().includes('Photo')).trigger('click')
+    await wrapper
+      .findAll('[role="radio"]')
+      .find((r) => r.text().includes('Photo'))
+      .trigger('click')
     expect(click).toHaveBeenCalled()
     await wrapper.vm.$refs.file.dispatchEvent(new Event('change'))
     expect(store.look).toBe('sky')

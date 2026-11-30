@@ -1507,7 +1507,8 @@
     "announce": {
       "added": "{name} যোগ হয়েছে, কলাম {col}, সারি {row}",
       "moved": "{name} সরানো হলো, কলাম {col}, সারি {row}",
-      "cantMove": "{name} সেখানে যেতে পারে না"
+      "cantMove": "{name} সেখানে যেতে পারে না",
+      "noRoomThere": "সেখানে {name}-এর জায়গা নেই"
     },
     "settings": {
       "background": "পটভূমি",
