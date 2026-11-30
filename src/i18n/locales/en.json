@@ -1396,7 +1396,12 @@
       "hilo": "H {hi}  L {lo}",
       "taken": "Taken {when}",
       "profileRow": "Profile row",
-      "replyBar": "Reply bar"
+      "replyBar": "Reply bar",
+      "editAria": "Card preview. Drag a widget to move it, or onto the trash to remove it. Keyboard: Tab to a widget, arrow keys move it, Delete removes it.",
+      "editHint": "Drag to move, or drop on the trash to remove. Arrow keys move one cell, Delete removes, Escape lets go.",
+      "emptyTitle": "Drag widgets here",
+      "emptyBody": "or tap one in Widgets",
+      "unavailable": "not available for this moment"
     },
     "spoken": {
       "wind": "Wind {value} {unit}",
@@ -1411,7 +1416,8 @@
       "tideFalling": "Tide {value} {unit} and falling",
       "wear": "What to wear: {text}",
       "sun": "Sunrise {rise}, sunset {set}",
-      "moon": "Moon: {phase}, {lit}% lit"
+      "moon": "Moon: {phase}, {lit}% lit",
+      "hilo": "High {hi}, low {lo}"
     },
     "banner": {
       "label": "Opened from a shared TIDY card",
@@ -1420,6 +1426,30 @@
       "bodyNoDate": "You're looking at {place}.",
       "mine": "Show my weather",
       "dismiss": "Dismiss"
+    },
+    "widgets": {
+      "names": {
+        "place": "Location",
+        "date": "Date & time",
+        "temp": "Temperature",
+        "condition": "Condition",
+        "summary": "Summary",
+        "hilo": "High & low",
+        "feels": "Feels like",
+        "wind": "Wind",
+        "visibility": "Visibility",
+        "uv": "UV index",
+        "aqi": "Air quality",
+        "rain": "Rain chance",
+        "humidity": "Humidity",
+        "cloud": "Clouds",
+        "sun": "Sun arc",
+        "golden": "Golden hour",
+        "moon": "Moon phase",
+        "tide": "Tide",
+        "wear": "What to wear"
+      },
+      "label": "{name}, {what}. {w} by {h}, column {col}, row {row}."
     }
   }
 }

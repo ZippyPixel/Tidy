@@ -106,6 +106,15 @@ describe('sky palette', () => {
     expect(skyScene(cloudy, 640).stars).toHaveLength(0)
   })
 
+  it('puts the sun where it is told and keeps bright stars off widgets and the sun', () => {
+    const night = skyPalette({ code: 1000, now: 0, rise: RISE, set: SET })
+    expect(skyScene(night, 640).brightStars).toHaveLength(4)
+    const scene = skyScene(night, 640, { sun: { x: 260, y: 170 }, blocked: (x) => x < 100 })
+    expect(scene.sun).toEqual({ x: 260, y: 170 })
+    expect(scene.brightStars.every((b) => b.x >= 100)).toBe(true)
+    expect(scene.brightStars.every((b) => Math.hypot(b.x - 260, b.y - 170) > 40)).toBe(true)
+  })
+
   it('keeps cloud slots clear of the text column on the left', () => {
     const cloudy = skyPalette({ code: 1009, now: 12 * 60, rise: RISE, set: SET })
     const starts = skyScene(cloudy, 640).clouds.map((c) => Number(c.d.match(/^M(-?[\d.]+)/)[1]))

@@ -140,6 +140,7 @@ import { markRaw, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SegmentedControl from '@/components/common/SegmentedControl.vue'
 import ShareCard from '@/components/share/ShareCard.vue'
+import { GRIDS, addWidget, gridKey, presetLayout } from '@/utils/share/shareGrid'
 import ShareIcon from '@/components/share/ShareIcon.vue'
 import ShareLookTab from '@/components/share/ShareLookTab.vue'
 import ShareContentTab from '@/components/share/ShareContentTab.vue'
@@ -257,13 +258,21 @@ export default {
     cardData() {
       return { ...this.data, placeName: this.placeLabel }
     },
+    // the card now places a grid layout: the top lines where Today's preset has them, then the
+    // details at the first free spots (stopgap until the /share page replaces this composer)
+    cardLayout() {
+      const key = gridKey(this.look, this.format)
+      const G = GRIDS[key]
+      let layout = presetLayout('today', key).filter((o) => this.header.includes(o.id))
+      for (const id of fitDetails(this.details, this.cap)) layout = addWidget(layout, id, G) || layout
+      return layout
+    },
     cardProps() {
       return {
         look: this.look,
         format: this.format,
         ink: this.ink,
-        header: this.header,
-        details: fitDetails(this.details, this.cap),
+        layout: this.cardLayout,
         data: this.cardData,
         link: this.link,
         site: siteLabel(this.linkOrigin),

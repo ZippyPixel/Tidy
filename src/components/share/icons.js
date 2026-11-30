@@ -19,6 +19,7 @@ export const SHARE_ICONS = {
   summary: 'M4 6h16 M4 12h16 M4 18h10',
   hilo: 'M8 20V4 M4.5 7.5 8 4l3.5 3.5 M16 4v16 M12.5 16.5 16 20l3.5-3.5',
   feels: 'M12 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4z M8 21l1.5-7.5L7 11l5-2 5 2-2.5 2.5L16 21',
+  condition: 'M12 2v2 M4.93 4.93l1.41 1.41 M20 12h2 M19.07 4.93l-1.41 1.41 M15.95 12.65a4 4 0 0 0-5.93-4.13 M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z',
   today: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M12 2v2 M12 20v2 M2 12h2 M20 12h2',
   share: 'M12 3v12 M8 7l4-4 4 4 M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6',
   save: 'M12 4v11 M7 10l5 5 5-5 M5 20h14',
@@ -28,6 +29,20 @@ export const SHARE_ICONS = {
   close: 'M18 6 6 18 M6 6l12 12',
   guides: 'M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2',
   shield: 'M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z M9 12l2 2 4-4'
+}
+
+// the Condition widget: one line glyph per weather kind (utils/share/skyPalette conditionKind),
+// day or night, so it takes the card's ink like every other widget
+export const CONDITION_GLYPHS = {
+  clear: 'M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M6.34 17.66l-1.41 1.41 M19.07 4.93l-1.41 1.41',
+  partly: 'M12 2v2 M4.93 4.93l1.41 1.41 M20 12h2 M19.07 4.93l-1.41 1.41 M15.95 12.65a4 4 0 0 0-5.93-4.13 M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z',
+  cloudy: 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z',
+  fog: 'M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24 M16 17H7 M17 21H9',
+  rain: 'M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24 M16 14v6 M8 14v6 M12 16v6',
+  storm: 'M6 16.33A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.97 M13 12l-3 5h4l-3 5',
+  snow: 'M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24 M8 15h.01 M8 19h.01 M12 17h.01 M12 21h.01 M16 15h.01 M16 19h.01',
+  night: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z',
+  nightPartly: 'M13 16a3 3 0 1 1 0 6H7a5 5 0 1 1 4.9-6Z M10.1 9A6 6 0 0 1 16 4a4 4 0 0 0 6 6 6 6 0 0 1-3 5.2'
 }
 
 export const MOMENT_ICONS = { today: SHARE_ICONS.today, beach: SHARE_ICONS.tide, sky: SHARE_ICONS.moon, outfit: SHARE_ICONS.wear }
