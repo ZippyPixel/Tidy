@@ -237,8 +237,10 @@ export default function useShareData({ t, nowMs, takenAt, sky }) {
       tide: tide.value,
       temp: '',
       summary: '',
-      hilo: '',
+      hi: '',
+      lo: '',
       feels: '',
+      feelsTemp: '',
       wind: null,
       uv: null,
       uvText: '',
@@ -253,8 +255,12 @@ export default function useShareData({ t, nowMs, takenAt, sky }) {
     if (!m) return out
     out.temp = temp(m.tempC, m.tempF)
     out.summary = m.text
-    if (fd) out.hilo = t('share.card.hilo', { hi: temp(fd.maxtemp_c, fd.maxtemp_f), lo: temp(fd.mintemp_c, fd.mintemp_f) })
-    out.feels = m.feelsC == null ? '' : t('weather.feelsLike', { temp: temp(m.feelsC, m.feelsF) })
+    if (fd) {
+      out.hi = temp(fd.maxtemp_c, fd.maxtemp_f)
+      out.lo = temp(fd.mintemp_c, fd.mintemp_f)
+    }
+    out.feelsTemp = temp(m.feelsC, m.feelsF)
+    out.feels = out.feelsTemp ? t('weather.feelsLike', { temp: out.feelsTemp }) : ''
     if (m.windKph != null) {
       const value = formatNumber(Math.round(f ? m.windMph ?? m.windKph / 1.609 : m.windKph))
       out.wind = { degree: m.windDegree ?? 0, value, unit: speedUnit, spoken: t('share.spoken.wind', { value, unit: speedUnit }) }

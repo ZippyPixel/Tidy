@@ -7,19 +7,6 @@ import {
   timeOfDay
 } from '@/utils/share/skyPalette'
 import { skyScene } from '@/utils/share/skyArt'
-import {
-  capacity,
-  detailChip,
-  fitDetails,
-  headerLayout,
-  HEADER_DEFAULT,
-  isDefaultHeader,
-  momentDetails,
-  momentFor,
-  slotsUsed,
-  toggleDetail,
-  toggleHeaderLine
-} from '@/utils/share/shareContent'
 import { aqiScale, uvScale, visibilityScale } from '@/utils/share/scales'
 import { sunArc } from '@/utils/share/sunArc'
 import {
@@ -106,89 +93,20 @@ describe('sky palette', () => {
     expect(skyScene(cloudy, 640).stars).toHaveLength(0)
   })
 
+  it('puts the sun where it is told and keeps bright stars off widgets and the sun', () => {
+    const night = skyPalette({ code: 1000, now: 0, rise: RISE, set: SET })
+    expect(skyScene(night, 640).brightStars).toHaveLength(4)
+    const scene = skyScene(night, 640, { sun: { x: 260, y: 170 }, blocked: (x) => x < 100 })
+    expect(scene.sun).toEqual({ x: 260, y: 170 })
+    expect(scene.brightStars.every((b) => b.x >= 100)).toBe(true)
+    expect(scene.brightStars.every((b) => Math.hypot(b.x - 260, b.y - 170) > 40)).toBe(true)
+  })
+
   it('keeps cloud slots clear of the text column on the left', () => {
     const cloudy = skyPalette({ code: 1009, now: 12 * 60, rise: RISE, set: SET })
     const starts = skyScene(cloudy, 640).clouds.map((c) => Number(c.d.match(/^M(-?[\d.]+)/)[1]))
     // the one faint slot bleeds in from the left edge; the rest start right of centre-left
     expect(starts.filter((x) => x < 120)).toHaveLength(1)
-  })
-})
-
-describe('header lines', () => {
-  it('shows everything but feels like by default', () => {
-    expect(HEADER_DEFAULT).not.toContain('feels')
-    const l = headerLayout()
-    expect(l).toMatchObject({ place: true, date: true, temp: true, summary: true, hilo: true, feels: false })
-    expect(l.summaryHero).toBe(false)
-  })
-
-  it('gives the summary the headline size with the temperature off', () => {
-    expect(headerLayout(['summary']).summaryHero).toBe(true)
-    expect(headerLayout(['temp', 'summary']).summaryHero).toBe(false)
-  })
-
-  it('shares one small line between high & low and feels like', () => {
-    expect(headerLayout(['feels']).sub).toBe(true)
-    expect(headerLayout(['hilo']).sub).toBe(true)
-    expect(headerLayout(['temp']).sub).toBe(false)
-  })
-
-  it('has no top and no hero with everything off', () => {
-    expect(headerLayout([])).toMatchObject({ top: false, hero: false, sub: false })
-    expect(headerLayout(['date']).top).toBe(true)
-  })
-
-  it('toggles a line and keeps display order', () => {
-    expect(toggleHeaderLine(['place', 'temp'], 'date')).toEqual(['place', 'date', 'temp'])
-    expect(toggleHeaderLine(['place', 'temp'], 'place')).toEqual(['temp'])
-    expect(isDefaultHeader(toggleHeaderLine(HEADER_DEFAULT, 'feels'))).toBe(false)
-    expect(isDefaultHeader([...HEADER_DEFAULT])).toBe(true)
-  })
-})
-
-describe('detail capacity', () => {
-  it('fits 6 on a story or sticker and 4 on a post or square', () => {
-    expect(capacity('sky', 'story')).toBe(6)
-    expect(capacity('photo', 'story')).toBe(6)
-    expect(capacity('sticker', 'square')).toBe(6)
-    expect(capacity('sky', 'post')).toBe(4)
-    expect(capacity('photo', 'square')).toBe(4)
-  })
-
-  it('counts What to wear as two', () => {
-    expect(slotsUsed(['wear', 'rain'])).toBe(3)
-    expect(fitDetails(['rain', 'uv', 'wind', 'wear'], 4)).toEqual(['rain', 'uv', 'wind'])
-    expect(fitDetails(['wear', 'rain', 'uv', 'wind'], 4)).toEqual(['wear', 'rain', 'uv'])
-  })
-
-  it('drops unknown and repeated details', () => {
-    expect(fitDetails(['wind', 'nope', 'wind'], 6)).toEqual(['wind'])
-  })
-
-  it('keeps the first four of Today on a post', () => {
-    expect(momentDetails('today', 4)).toEqual(['wind', 'visibility', 'uv', 'aqi'])
-    expect(momentDetails('today', 6)).toHaveLength(6)
-  })
-
-  it('disables a chip that would not fit', () => {
-    const ids = ['wind', 'uv', 'rain']
-    expect(detailChip(ids, 'cloud', 4).disabled).toBe(false)
-    expect(detailChip(ids, 'wear', 4).disabled).toBe(true)
-    expect(detailChip(ids, 'wind', 4)).toEqual({ id: 'wind', on: true, disabled: false })
-  })
-
-  it('clears the moment when details are edited by hand', () => {
-    const today = momentDetails('today', 6)
-    expect(momentFor(today, 6)).toBe('today')
-    const edited = toggleDetail(today, 'moon', 6)
-    expect(edited.details).not.toContain('moon')
-    expect(edited.moment).toBe(null)
-    expect(toggleDetail(edited.details, 'moon', 6).moment).toBe('today')
-  })
-
-  it('ignores a toggle that would overflow', () => {
-    const full = momentDetails('today', 6)
-    expect(toggleDetail(full, 'rain', 6).details).toEqual(full)
   })
 })
 

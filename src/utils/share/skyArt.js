@@ -52,18 +52,22 @@ const CLOUD_SLOTS = [
   [150, 0.53, 96, 0]
 ]
 
-// the few bright stars sit right of the text or in the gap above the details
+// the bright stars: at most four of these, skipping widgets and the sun
 const BRIGHT_STARS = [
   [214, 0.07],
   [338, 0.27],
   [232, 0.46],
-  [52, 0.5]
+  [52, 0.5],
+  [118, 0.36]
 ]
 
-export const SUN_X = 286
-
-/** every shape of the sky for a palette (utils/share/skyPalette) at height hb */
-export function skyScene(pal, hb) {
+/**
+ * Every shape of the sky for a palette (utils/share/skyPalette) at height hb. `sun` is where
+ * the sun or moon sits (utils/share/shareGrid sunSpot); `blocked(x, y)` says a point is on a
+ * widget, so bright stars stay off them.
+ */
+export function skyScene(pal, hb, { sun = null, blocked = () => false } = {}) {
+  const sunAt = sun || { x: 286, y: pal.low ? Math.round(hb * 0.3) : 96 }
   const R = seeded(11 + hb)
   const stars = pal.stars
     ? Array.from({ length: 46 }, () => ({
@@ -74,10 +78,10 @@ export function skyScene(pal, hb) {
       }))
     : []
   const brightStars = pal.stars
-    ? BRIGHT_STARS.map(([x, f]) => {
-        const y = +(hb * f).toFixed(1)
-        return { x, y, d: `M${x - 4} ${y} H${x + 4} M${x} ${y - 4} V${y + 4}` }
-      })
+    ? BRIGHT_STARS.map(([x, f]) => ({ x, y: +(hb * f).toFixed(1) }))
+        .filter((b) => !blocked(b.x, b.y) && Math.hypot(b.x - sunAt.x, b.y - sunAt.y) > 40)
+        .slice(0, 4)
+        .map(({ x, y }) => ({ x, y, d: `M${x - 4} ${y} H${x + 4} M${x} ${y - 4} V${y + 4}` }))
     : []
   const clouds = CLOUD_SLOTS.slice(0, pal.clouds || 0).map(([x0, fy, w0, kind]) => {
     const w = w0 + (R() - 0.5) * 16
@@ -127,7 +131,7 @@ export function skyScene(pal, hb) {
     haze,
     drops,
     flakes,
-    sun: { x: SUN_X, y: pal.low ? Math.round(hb * 0.3) : 96 },
+    sun: { x: sunAt.x, y: +sunAt.y.toFixed(1) },
     flashY: Math.round(hb * 0.16),
     waves: [wavePath(hb - 62, 6, 128), wavePath(hb - 42, 5, 100), wavePath(hb - 22, 4, 76)]
   }

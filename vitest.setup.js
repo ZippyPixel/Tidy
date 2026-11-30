@@ -21,6 +21,8 @@ if (typeof Element !== 'undefined' && !Element.prototype.scrollIntoView) {
 // Nuxt auto-imports composables like useHead at build time; outside the Nuxt runtime
 // they would be bare globals, so make the head ones no-ops
 globalThis.useHead = () => {}
+// a page macro Nuxt compiles away
+globalThis.definePageMeta = () => {}
 
 // <NuxtLink> renders a plain anchor here (no router in unit tests)
 const NuxtLink = {

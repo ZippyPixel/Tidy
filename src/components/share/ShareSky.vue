@@ -51,18 +51,28 @@
       <circle :cx="b.x" :cy="b.y" r="1.2" fill="#ffffff" />
     </g>
     <circle v-if="pal.flash" cx="246" :cy="scene.flashY" r="130" :fill="`url(#${id}l)`" />
-    <template v-if="pal.sun">
-      <circle :cx="scene.sun.x" :cy="scene.sun.y" r="170" :fill="`url(#${id}h)`" />
-      <circle :cx="scene.sun.x" :cy="scene.sun.y" r="64" :fill="`url(#${id}g)`" />
-      <circle :cx="scene.sun.x" :cy="scene.sun.y" r="21" :fill="`url(#${id}k)`" />
-    </template>
-    <template v-if="pal.moon">
-      <circle :cx="scene.sun.x" :cy="scene.sun.y" r="80" :fill="`url(#${id}g)`" />
-      <g :transform="`translate(${scene.sun.x} ${scene.sun.y})`" :opacity="pal.moonDim ? 0.45 : 1">
-        <circle r="19" fill="#2E3757" />
-        <path :d="moonPath" fill="#F4F0E3" />
-      </g>
-    </template>
+    <!-- the sun or moon takes the first free 2×2 patch of sky (shareGrid sunSpot) and glides
+         there in the editor when widgets move (a CSS transform, which can transition); the
+         export uses the plain attribute, which the canvas paint (capture.js paintSvg) keeps -->
+    <g
+      v-if="pal.sun || pal.moon"
+      :class="{ 'share-sun': glide }"
+      :transform="glide ? undefined : `translate(${scene.sun.x} ${scene.sun.y})`"
+      :style="glide ? { transform: `translate(${scene.sun.x}px, ${scene.sun.y}px)` } : undefined"
+    >
+      <template v-if="pal.sun">
+        <circle r="170" :fill="`url(#${id}h)`" />
+        <circle r="64" :fill="`url(#${id}g)`" />
+        <circle r="21" :fill="`url(#${id}k)`" />
+      </template>
+      <template v-else>
+        <circle r="80" :fill="`url(#${id}g)`" />
+        <g :opacity="pal.moonDim ? 0.45 : 1">
+          <circle r="19" fill="#2E3757" />
+          <path :d="moonPath" fill="#F4F0E3" />
+        </g>
+      </template>
+    </g>
     <rect
       v-for="(h, i) in scene.haze"
       :key="`z${i}`"
@@ -128,7 +138,13 @@ export default {
     /** { k (lit fraction), waxing } */
     moon: { type: Object, default: () => ({ k: 0.5, waxing: true }) },
     /** pixels the card is drawn at, so the grain stays pixel-fine */
-    pixelWidth: { type: Number, default: 360 }
+    pixelWidth: { type: Number, default: 360 },
+    /** the sun's (or moon's) centre in card units; null = the default spot */
+    sun: { type: Object, default: null },
+    /** (x, y) → true when a card point is on a widget, so bright stars skip it */
+    blocked: { type: Function, default: () => false },
+    /** let the sun glide to a new spot (the editor; never the export) */
+    glide: { type: Boolean, default: false }
   },
   data() {
     uid += 1
@@ -136,7 +152,7 @@ export default {
   },
   computed: {
     scene() {
-      return skyScene(this.pal, this.hb)
+      return skyScene(this.pal, this.hb, { sun: this.sun, blocked: this.blocked })
     },
     grainFrequency() {
       return ((0.9 * this.pixelWidth) / 360).toFixed(3)
@@ -147,3 +163,15 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.share-sun {
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-sun {
+    transition: none;
+  }
+}
+</style>
