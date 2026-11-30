@@ -237,7 +237,6 @@ export default function useShareData({ t, nowMs, takenAt, sky }) {
       tide: tide.value,
       temp: '',
       summary: '',
-      hilo: '',
       hi: '',
       lo: '',
       feels: '',
@@ -259,7 +258,6 @@ export default function useShareData({ t, nowMs, takenAt, sky }) {
     if (fd) {
       out.hi = temp(fd.maxtemp_c, fd.maxtemp_f)
       out.lo = temp(fd.mintemp_c, fd.mintemp_f)
-      out.hilo = t('share.card.hilo', { hi: out.hi, lo: out.lo })
     }
     out.feelsTemp = temp(m.feelsC, m.feelsF)
     out.feels = out.feelsTemp ? t('weather.feelsLike', { temp: out.feelsTemp }) : ''

@@ -1220,7 +1220,6 @@
   "share": {
     "button": "Share",
     "buttonToday": "Share today",
-    "buttonLabel": "Share today's weather as an image",
     "pageButton": {
       "tides": "Share the tide",
       "sky": "Share the sky",
@@ -1232,121 +1231,45 @@
       "sky": "Share the sky",
       "wear": "Share your outfit"
     },
-    "subtitle": "One tap to share. Tweak it if you like.",
-    "description": "Make an image of this weather to share or save.",
-    "preview": "Preview",
-    "tabs": {
-      "label": "Share options",
-      "look": "Look",
-      "content": "Content",
-      "privacy": "Privacy"
-    },
     "look": {
-      "title": "Look",
       "sky": "Sky",
       "photo": "Photo",
-      "sticker": "Sticker",
-      "skyHint": "Your sky, right now",
-      "skyHintShort": "Right now",
-      "photoHint": "Weather on your photo",
-      "photoHintShort": "Yours",
-      "stickerHint": "Just the text, to paste",
-      "stickerHintShort": "Just text"
+      "sticker": "Sticker"
     },
     "photo": {
       "title": "Your photo",
-      "choose": "Choose a photo",
-      "stays": "It stays on this device. TIDY never uploads it.",
       "change": "Change",
-      "remove": "Remove",
       "meta": "{size} MB · on this device",
       "taken": "Use the photo's time",
       "takenHint": "{when}: tides, sun and moon for that moment",
-      "noWeather": "No weather on record for then, so the weather lines and details are hidden.",
-      "needed": "Choose a photo first."
+      "noWeather": "No weather on record for then, so the weather lines and details are hidden."
     },
     "size": {
       "title": "Size",
       "story": "Story",
       "post": "Post",
       "square": "Square",
-      "inkTitle": "Text colour",
-      "white": "White",
-      "dark": "Dark",
-      "whiteHint": "Darker photos",
-      "darkHint": "Brighter photos"
-    },
-    "exportLabel": {
-      "story": "Story · 1080 × 1920",
-      "post": "Post · 1080 × 1350",
-      "square": "Square · 1080 × 1080",
-      "sticker": "Transparent PNG · 1080 wide"
+      "inkTitle": "Text colour"
     },
     "safeZones": "Safe zones",
     "moments": {
-      "title": "Moment",
       "today": {
-        "name": "Today",
-        "blurb": "Wind, visibility, UV, air, sun, moon"
+        "name": "Today"
       },
       "beach": {
-        "name": "Beach day",
-        "blurb": "Tide, wind, UV, sun arc"
+        "name": "Beach day"
       },
       "sky": {
-        "name": "Sky watch",
-        "blurb": "Moon, sun arc, golden hour, clouds"
+        "name": "Sky watch"
       },
       "outfit": {
-        "name": "Outfit",
-        "blurb": "What to wear, rain, UV, wind"
+        "name": "Outfit"
       }
     },
-    "top": {
-      "title": "Top of the card",
-      "reset": "Reset",
-      "place": "Location",
-      "date": "Date & time",
-      "temp": "Temperature",
-      "summary": "Summary",
-      "hilo": "High & low",
-      "feels": "Feels like"
-    },
-    "details": {
-      "title": "Weather details",
-      "count": "{used} of {cap}",
-      "full": "{cap} fit on a {format}. Remove one to add another.",
-      "fullSwitch": "{cap} fit on a {format}. Remove one to add another, or switch to Story for six.",
-      "formats": {
-        "story": "story",
-        "post": "post",
-        "square": "square",
-        "sticker": "sticker"
-      },
-      "wind": "Wind",
-      "visibility": "Visibility",
-      "uv": "UV",
-      "aqi": "Air quality",
-      "sun": "Sun arc",
-      "moon": "Moon phase",
-      "rain": "Rain chance",
-      "humidity": "Humidity",
-      "cloud": "Clouds",
-      "golden": "Golden hour",
-      "tide": "Tide",
-      "wear": "What to wear"
-    },
     "privacy": {
-      "place": "Location detail",
       "city": "City",
       "region": "Region",
-      "placeOff": "Location is off on the card, so the link carries no place.",
-      "cityHint": "The city on the card. The link is rounded to about 1 km.",
-      "regionHint": "Region and country on the card. The link is rounded to about 10 km.",
-      "link": "TIDY link",
-      "linkHint": "Shown on the card and sent with it. Friends open this weather in TIDY.",
-      "noteTitle": "Nothing leaves your device",
-      "noteBody": "The image is made here. Photos are never uploaded, and their location and camera details are not in what you share."
+      "link": "TIDY link"
     },
     "actions": {
       "share": "Share",
@@ -1374,7 +1297,6 @@
       "copiedBody": "Paste it into a chat, a doc or a post.",
       "stickerCopiedBody": "Open a story in Instagram, tap and hold on your photo, then Paste. Pinch to size it.",
       "sentWith": "Sent with the image",
-      "another": "Make another",
       "close": "Done",
       "keepEditing": "Keep editing"
     },
@@ -1391,10 +1313,8 @@
     },
     "card": {
       "aria": "TIDY share card",
-      "addPhoto": "Add a photo",
       "uv": "UV",
       "aqi": "AQI",
-      "hilo": "H {hi}  L {lo}",
       "taken": "Taken {when}",
       "profileRow": "Profile row",
       "replyBar": "Reply bar",
