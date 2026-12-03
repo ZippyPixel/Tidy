@@ -67,17 +67,10 @@
                 data-use-precise
                 class="-my-2 rounded py-2 font-medium text-foreground underline-offset-4 outline-ring hover:underline focus-visible:outline focus-visible:outline-2 disabled:opacity-50"
                 :disabled="locationStore.busy"
-                @click="locationStore.enablePrecise()"
+                @click="locationStore.requestPrecise('tides')"
               >
                 {{ $t('tides.page.usePrecise') }}
               </button>
-            </div>
-            <div
-              v-if="!approximate && locationStore.error && !stationId && !nearQuery"
-              role="alert"
-              class="mt-1 text-[13px] leading-[18px] text-destructive"
-            >
-              {{ $t(locationStore.error) }}
             </div>
           </template>
         </div>

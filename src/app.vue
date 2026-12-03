@@ -10,12 +10,17 @@
 import useWeatherStore from '@/stores/weather'
 import useLocationStore from '@/stores/location'
 import { parseShareLink } from '@/utils/share/shareLink'
+import { useGeoPermission } from '@/composables/useGeoPermission'
 
 export default {
   name: 'App',
   // Theme, locale and the start place (plugins/preferences.js, plugins/startPlace.js)
   // are resolved before render, so nothing here prompts for location: navigator.geolocation
   // is only ever called from a click or tap, or silently once permission is granted.
+  setup() {
+    // follows the browser's location permission (and checks precise location on mount)
+    useGeoPermission()
+  },
   async mounted() {
     const weather = useWeatherStore()
     const location = useLocationStore()
@@ -28,7 +33,6 @@ export default {
         console.error('Start place failed to load:', error)
       }
     }
-    await location.checkPermission()
   }
 }
 </script>
