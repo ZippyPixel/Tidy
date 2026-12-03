@@ -24,7 +24,7 @@
           v-if="approximate"
           data-approximate
           class="text-[13px] font-medium leading-4 text-muted-foreground"
-          :title="$t('header.preciseLocationOff')"
+          :title="$t('location.sub.approx')"
         >{{ $t('weather.approximate') }}</span>
         <span class="text-[15px] text-muted-foreground">{{ day }}</span>
       </div>
