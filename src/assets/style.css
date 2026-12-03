@@ -195,6 +195,29 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* Blocked-location guidance (design/location-permission SPEC §3, §6): the coach mark's
+   arrow nudges up twice, the success check pops in. Both are motion-safe only. */
+@keyframes tidy-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes tidy-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tidy-motion,
   .tidy-motion * {

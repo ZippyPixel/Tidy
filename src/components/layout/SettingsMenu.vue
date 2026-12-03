@@ -100,6 +100,8 @@ export default {
     // click toggle it instead of closing here and reopening on click
     keepOpenOnTrigger(event) {
       if (this.$refs.trigger?.contains(event.target)) event.preventDefault()
+      // the location coach mark sits beside the popover; using it keeps Settings open
+      if (event.target?.closest?.('[data-location-guide]')) event.preventDefault()
     }
   }
 }
