@@ -1432,5 +1432,77 @@
       "mine": "Show my weather",
       "dismiss": "Dismiss"
     }
+  },
+  "location": {
+    "label": "Precise location",
+    "sub": {
+      "approx": "Approximate, from your network",
+      "on": "Using your device's location",
+      "blocked": "Blocked in your browser",
+      "waiting": "Waiting for permission…",
+      "ask": "Tap to turn it on. Your browser will ask."
+    },
+    "guide": {
+      "title": "Allow location for Tidy",
+      "body": "Location is blocked for Tidy. Allow it in your browser and Tidy turns it on by itself.",
+      "waiting": "Waiting for permission…",
+      "gotIt": "Got it",
+      "allowed": "I've allowed it",
+      "checking": "Checking…",
+      "notNow": "Not now",
+      "still": "Still blocked. Check the steps and try again.",
+      "success": "Precise location is on",
+      "successSub": "Tidy now uses your device's location."
+    },
+    "steps": {
+      "desktop": {
+        "1": "Select the icon next to the address."
+      },
+      "chrome": {
+        "2": "Turn **Location** on."
+      },
+      "edge": {
+        "2": "Set **Location** to **Allow**."
+      },
+      "firefox": {
+        "2": "Next to **Location**, select **×** to clear the block."
+      },
+      "safariMac": {
+        "1": "In the menu bar, choose **Safari** › **Settings for tidy.app**.",
+        "2": "Set **Location** to **Allow**."
+      },
+      "chromeAndroid": {
+        "1": "Tap the icon left of the address, or **⋮**.",
+        "2": "Tap **Permissions** or **Site settings**.",
+        "3": "Tap **Location**, then **Allow**."
+      },
+      "safariIos": {
+        "1": "Tap **aA** in the address bar.",
+        "2": "Tap **Website Settings**.",
+        "3": "Set **Location** to **Allow**.",
+        "note": "Still blocked? In the Settings app, go to **Privacy & Security** › **Location Services** › **Safari Websites** and choose **While Using the App**."
+      },
+      "other": {
+        "1": "Open the menu next to the address.",
+        "2": "Find **Site settings** or **Permissions**.",
+        "3": "Allow **Location** for this site."
+      }
+    },
+    "browser": {
+      "chromeAndroid": "Chrome on Android",
+      "safariIos": "Safari on iPhone",
+      "other": "Your browser"
+    },
+    "toast": {
+      "unavailable": "Couldn't find your location. Check that location is on for your device.",
+      "timeout": "Finding your location took too long. Try again.",
+      "tryAgain": "Try again",
+      "approx": "Showing your approximate location. Location is blocked for Tidy.",
+      "howToAllow": "How to allow",
+      "on": "Precise location is on"
+    }
+  },
+  "common": {
+    "dismiss": "Dismiss"
   }
 }
