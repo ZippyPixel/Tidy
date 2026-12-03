@@ -6,7 +6,7 @@ import useUnitStore from '@/stores/unit'
 import { currentLocale } from '@/i18n'
 import { hourlyWindow, normalizeHour } from '@/utils/hourly'
 import { zoneOffsetMs } from '@/utils/astro'
-import useLocationStore from '@/stores/location'
+import useLocationStore, { GEO_OPTIONS, geoErrorKey } from '@/stores/location'
 
 export default defineStore('weather', {
   state: () => ({
@@ -73,6 +73,7 @@ export default defineStore('weather', {
     // instead (stores/location useFallback); other failures still reject.
     async detectUserLocation() {
       this.locating = true
+      this.locationError = null
       try {
         await this.locateAndFetch()
       } catch (error) {
@@ -109,9 +110,11 @@ export default defineStore('weather', {
             }
           },
           (error) => {
-            this.locationError = 'errors.locationFailed'
+            // blocked / no fix / timeout each say what to do (the header shows it)
+            this.locationError = geoErrorKey(error)
             reject(error)
-          }
+          },
+          GEO_OPTIONS
         )
       })
     },

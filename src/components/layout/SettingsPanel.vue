@@ -34,9 +34,13 @@
           role="alert"
           class="text-[13px] leading-4 text-destructive"
         >{{ $t(preciseError) }}</span>
-        <span v-else :id="preciseHintId" class="text-[13px] leading-4 text-muted-foreground">{{
-          precise ? $t('header.preciseLocationOn') : $t('header.preciseLocationOff')
-        }}</span>
+        <span
+          v-else
+          :id="preciseHintId"
+          data-precise-hint
+          class="text-[13px] leading-4 text-muted-foreground"
+          :role="preciseNotice ? 'status' : undefined"
+        >{{ $t(preciseHint) }}</span>
       </span>
       <UiSwitch
         data-precise-switch
@@ -98,13 +102,26 @@ export default {
     ...mapState(useLocationStore, {
       precise: 'precise',
       preciseBusy: 'busy',
-      preciseError: 'error'
-    })
+      preciseError: 'error',
+      preciseNotice: 'notice',
+      precisePermission: 'permission'
+    }),
+    // under the label: a notice (unblocked, tap again), else what the setting means now
+    preciseHint() {
+      if (this.preciseNotice) return this.preciseNotice
+      if (this.precise) return 'header.preciseLocationOn'
+      if (this.precisePermission === 'denied') return 'header.preciseLocationBlocked'
+      return 'header.preciseLocationOff'
+    }
+  },
+  // know whether location is blocked before the tap (reading it never prompts)
+  mounted() {
+    this.watchPermission()
   },
   methods: {
     ...mapActions(useThemeStore, ['toggleTheme']),
     ...mapActions(useLocaleStore, ['toggleLocale']),
-    ...mapActions(useLocationStore, ['setPrecise']),
+    ...mapActions(useLocationStore, ['setPrecise', 'watchPermission']),
     // the click is the user gesture that may show the browser's location prompt
     togglePrecise() {
       return this.setPrecise(!this.precise)

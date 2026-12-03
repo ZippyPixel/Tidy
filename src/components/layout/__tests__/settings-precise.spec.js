@@ -13,16 +13,26 @@ const IP = { lat: 51.5074, lon: -0.1278, source: 'ip' }
 let wrapper
 let pinia
 
+// `allow`: true (a position), false (code 1, blocked) or an error code (2 no fix, 3 timeout).
+// `status` is the Permissions API object: change(state) is the browser's site settings.
 function stubGeo({ allow = true, permission = 'prompt', position = [40.71284, -74.00601] } = {}) {
   const geolocation = {
     getCurrentPosition: vi.fn((ok, fail) => {
-      if (allow) ok({ coords: { latitude: position[0], longitude: position[1] } })
-      else fail({ code: 1, message: 'denied' })
+      if (allow === true) ok({ coords: { latitude: position[0], longitude: position[1] } })
+      else fail({ code: allow === false ? 1 : allow, message: 'failed' })
     })
   }
-  const permissions = { query: vi.fn(async () => ({ state: permission })) }
+  const status = {
+    state: permission,
+    onchange: null,
+    change(state) {
+      this.state = state
+      return this.onchange?.()
+    }
+  }
+  const permissions = { query: vi.fn(async () => status) }
   vi.stubGlobal('navigator', { ...navigator, geolocation, permissions })
-  return { geolocation, permissions }
+  return { geolocation, permissions, status }
 }
 
 const cookies = () =>
@@ -83,7 +93,7 @@ describe('Settings → Precise location', () => {
     expect(wrapper.find('[data-precise-error]').exists()).toBe(false)
   })
 
-  it('denied: switches back off and shows the location error', async () => {
+  it('denied: switches back off and says how to unblock it', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     stubGeo({ allow: false })
     const location = mountPanel()
@@ -91,10 +101,35 @@ describe('Settings → Precise location', () => {
     await flushPromises()
     expect(location.precise).toBe(false)
     expect(switchState()).toBe('unchecked')
-    expect(wrapper.find('[data-precise-error]').text()).toBe('Unable to retrieve your location')
+    expect(wrapper.find('[data-precise-error]').text()).toContain('Location is blocked for Tidy')
     expect(cookies()['tidy-precise']).toBe('0')
     expect(cookies()['tidy-coords']).toBeUndefined()
     expect(forecastQueries()).toEqual([])
+  })
+
+  it('asks with a 10 s timeout and reuses a position up to a minute old', async () => {
+    const { geolocation } = stubGeo()
+    mountPanel()
+    await wrapper.find('[data-precise-row]').trigger('click')
+    await flushPromises()
+    expect(geolocation.getCurrentPosition.mock.calls[0][2]).toEqual({
+      timeout: 10000,
+      maximumAge: 60000
+    })
+  })
+
+  it.each([
+    [2, "Couldn't find your location"],
+    [3, 'Finding your location took too long']
+  ])('error code %i has its own message', async (code, text) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    stubGeo({ allow: code })
+    const location = mountPanel()
+    await wrapper.find('[data-precise-row]').trigger('click')
+    await flushPromises()
+    expect(location.precise).toBe(false)
+    expect(location.waitingForAllow).toBe(false)
+    expect(wrapper.find('[data-precise-error]').text()).toContain(text)
   })
 
   it('off: forgets the saved position and goes back to the IP place', async () => {
@@ -112,6 +147,80 @@ describe('Settings → Precise location', () => {
     expect(cookies()['tidy-coords']).toBeUndefined()
     expect(forecastQueries()).toEqual(['51.5074,-0.1278'])
     expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
+  })
+})
+
+describe('Settings → Precise location when location is blocked in the browser', () => {
+  async function blocked() {
+    const geo = stubGeo({ permission: 'denied' })
+    const location = mountPanel()
+    await flushPromises() // the panel reads the permission on mount
+    return { location, ...geo }
+  }
+
+  it('says so before the tap (reading the permission never prompts)', async () => {
+    const { geolocation } = await blocked()
+    expect(wrapper.find('[data-precise-hint]').text()).toBe('Blocked in your browser')
+    expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
+  })
+
+  it('a tap explains how to unblock instead of calling geolocation', async () => {
+    const { location, geolocation } = await blocked()
+    await wrapper.find('[data-precise-row]').trigger('click')
+    await flushPromises()
+    expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
+    expect(switchState()).toBe('unchecked')
+    expect(wrapper.find('[data-precise-error]').text()).toContain("browser's site settings")
+    expect(location.waitingForAllow).toBe(true)
+  })
+
+  it('allowed in site settings after the tap: turns on by itself, with no prompt', async () => {
+    const { location, geolocation, status } = await blocked()
+    await wrapper.find('[data-precise-row]').trigger('click')
+    await flushPromises()
+    await status.change('granted')
+    await flushPromises()
+    expect(geolocation.getCurrentPosition).toHaveBeenCalledTimes(1)
+    expect(location.precise).toBe(true)
+    expect(switchState()).toBe('checked')
+    expect(wrapper.find('[data-precise-error]').exists()).toBe(false)
+    expect(forecastQueries()).toEqual(['40.71284,-74.00601'])
+  })
+
+  it('allowed without a tap first: clears the hint but does not turn on', async () => {
+    const { location, geolocation, status } = await blocked()
+    await status.change('granted')
+    await flushPromises()
+    expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
+    expect(location.precise).toBe(false)
+    expect(wrapper.find('[data-precise-hint]').text()).toBe('Approximate, from your network')
+  })
+
+  it('reset to "ask": says the next tap will ask, and the next tap prompts', async () => {
+    const { location, geolocation, status } = await blocked()
+    await wrapper.find('[data-precise-row]').trigger('click')
+    await flushPromises()
+    await status.change('prompt')
+    await flushPromises()
+    expect(wrapper.find('[data-precise-error]').exists()).toBe(false)
+    expect(wrapper.find('[data-precise-hint]').text()).toBe(
+      'Location can be asked for again. Tap to turn it on.'
+    )
+    await wrapper.find('[data-precise-row]').trigger('click')
+    await flushPromises()
+    expect(geolocation.getCurrentPosition).toHaveBeenCalledTimes(1)
+    expect(location.precise).toBe(true)
+  })
+
+  it('blocked during the visit while on: turns off and falls back', async () => {
+    const { status } = stubGeo({ permission: 'granted' })
+    const location = mountPanel({ precise: true, saved: { lat: 40.71, lon: -74.01 } })
+    await flushPromises()
+    await status.change('denied')
+    await flushPromises()
+    expect(location.precise).toBe(false)
+    expect(switchState()).toBe('unchecked')
+    expect(forecastQueries()).toEqual(['51.5074,-0.1278'])
   })
 })
 
@@ -158,12 +267,15 @@ describe('a later visit with Precise location on (app.vue → checkPermission)',
     expect(forecastQueries()).toEqual([])
   })
 
-  it('does nothing when Precise location is off', async () => {
+  it('only reads the permission when Precise location is off', async () => {
     const { permissions, geolocation } = stubGeo({ permission: 'granted' })
     const location = mountPanel()
     await location.checkPermission()
-    expect(permissions.query).not.toHaveBeenCalled()
+    // read once (panel mount and app.vue share it); reading never prompts
+    expect(permissions.query).toHaveBeenCalledTimes(1)
+    expect(location.permission).toBe('granted')
     expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
+    expect(forecastQueries()).toEqual([])
   })
 })
 
@@ -191,7 +303,7 @@ describe('the header locate button without location permission', () => {
     const weather = useWeatherStore(pinia)
     await weather.detectUserLocation()
     expect(forecastQueries()).toEqual(['51.5074,-0.1278'])
-    expect(weather.locationError).toBe('errors.locationFailed')
+    expect(weather.locationError).toBe('errors.locationBlocked')
     expect(weather.locating).toBe(false)
   })
 

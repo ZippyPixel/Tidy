@@ -16,6 +16,23 @@ function deleteCookie(name) {
   document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`
 }
 
+// store → the one Permissions API read for it (watchPermission), so it is read once
+const watching = new WeakMap()
+
+// Every position request: give up after 10 s (the button and the toggle always come
+// back), and reuse a position from the last minute instead of waiting for a new fix.
+export const GEO_OPTIONS = Object.freeze({ timeout: 10000, maximumAge: 60000 })
+
+// GeolocationPositionError codes → what to tell the user. Code 1 is also what a page on
+// plain http gets, since browsers allow geolocation only on https and localhost.
+export function geoErrorKey(error) {
+  if (error?.message === 'errors.geolocationUnsupported') return 'errors.geolocationUnsupported'
+  if (error?.code === 1) return 'errors.locationBlocked'
+  if (error?.code === 2) return 'errors.locationUnavailable'
+  if (error?.code === 3) return 'errors.locationTimeout'
+  return 'errors.locationFailed'
+}
+
 // One browser position, asked for only from a click or tap (or silently once the
 // Permissions API says it is already granted). Resolves { lat, lon }.
 function currentPosition() {
@@ -26,7 +43,8 @@ function currentPosition() {
     }
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lon: p.coords.longitude }),
-      (error) => reject(error)
+      (error) => reject(error),
+      GEO_OPTIONS
     )
   })
 }
@@ -42,7 +60,14 @@ export default defineStore('location', {
     fallback: { ...DEFAULT_PLACE, source: 'default' },
     source: 'default', // what the first forecast was for: share | precise | ip | default
     busy: false, // turning precise on: the prompt and the fetch
-    error: null // an i18n key, shown under the Settings row
+    error: null, // an i18n key, shown under the Settings row
+    notice: null, // an i18n key for a non-error hint under the row (unblocked: try again)
+    // the browser's geolocation permission ('granted' | 'prompt' | 'denied'), or null
+    // when unknown (no Permissions API, or not read yet). Reading it never prompts.
+    permission: null,
+    // the toggle was tapped while location was blocked: finish turning it on as soon as
+    // the browser reports it allowed (a browser never shows its prompt again by itself)
+    waitingForAllow: false
   }),
   getters: {
     // the forecast on screen is the IP guess (a search or locate changes lastQuery)
@@ -92,14 +117,25 @@ export default defineStore('location', {
       await weather.getWeatherByCoords(this.fallback.lat, this.fallback.lon)
     },
 
-    /** Settings toggle ON: the click is the gesture that may prompt */
+    /**
+     * Settings toggle ON: the click is the gesture that may prompt. When location is
+     * blocked the browser will not ask again (only the user can unblock it, in the
+     * browser's site settings), so say how, and finish once it is allowed (watchPermission).
+     */
     async enablePrecise() {
       if (this.busy) return false
-      this.busy = true
       this.error = null
+      this.notice = null
+      if (this.permission === 'denied') {
+        this.waitingForAllow = true
+        this.error = 'errors.locationBlocked'
+        return false
+      }
+      this.busy = true
       this.precise = true
       try {
         const { lat, lon } = await currentPosition()
+        this.waitingForAllow = false
         writePreferenceCookie(PRECISE_COOKIE_KEY, formatPreciseCookie(true))
         this.rememberPosition(lat, lon)
         this.source = 'precise'
@@ -111,10 +147,57 @@ export default defineStore('location', {
         this.saved = null
         writePreferenceCookie(PRECISE_COOKIE_KEY, formatPreciseCookie(false))
         deleteCookie(COORDS_COOKIE_KEY)
-        this.error = 'errors.locationFailed'
+        this.error = geoErrorKey(error)
+        // just said no at the prompt: if they allow it later in site settings, turn on
+        this.waitingForAllow = error?.code === 1
         return false
       } finally {
         this.busy = false
+      }
+    },
+
+    /**
+     * Read the browser's geolocation permission once (never prompts) and follow its
+     * changes, so unblocking it in the browser's site settings takes effect without a
+     * reload. Resolves the state, or null without a Permissions API.
+     */
+    watchPermission() {
+      if (!watching.has(this)) {
+        watching.set(
+          this,
+          (async () => {
+            if (typeof navigator === 'undefined' || !navigator.permissions?.query) return null
+            try {
+              const status = await navigator.permissions.query({ name: 'geolocation' })
+              this.permission = status.state
+              status.onchange = () => this.onPermissionChange(status.state)
+            } catch {
+              this.permission = null
+            }
+          })()
+        )
+      }
+      return watching.get(this).then(() => this.permission)
+    },
+
+    async onPermissionChange(state) {
+      const was = this.permission
+      this.permission = state
+      if (state === 'denied') {
+        // blocked during the visit: the same as finding it blocked on load
+        if (this.precise) await this.disablePrecise()
+        return
+      }
+      if (was !== 'denied') return
+      if (this.error === 'errors.locationBlocked') this.error = null
+      if (!this.waitingForAllow) return
+      if (state === 'granted') {
+        // allowed in site settings after tapping the toggle: finish, with no prompt
+        this.waitingForAllow = false
+        await this.enablePrecise()
+      } else {
+        // reset to "ask": the next tap shows the browser's prompt again
+        this.notice = 'header.preciseLocationAskAgain'
       }
     },
 
@@ -123,6 +206,8 @@ export default defineStore('location', {
       this.precise = false
       this.saved = null
       this.error = null
+      this.notice = null
+      this.waitingForAllow = false
       writePreferenceCookie(PRECISE_COOKIE_KEY, formatPreciseCookie(false))
       deleteCookie(COORDS_COOKIE_KEY)
       try {
@@ -144,13 +229,9 @@ export default defineStore('location', {
      * turns the setting off and falls back; anything else leaves the saved place.
      */
     async checkPermission() {
+      const state = await this.watchPermission()
       if (!this.precise) return
-      let state
-      try {
-        state = (await navigator.permissions.query({ name: 'geolocation' })).state
-      } catch {
-        return // no Permissions API: keep the saved place, do not prompt
-      }
+      // no Permissions API (null): keep the saved place, do not prompt
       if (state === 'denied') {
         await this.disablePrecise()
         return

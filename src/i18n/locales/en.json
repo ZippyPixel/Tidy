@@ -33,7 +33,9 @@
     "home": "Tidy home",
     "preciseLocation": "Precise location",
     "preciseLocationOn": "Using your device location",
-    "preciseLocationOff": "Approximate, from your network"
+    "preciseLocationOff": "Approximate, from your network",
+    "preciseLocationBlocked": "Blocked in your browser",
+    "preciseLocationAskAgain": "Location can be asked for again. Tap to turn it on."
   },
   "weather": {
     "currentLocation": "Current Location",
@@ -77,7 +79,10 @@
   },
   "errors": {
     "geolocationUnsupported": "Geolocation is not supported by your browser",
-    "locationFailed": "Unable to retrieve your location"
+    "locationFailed": "Unable to retrieve your location",
+    "locationBlocked": "Location is blocked for Tidy. Allow it for this site in your browser's site settings, then try again.",
+    "locationUnavailable": "Couldn't find your location. Check that location is on for your device.",
+    "locationTimeout": "Finding your location took too long. Try again."
   },
   "hourly": {
     "title": "Hourly",

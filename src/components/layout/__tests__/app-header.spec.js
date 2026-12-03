@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 
-import AppHeader from '@/components/layout/AppHeader.vue'
+import AppHeader, { NOTICE_MS } from '@/components/layout/AppHeader.vue'
+import forecastFixture from '@/utils/__tests__/fixtures/weatherapi-forecast.json'
 import { activeI18n } from '@/i18n'
 import useThemeStore from '@/stores/theme'
 import useUnitStore from '@/stores/unit'
@@ -333,6 +334,68 @@ describe('AppHeader search autocomplete', () => {
     expect(getCityWeather).toHaveBeenCalledWith('id:1283240')
     expect(options().length).toBe(0)
     expect(input.element.value).toBe('')
+    wrapper.unmount()
+  })
+})
+
+describe('AppHeader locate message', () => {
+  beforeEach(() => {
+    document.body.innerHTML = ''
+    $fetch.mockReset()
+    $fetch.mockResolvedValue(forecastFixture)
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.stubGlobal('$fetch', $fetch)
+  })
+
+  function stubLocate(fail) {
+    const geolocation = { getCurrentPosition: vi.fn((ok, no) => no(fail)) }
+    vi.stubGlobal('navigator', { ...navigator, geolocation })
+  }
+
+  async function clickLocate() {
+    const wrapper = mount(AppHeader, {
+      global: {
+        plugins: [createPinia(), i18n],
+        mocks: { $router: { replace: vi.fn() }, $route: { path: '/', query: {} } }
+      }
+    })
+    await wrapper.find('[aria-label="Get current location"]').trigger('click')
+    await flushPromises()
+    return wrapper
+  }
+
+  it('blocked: shows the approximate place and says how to unblock it', async () => {
+    stubLocate({ code: 1 })
+    const wrapper = await clickLocate()
+    expect($fetch).toHaveBeenCalledWith(
+      '/api/forecast',
+      expect.objectContaining({ query: expect.objectContaining({ q: '23.8103,90.4125' }) })
+    )
+    expect(wrapper.find('[data-locate-notice]').text()).toContain('Location is blocked for Tidy')
+    wrapper.unmount()
+  })
+
+  it('no fix: says so and stays on the current place', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    stubLocate({ code: 2 })
+    const wrapper = await clickLocate()
+    expect($fetch).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-locate-notice]').text()).toContain("Couldn't find your location")
+    wrapper.unmount()
+  })
+
+  it('hides itself after a few seconds', async () => {
+    vi.useFakeTimers()
+    stubLocate({ code: 1 })
+    const wrapper = await clickLocate()
+    expect(wrapper.find('[data-locate-notice]').exists()).toBe(true)
+    vi.advanceTimersByTime(NOTICE_MS)
+    await flushPromises()
+    expect(wrapper.find('[data-locate-notice]').exists()).toBe(false)
     wrapper.unmount()
   })
 })
