@@ -68,11 +68,18 @@ export default defineStore('weather', {
     }
   },
   actions: {
-    // the header's "Get current location" button: a click, so it may prompt
+    // the header's "Get current location" button: a click, so it may prompt. Without
+    // permission (blocked, not https, or no geolocation at all) it shows the IP place
+    // instead (stores/location useFallback); other failures still reject.
     async detectUserLocation() {
       this.locating = true
       try {
         await this.locateAndFetch()
+      } catch (error) {
+        const noPermission =
+          error?.code === 1 || this.locationError === 'errors.geolocationUnsupported'
+        if (!noPermission) throw error
+        await useLocationStore().useFallback()
       } finally {
         this.locating = false
         this.awaitingLocation = false

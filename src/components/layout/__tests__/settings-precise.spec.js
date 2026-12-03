@@ -183,3 +183,44 @@ describe('the header locate button with Precise location on', () => {
     expect(cookies()['tidy-coords']).toBeUndefined()
   })
 })
+
+describe('the header locate button without location permission', () => {
+  it('shows the IP place instead', async () => {
+    stubGeo({ allow: false })
+    mountPanel()
+    const weather = useWeatherStore(pinia)
+    await weather.detectUserLocation()
+    expect(forecastQueries()).toEqual(['51.5074,-0.1278'])
+    expect(weather.locationError).toBe('errors.locationFailed')
+    expect(weather.locating).toBe(false)
+  })
+
+  it('does not refetch when the IP place is already on screen', async () => {
+    stubGeo({ allow: false })
+    mountPanel()
+    const weather = useWeatherStore(pinia)
+    await weather.getWeatherByCoords(IP.lat, IP.lon)
+    globalThis.$fetch.mockClear()
+    await weather.detectUserLocation()
+    expect(forecastQueries()).toEqual([])
+  })
+
+  it('with Precise location on (revoked): turns it off and shows the IP place', async () => {
+    stubGeo({ allow: false })
+    const location = mountPanel({ precise: true, saved: { lat: 40.71, lon: -74.01 } })
+    await useWeatherStore(pinia).detectUserLocation()
+    expect(location.precise).toBe(false)
+    expect(location.saved).toBeNull()
+    expect(switchState()).toBe('unchecked')
+    expect(forecastQueries()).toEqual(['51.5074,-0.1278'])
+  })
+
+  it('other failures (no fix, timeout) still fail without moving', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const geolocation = { getCurrentPosition: vi.fn((ok, fail) => fail({ code: 3 })) }
+    vi.stubGlobal('navigator', { ...navigator, geolocation })
+    mountPanel()
+    await expect(useWeatherStore(pinia).detectUserLocation()).rejects.toEqual({ code: 3 })
+    expect(forecastQueries()).toEqual([])
+  })
+})

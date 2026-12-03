@@ -78,6 +78,20 @@ export default defineStore('location', {
       await useWeatherStore().getWeatherByCoords(lat, lon)
     },
 
+    /**
+     * The locate button without location permission: show the IP place (or Dhaka). With
+     * Precise location on, permission was revoked, so the setting goes off too, as on load.
+     */
+    async useFallback() {
+      if (this.precise) {
+        await this.disablePrecise()
+        return
+      }
+      const weather = useWeatherStore()
+      if ((weather.pendingQuery ?? weather.lastQuery) === placeQuery(this.fallback)) return
+      await weather.getWeatherByCoords(this.fallback.lat, this.fallback.lon)
+    },
+
     /** Settings toggle ON: the click is the gesture that may prompt */
     async enablePrecise() {
       if (this.busy) return false
