@@ -190,7 +190,7 @@ describe('weatherPending (when cards show their skeleton)', () => {
       '/api/forecast',
       expect.objectContaining({ query: expect.objectContaining({ q: '23.8103,90.4125' }) })
     )
-    expect(store.locationError).toBe('errors.geolocationUnsupported')
+    expect(store.locationError).toBe('unsupported')
     expect(store.weatherPending).toBe(false)
   })
 

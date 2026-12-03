@@ -1,9 +1,9 @@
 <template>
-  <!-- Desktop coach mark (design/location-permission SPEC §3): pinned to the viewport's
-       top-left with its arrow at x = 132px, pointing up at the browser's site-info button,
-       which no page can draw on. Non-modal: no scrim, the page stays usable. A teleported
-       fixed element rather than a Popover, since it anchors to the viewport. -->
   <Teleport to="body">
+    <!-- Desktop coach mark (design/location-permission SPEC §3): pinned to the viewport's
+         top-left with its arrow at x = 132px, pointing up at the browser's site-info button,
+         which no page can draw on. Non-modal: no scrim, the page stays usable. A teleported
+         fixed element rather than a Popover, since it anchors to the viewport. -->
     <Transition
       enter-active-class="transition duration-[250ms] ease-standard motion-reduce:duration-0"
       leave-active-class="transition duration-[250ms] ease-standard motion-reduce:duration-0"

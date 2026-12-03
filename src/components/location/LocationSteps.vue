@@ -1,7 +1,7 @@
 <template>
-  <!-- Numbered steps (SPEC §3). Browser menu words are **bold** in the locale strings and
-       rendered as spans here, without v-html. -->
   <ol class="flex flex-col gap-2" data-location-steps>
+    <!-- Numbered steps (SPEC §3). Browser menu words are **bold** in the locale strings and
+         rendered as spans here, without v-html. -->
     <li
       v-for="(key, i) in steps"
       :key="key"

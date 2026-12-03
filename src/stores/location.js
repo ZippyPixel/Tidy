@@ -26,16 +26,6 @@ export const SUCCESS_MS = 1800
 /** "I've allowed it" shows "Checking…" for at least this long (SPEC §4: ≤ 800ms) */
 export const CHECKING_MS = 400
 
-// GeolocationPositionError → an errors.* key. Only the header still uses this, until it
-// moves to the toasts.
-export function geoErrorKey(error) {
-  const kind = errorKind(error)
-  if (kind === 'unsupported') return 'errors.geolocationUnsupported'
-  if (kind === 'denied') return 'errors.locationBlocked'
-  if (kind === 'timeout') return 'errors.locationTimeout'
-  return 'errors.locationUnavailable'
-}
-
 // One browser position, asked for only from a click or tap (or once the Permissions API
 // says it is already granted). Resolves { lat, lon }.
 function currentPosition() {
@@ -153,6 +143,57 @@ export default defineStore('location', {
     async goToStart() {
       const { lat, lon } = this.startPlace()
       await useWeatherStore().getWeatherByCoords(lat, lon)
+    },
+
+    /**
+     * The header ⌖ failed (SPEC §7). Blocked or no geolocation: stay on the approximate
+     * place, and when blocked say so with "How to allow". No fix / timeout: a toast with
+     * "Try again", and the caller rethrows. Resolves whether it was handled here.
+     */
+    async locateFailed(error) {
+      const kind = errorKind(error)
+      if (kind === 'denied' || kind === 'unsupported') {
+        if (kind === 'denied') {
+          this.permission = 'denied'
+          this.setSession({ wasDenied: true })
+        }
+        await this.useFallback()
+        if (kind === 'denied') {
+          this.showToast({
+            key: 'location.toast.approx',
+            icon: 'location-off',
+            action: 'howToAllow',
+            source: 'header'
+          })
+        }
+        return true
+      }
+      this.showToast({
+        key: kind === 'timeout' ? 'location.toast.timeout' : 'location.toast.unavailable',
+        icon: kind === 'timeout' ? 'clock' : 'location-off',
+        action: 'tryAgain',
+        source: 'header'
+      })
+      return false
+    },
+
+    /** a toast's action: "How to allow" opens the guidance, "Try again" re-runs the locate */
+    async runToastAction(toast) {
+      if (!toast) return
+      this.dismissToast(toast.id)
+      if (toast.action === 'howToAllow') {
+        this.openGuide(toast.source || 'header')
+      } else if (toast.action === 'tryAgain') {
+        if (toast.source === 'header') {
+          try {
+            await useWeatherStore().detectUserLocation()
+          } catch (error) {
+            console.error('Location detection failed:', error)
+          }
+        } else {
+          await this.enablePrecise({ source: toast.source || 'settings' })
+        }
+      }
     },
 
     /**

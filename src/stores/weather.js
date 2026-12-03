@@ -6,7 +6,8 @@ import useUnitStore from '@/stores/unit'
 import { currentLocale } from '@/i18n'
 import { hourlyWindow, normalizeHour } from '@/utils/hourly'
 import { zoneOffsetMs } from '@/utils/astro'
-import useLocationStore, { GEO_OPTIONS, geoErrorKey } from '@/stores/location'
+import useLocationStore, { GEO_OPTIONS } from '@/stores/location'
+import { errorKind } from '@/utils/geoPermission'
 
 export default defineStore('weather', {
   state: () => ({
@@ -70,17 +71,15 @@ export default defineStore('weather', {
   actions: {
     // the header's "Get current location" button: a click, so it may prompt. Without
     // permission (blocked, not https, or no geolocation at all) it shows the IP place
-    // instead (stores/location useFallback); other failures still reject.
+    // instead, with a toast; no fix / timeout show a toast and still reject
+    // (stores/location locateFailed).
     async detectUserLocation() {
       this.locating = true
       this.locationError = null
       try {
         await this.locateAndFetch()
       } catch (error) {
-        const noPermission =
-          error?.code === 1 || this.locationError === 'errors.geolocationUnsupported'
-        if (!noPermission) throw error
-        await useLocationStore().useFallback()
+        if (!(await useLocationStore().locateFailed(error))) throw error
       } finally {
         this.locating = false
         this.awaitingLocation = false
@@ -90,8 +89,8 @@ export default defineStore('weather', {
     locateAndFetch() {
       return new Promise((resolve, reject) => {
         if (!navigator.geolocation) {
-          this.locationError = 'errors.geolocationUnsupported'
-          reject(new Error(this.locationError))
+          this.locationError = 'unsupported'
+          reject(new Error('errors.geolocationUnsupported'))
           return
         }
 
@@ -110,8 +109,8 @@ export default defineStore('weather', {
             }
           },
           (error) => {
-            // blocked / no fix / timeout each say what to do (the header shows it)
-            this.locationError = geoErrorKey(error)
+            // denied | unavailable | timeout (utils/geoPermission errorKind)
+            this.locationError = errorKind(error)
             reject(error)
           },
           GEO_OPTIONS

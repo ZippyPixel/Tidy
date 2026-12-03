@@ -1,13 +1,13 @@
 <template>
-  <!-- A small drawing of the browser's own UI with the control to use highlighted
-       (design/location-permission SPEC §3, §4). Decorative: the steps say it in words.
-       "Location", "Allow" and "Safari" stay in English, like the browser's own labels. -->
   <div
     aria-hidden="true"
     data-browser-bar
     :data-browser="browser"
     class="relative overflow-hidden rounded-[var(--radius)] border bg-surface-raised p-3 text-foreground"
   >
+    <!-- A small drawing of the browser's own UI with the control to use highlighted
+         (design/location-permission SPEC §3, §4). Decorative: the steps say it in words.
+         "Location", "Allow" and "Safari" stay in English, like the browser's own labels. -->
     <!-- Safari on Mac: no site button by the address, so the menu bar -->
     <template v-if="browser === 'safari-mac'">
       <div class="flex gap-3 text-xs text-muted-foreground">

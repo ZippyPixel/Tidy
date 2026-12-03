@@ -1,6 +1,6 @@
 <template>
   <header
-    class="sticky top-0 z-30 border-b bg-background pt-[env(safe-area-inset-top)] [@media(max-height:500px)]:relative"
+    class="sticky top-0 z-30 border-b bg-background pt-[env(safe-area-inset-top)] [@media(max-height:500px)]:static"
   >
     <!-- V3 header. Phone: wordmark + search / locate / settings icon buttons (56px bar).
          md+: wordmark · search pill + locate · settings on a 68px grid, search column
@@ -23,8 +23,9 @@
           type="button"
           :class="iconButton"
           :disabled="locating"
-          :title="locationError ? $t(locationError) : $t('header.getCurrentLocation')"
+          :title="$t('header.getCurrentLocation')"
           :aria-label="$t('header.getCurrentLocation')"
+          data-locate-button
           @click="handleLocationClick"
         >
           <AppIcon name="locate-fixed" :size="22" :stroke-width="1.75" />
@@ -46,30 +47,15 @@
           type="button"
           :class="[iconButton, 'md:hidden']"
           :disabled="locating"
-          :title="locationError ? $t(locationError) : $t('header.getCurrentLocation')"
+          :title="$t('header.getCurrentLocation')"
           :aria-label="$t('header.getCurrentLocation')"
+          data-locate-button
           @click="handleLocationClick"
         >
           <AppIcon name="locate-fixed" :size="21" :stroke-width="1.75" />
         </button>
         <SettingsMenu />
       </div>
-    </div>
-
-    <!-- why locate fell back to the approximate place or failed (blocked, no fix,
-         timeout): the button's tooltip alone is invisible on a phone. Hides itself. -->
-    <div
-      role="status"
-      aria-live="polite"
-      class="pointer-events-none absolute inset-x-0 top-full z-40 flex justify-center px-4"
-    >
-      <p
-        v-if="locateNotice"
-        data-locate-notice
-        class="mt-2 max-w-[26rem] rounded-tile border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-lg"
-      >
-        {{ $t(locateNotice) }}
-      </p>
     </div>
 
     <!-- phone: full-screen search -->
@@ -97,9 +83,6 @@ import CitySearch from '@/components/layout/CitySearch.vue'
 import SettingsMenu from '@/components/layout/SettingsMenu.vue'
 import { followLocation } from '@/utils/navigation'
 
-// long enough to read the "blocked" guidance once
-export const NOTICE_MS = 8000
-
 export default {
   name: 'AppHeader',
   components: {
@@ -115,7 +98,6 @@ export default {
   data() {
     return {
       searchOpen: false,
-      locateNotice: null, // an i18n key, shown for NOTICE_MS after a locate tap
       // 44px icon buttons (design tap-target rule)
       iconButton:
         'flex size-11 flex-none items-center justify-center rounded-full hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50'
@@ -124,29 +106,20 @@ export default {
   computed: {
     // the header is real from the first frame; only locate waits, and only on its own
     // request (a refresh or a city search leaves it alone)
-    ...mapState(useWeatherStore, ['locating', 'locationError'])
+    ...mapState(useWeatherStore, ['locating'])
   },
   methods: {
     ...mapActions(useWeatherStore, ['detectUserLocation']),
+    // without permission this shows the approximate place and resolves; why, and what
+    // to do, is a toast (stores/location locateFailed, location/LocationToast)
     async handleLocationClick() {
-      this.showLocateNotice(null)
       try {
-        // without permission this shows the IP place instead and resolves
         await this.detectUserLocation()
         followLocation(this.$router)
       } catch (error) {
         console.error('Location detection failed:', error)
       }
-      this.showLocateNotice(this.locationError)
-    },
-    showLocateNotice(key) {
-      clearTimeout(this.noticeTimer)
-      this.locateNotice = key
-      if (key) this.noticeTimer = setTimeout(() => (this.locateNotice = null), NOTICE_MS)
     }
-  },
-  beforeUnmount() {
-    clearTimeout(this.noticeTimer)
   }
 }
 </script>

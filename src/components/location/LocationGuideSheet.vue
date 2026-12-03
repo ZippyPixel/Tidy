@@ -1,9 +1,9 @@
 <template>
-  <!-- Phone guidance (design/location-permission SPEC §4): a modal bottom sheet over the
-       Settings sheet, built from the same Drawer (vaul-vue on reka-ui, so the two dialogs
-       stack: focus and outside clicks belong to the top one). No arrow: the address bar
-       can be at the top or the bottom, so the steps name that browser's own controls. -->
   <Drawer :open="open" @update:open="(value) => !value && close()">
+    <!-- Phone guidance (design/location-permission SPEC §4): a modal bottom sheet over the
+         Settings sheet, built from the same Drawer (vaul-vue on reka-ui, so the two dialogs
+         stack: focus and outside clicks belong to the top one). No arrow: the address bar
+         can be at the top or the bottom, so the steps name that browser's own controls. -->
     <DrawerPortal>
       <DrawerOverlay class="z-[60] bg-scrim/45" />
       <DrawerContent
