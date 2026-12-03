@@ -7,7 +7,7 @@ module.exports = {
   theme: {
     extend: {
       // design/TidyWear motion: one curve for the looks, the wardrobe and the tab thumb
-      transitionTimingFunction: { tidy: 'var(--ease-tidy)' },
+      transitionTimingFunction: { tidy: 'var(--ease-tidy)', standard: 'var(--ease-standard)' },
       fontFamily: {
         // Roboto Flex for Latin; Bengali glyphs fall through to Noto Sans Bengali
         sans: ['"Roboto Flex"', ...defaultTheme.fontFamily.sans, '"Noto Sans Bengali"']
@@ -48,6 +48,11 @@ module.exports = {
         },
         // V3 weather semantics (assets/style.css)
         'surface-raised': 'hsl(var(--surface-raised))',
+        'inverse-surface': 'hsl(var(--inverse-surface))',
+        'inverse-foreground': 'hsl(var(--inverse-foreground))',
+        'inverse-primary': 'hsl(var(--inverse-primary))',
+        // with an alpha (bg-scrim/45), unlike the colours above
+        scrim: 'hsl(var(--scrim) / <alpha-value>)',
         scrollbar: {
           thumb: {
             DEFAULT: 'hsl(var(--scrollbar-thumb))',
