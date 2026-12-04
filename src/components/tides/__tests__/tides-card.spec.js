@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createSSRApp } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import { createPinia } from 'pinia'
 import TidesCard from '@/components/tides/TidesCard.vue'
 import { activeI18n } from '@/i18n'
@@ -42,6 +44,27 @@ describe('TidesCard', () => {
   it('asks the store for the location’s nearest station', () => {
     const { store } = setup()
     expect(store.loadNearest).toHaveBeenCalledWith(COORDS)
+  })
+
+  // The server doesn't wait for this request; if it finished before the state was serialized,
+  // the client hydrated the live card over the server's skeleton (hydration mismatch).
+  it('starts its request on the client only', async () => {
+    const pinia = createPinia()
+    useWeatherStore(pinia).coords = COORDS
+    const store = useTidesStore(pinia)
+    store.loadNearest = vi.fn()
+    const app = createSSRApp(TidesCard).use(pinia).use(activeI18n())
+    const html = await renderToString(app)
+    expect(store.loadNearest).not.toHaveBeenCalled()
+    expect(html).toContain('data-skeleton')
+  })
+
+  it('asks again when the location changes', async () => {
+    const { wrapper, store } = setup()
+    const next = { ...COORDS, name: 'Chattogram', lat: 22.36, lon: 91.78 }
+    useWeatherStore().coords = next
+    await wrapper.vm.$nextTick()
+    expect(store.loadNearest).toHaveBeenLastCalledWith(next)
   })
 
   it('shows the level, trend and next tide for Charchanga', () => {

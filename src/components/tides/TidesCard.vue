@@ -188,12 +188,14 @@ export default {
     }
   },
   watch: {
-    coords: {
-      immediate: true,
-      handler(coords) {
-        this.tidesStore.loadNearest(coords)
-      }
+    coords(coords) {
+      this.tidesStore.loadNearest(coords)
     }
+  },
+  // Client only, like /tides: the server doesn't wait for this request, and one that finished
+  // before the state was serialized would hydrate the live card over the server's skeleton.
+  mounted() {
+    this.tidesStore.loadNearest(this.coords)
   }
 }
 </script>

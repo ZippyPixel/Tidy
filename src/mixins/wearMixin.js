@@ -4,6 +4,7 @@ import useUnitStore from '@/stores/unit'
 import useWearStore from '@/stores/wear'
 import weatherMixin from '@/mixins/weatherMixin'
 import { locationClock } from '@/utils/astro'
+import { renderNow } from '@/utils/renderClock'
 import { recommend, wearText, windows } from '@/utils/wear'
 
 const { formatHour, formatNumber, formatTemp } = weatherMixin.methods
@@ -13,7 +14,7 @@ const { formatHour, formatNumber, formatTemp } = weatherMixin.methods
 // `nowMs` ticks every minute so "Rest of today" moves on with the clock.
 export default {
   data() {
-    return { nowMs: Date.now(), wearTimer: null }
+    return { nowMs: renderNow(), wearTimer: null }
   },
   computed: {
     ...mapState(useWeatherStore, ['forecast', 'zoneOffsetMs']),
@@ -53,6 +54,7 @@ export default {
     }
   },
   mounted() {
+    this.nowMs = Date.now()
     this.wearTimer = setInterval(() => (this.nowMs = Date.now()), 60000)
   },
   beforeUnmount() {

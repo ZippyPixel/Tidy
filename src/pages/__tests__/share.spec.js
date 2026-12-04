@@ -246,6 +246,15 @@ describe('share page', () => {
     expect(actions.find('.share-btn-secondary').text()).toBe('Copy image')
   })
 
+  // The header's actions are server-rendered and only shown at md+ (CSS); the server can't
+  // match the media query, so they must not depend on it or a computer hydrates a mismatch.
+  it('renders the md+ actions in the header whatever the media query says', async () => {
+    const { wrapper } = await setup({ phone: true })
+    const actions = wrapper.find('.share-top')
+    expect(actions.find('.share-btn-primary').text()).toBe('Download PNG')
+    expect(actions.find('.share-btn-secondary').text()).toBe('Copy image')
+  })
+
   it('shares the PNG with the text and the link on a phone', async () => {
     navigator.canShare = () => true
     navigator.share = vi.fn(async () => {})

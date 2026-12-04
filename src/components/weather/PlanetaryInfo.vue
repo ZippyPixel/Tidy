@@ -32,6 +32,7 @@ import { mapState } from 'pinia'
 import useWeatherStore from '@/stores/weather'
 import AppIcon from '@/components/common/AppIcon.vue'
 import { locationClock } from '@/utils/astro'
+import { renderNow } from '@/utils/renderClock'
 import SunArc from './SunArc.vue'
 import MoonArc from './MoonArc.vue'
 import { useWeatherSkeleton } from '@/composables/useSkeletonGate'
@@ -43,7 +44,7 @@ export default {
     return useWeatherSkeleton()
   },
   data() {
-    return { nowMs: Date.now(), clockTimer: null }
+    return { nowMs: renderNow(), clockTimer: null }
   },
   computed: {
     ...mapState(useWeatherStore, ['astro', 'forecast', 'date', 'today', 'zoneOffsetMs']),
@@ -63,6 +64,7 @@ export default {
     }
   },
   mounted() {
+    this.nowMs = Date.now()
     this.clockTimer = setInterval(() => (this.nowMs = Date.now()), 60000)
   },
   beforeUnmount() {
