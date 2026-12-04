@@ -8,8 +8,8 @@
          the page's flow. The live region is always there, so screen readers hear each new
          one. Desktop: centred under the header. Phone: at the bottom, above the safe area. -->
     <Transition
-      enter-active-class="transition duration-[250ms] ease-standard motion-reduce:duration-0"
-      leave-active-class="transition duration-[250ms] ease-standard motion-reduce:duration-0"
+      enter-active-class="transition [transition-duration:250ms] ease-standard motion-reduce:duration-0"
+      leave-active-class="transition [transition-duration:250ms] ease-standard motion-reduce:duration-0"
       enter-from-class="translate-y-2 opacity-0 md:-translate-y-2"
       leave-to-class="translate-y-2 opacity-0 md:-translate-y-2"
     >

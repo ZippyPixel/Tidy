@@ -3,7 +3,7 @@
     to="/sun-moon"
     data-sun-moon-link
     :aria-busy="loading ? 'true' : undefined"
-    class="flex w-full min-w-0 flex-col gap-4 rounded-card border bg-card p-4 text-card-foreground outline-ring transition-[border-color] duration-[120ms] ease-linear hover:border-input focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 active:shadow-[inset_0_0_0_999px_hsl(var(--foreground)/0.03)] md:p-6 lg:h-full"
+    class="flex w-full min-w-0 flex-col gap-4 rounded-card border bg-card p-4 text-card-foreground outline-ring transition-[border-color] [transition-duration:120ms] ease-linear hover:border-input focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 active:shadow-[inset_0_0_0_999px_hsl(var(--foreground)/0.03)] md:p-6 lg:h-full"
   >
     <!-- design/TidySunMoon: the whole card is one link to /sun-moon, with the Tides card's hover.
          Groups stack on phones, sit side by side on md (all four times on one row), and stack

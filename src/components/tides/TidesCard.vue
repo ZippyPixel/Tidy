@@ -3,7 +3,7 @@
     to="/tides"
     :aria-label="ariaLabel"
     :aria-busy="loading ? 'true' : undefined"
-    class="flex w-full min-w-0 flex-col gap-4 rounded-card border bg-card p-4 text-card-foreground outline-ring transition-[border-color] duration-[120ms] ease-linear hover:border-input focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 active:shadow-[inset_0_0_0_999px_hsl(var(--foreground)/0.03)] md:p-6"
+    class="flex w-full min-w-0 flex-col gap-4 rounded-card border bg-card p-4 text-card-foreground outline-ring transition-[border-color] [transition-duration:120ms] ease-linear hover:border-input focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 active:shadow-[inset_0_0_0_999px_hsl(var(--foreground)/0.03)] md:p-6"
   >
     <!-- design/TidyTidesCard: the whole card is one link, so nothing inside is interactive -->
     <div class="flex min-h-6 items-center justify-between gap-3">

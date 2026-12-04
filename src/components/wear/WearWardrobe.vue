@@ -12,7 +12,7 @@
         type="button"
         :aria-expanded="String(open)"
         :aria-controls="panelId"
-        class="flex min-h-11 w-full items-center justify-between gap-3 bg-transparent p-4 text-left outline-ring transition-colors duration-[160ms] ease-linear hover:bg-muted/50 focus-visible:outline focus-visible:outline-2 focus-visible:[outline-offset:-2px] sm:p-6"
+        class="flex min-h-11 w-full items-center justify-between gap-3 bg-transparent p-4 text-left outline-ring transition-colors [transition-duration:160ms] ease-linear hover:bg-muted/50 focus-visible:outline focus-visible:outline-2 focus-visible:[outline-offset:-2px] sm:p-6"
         data-wear-ward-head
         @click="open = !open"
       >
@@ -31,7 +31,7 @@
             <svg
               viewBox="0 0 24 24"
               aria-hidden="true"
-              class="size-[18px] fill-none stroke-current stroke-2 transition-transform duration-[380ms] ease-tidy [stroke-linecap:round] [stroke-linejoin:round]"
+              class="size-[18px] fill-none stroke-current stroke-2 transition-transform [transition-duration:380ms] ease-tidy [stroke-linecap:round] [stroke-linejoin:round]"
               :class="open ? 'rotate-180' : ''"
               data-wear-ward-chev
             >
@@ -43,7 +43,7 @@
     </h2>
     <div
       :id="panelId"
-      class="grid transition-[grid-template-rows] duration-[380ms] ease-tidy"
+      class="grid transition-[grid-template-rows] [transition-duration:380ms] ease-tidy"
       :class="open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
       data-wear-ward-panel
     >

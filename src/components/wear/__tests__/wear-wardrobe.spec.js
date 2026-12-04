@@ -54,7 +54,7 @@ describe('Your wardrobe', () => {
     const { wrapper } = setup()
     const panel = wrapper.find('[data-wear-ward-panel]').classes()
     expect(panel).toEqual(
-      expect.arrayContaining(['transition-[grid-template-rows]', 'duration-[380ms]', 'ease-tidy'])
+      expect.arrayContaining(['transition-[grid-template-rows]', '[transition-duration:380ms]', 'ease-tidy'])
     )
     expect(wrapper.find('section').classes()).toContain('tidy-motion')
   })

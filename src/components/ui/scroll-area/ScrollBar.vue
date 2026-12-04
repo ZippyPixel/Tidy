@@ -29,7 +29,7 @@ const delegatedProps = reactiveOmit(props, 'class')
     v-bind="delegatedProps"
     :class="
       cn(
-        'group z-[1] flex touch-none select-none rounded-full transition-[padding,background-color] duration-[120ms] [animation-duration:150ms] hover:bg-scrollbar-track active:bg-scrollbar-track data-[state=hidden]:animate-out data-[state=visible]:animate-in data-[state=hidden]:fade-out-0 data-[state=visible]:fade-in-0 motion-reduce:!animate-none motion-reduce:transition-none',
+        'group z-[1] flex touch-none select-none rounded-full transition-[padding,background-color] [transition-duration:120ms] [animation-duration:150ms] hover:bg-scrollbar-track active:bg-scrollbar-track data-[state=hidden]:animate-out data-[state=visible]:animate-in data-[state=hidden]:fade-out-0 data-[state=visible]:fade-in-0 motion-reduce:!animate-none motion-reduce:transition-none',
         orientation === 'vertical' &&
           '!bottom-1 !right-0.5 !top-1 w-3 px-[3px] hover:px-0.5 active:px-0.5',
         orientation === 'horizontal' &&

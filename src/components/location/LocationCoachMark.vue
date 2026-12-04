@@ -8,8 +8,8 @@
          Non-modal: no scrim, the page stays usable. A teleported fixed element rather than a
          Popover, since it anchors to the viewport. -->
     <Transition
-      enter-active-class="transition duration-[250ms] ease-standard motion-reduce:duration-0"
-      leave-active-class="transition duration-[250ms] ease-standard motion-reduce:duration-0"
+      enter-active-class="transition [transition-duration:250ms] ease-standard motion-reduce:duration-0"
+      leave-active-class="transition [transition-duration:250ms] ease-standard motion-reduce:duration-0"
       enter-from-class="translate-y-2 opacity-0"
       leave-to-class="translate-y-2 opacity-0"
     >
