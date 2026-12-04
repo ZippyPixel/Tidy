@@ -6,6 +6,8 @@
   /* Tidy V3 tokens (design/tidy-theme.css), shadcn HSL-triplet format: read them as
      hsl(var(--x)). .dark redefines values only; utilities live in tailwind.config.js. */
   :root {
+    /* native scrollbars, form controls and autofill follow the theme */
+    color-scheme: light;
     --background: 220 20% 97%;
     --foreground: 220 15% 12%;
     --card: 0 0% 100%;
@@ -29,6 +31,12 @@
 
     /* new: surfaces, radius scale, weather semantics */
     --surface-raised: 220 16% 95%;
+    /* toasts / snackbars (design/location-permission SPEC §1) and the scrim behind phone
+       sheets, used with an opacity: bg-scrim/45 */
+    --inverse-surface: 220 13% 18%;
+    --inverse-foreground: 220 12% 95%;
+    --inverse-primary: 214 88% 72%;
+    --scrim: 220 20% 4%;
     --radius-lg: 1rem;
     --radius-xl: 1.25rem;
     --sun: 38 95% 55%;
@@ -80,6 +88,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 220 6% 8%;
     --foreground: 220 12% 93%;
     --card: 220 5% 12%;
@@ -101,6 +110,10 @@
     --ring: 214 88% 72%;
 
     --surface-raised: 220 5% 17%;
+    --inverse-surface: 220 12% 90%;
+    --inverse-foreground: 220 15% 12%;
+    --inverse-primary: 214 72% 40%;
+    --scrim: 220 20% 2%;
     --sun: 40 95% 62%;
     --rain: 200 85% 68%;
     --chart-temperature: 22 95% 64%;
@@ -181,6 +194,21 @@
    .tidy-motion to 1ms (so transitionend still fires). */
 :root {
   --ease-tidy: cubic-bezier(0.22, 1, 0.36, 1);
+  /* standard UI motion (settings, location guidance, toasts): design/location-permission §6 */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Blocked-location guidance (design/location-permission SPEC §6): the success check
+   pops in. Motion-safe only. */
+@keyframes tidy-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

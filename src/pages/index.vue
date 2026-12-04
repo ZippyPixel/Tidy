@@ -53,6 +53,7 @@ import WearCard from '@/components/wear/WearCard.vue'
 import ShareBanner from '@/components/share/ShareBanner.vue'
 import { useWeatherSkeleton } from '@/composables/useSkeletonGate'
 import useWeatherStore from '@/stores/weather'
+import useLocationStore from '@/stores/location'
 import { currentIntlTag } from '@/i18n'
 import { parseShareLink, withoutShare } from '@/utils/share/shareLink'
 
@@ -112,7 +113,11 @@ export default {
       if (!shared?.place) return
       const weather = useWeatherStore()
       try {
-        await weather.getWeatherByCoords(shared.place.lat, shared.place.lon)
+        // usually already rendered on the server (plugins/startPlace.js)
+        const query = `${shared.place.lat},${shared.place.lon}`
+        if (weather.lastQuery !== query) {
+          await weather.getWeatherByCoords(shared.place.lat, shared.place.lon)
+        }
       } catch (error) {
         console.error('Shared place failed to load:', error)
         return
@@ -122,14 +127,15 @@ export default {
         if (day) weather.setSelectedForecastDate(day)
       }
     },
-    // back to the visitor's own location, without the link's params
+    // back to the visitor's own start place (precise, IP or Dhaka), without the link's
+    // params and without a location prompt
     async showMine() {
       this.bannerHidden = true
       await this.$router?.replace({ query: withoutShare(this.$route.query) })
       try {
-        await useWeatherStore().detectUserLocation()
+        await useLocationStore().goToStart()
       } catch (error) {
-        console.error('Location detection failed:', error)
+        console.error('Start place failed to load:', error)
       }
     }
   }

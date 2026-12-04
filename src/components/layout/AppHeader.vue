@@ -23,8 +23,9 @@
           type="button"
           :class="iconButton"
           :disabled="locating"
-          :title="locationError ? $t(locationError) : $t('header.getCurrentLocation')"
+          :title="$t('header.getCurrentLocation')"
           :aria-label="$t('header.getCurrentLocation')"
+          data-locate-button
           @click="handleLocationClick"
         >
           <AppIcon name="locate-fixed" :size="22" :stroke-width="1.75" />
@@ -46,8 +47,9 @@
           type="button"
           :class="[iconButton, 'md:hidden']"
           :disabled="locating"
-          :title="locationError ? $t(locationError) : $t('header.getCurrentLocation')"
+          :title="$t('header.getCurrentLocation')"
           :aria-label="$t('header.getCurrentLocation')"
+          data-locate-button
           @click="handleLocationClick"
         >
           <AppIcon name="locate-fixed" :size="21" :stroke-width="1.75" />
@@ -104,10 +106,12 @@ export default {
   computed: {
     // the header is real from the first frame; only locate waits, and only on its own
     // request (a refresh or a city search leaves it alone)
-    ...mapState(useWeatherStore, ['locating', 'locationError'])
+    ...mapState(useWeatherStore, ['locating'])
   },
   methods: {
     ...mapActions(useWeatherStore, ['detectUserLocation']),
+    // without permission this shows the approximate place and resolves; why, and what
+    // to do, is a toast (stores/location locateFailed, location/LocationToast)
     async handleLocationClick() {
       try {
         await this.detectUserLocation()

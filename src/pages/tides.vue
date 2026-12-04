@@ -53,6 +53,25 @@
             >
               {{ distanceLine }}
             </div>
+            <!-- the nearest station to an IP guess: say so, and offer the precise position -->
+            <div
+              v-if="approximate"
+              data-approximate
+              class="mt-1 flex flex-wrap items-center gap-x-2 text-[13px] leading-[18px] text-muted-foreground"
+              :class="fadeClass"
+            >
+              <span>{{ $t('tides.page.approximate') }}</span>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                data-use-precise
+                class="-my-2 rounded py-2 font-medium text-foreground underline-offset-4 outline-ring hover:underline focus-visible:outline focus-visible:outline-2 disabled:opacity-50"
+                :disabled="locationStore.busy"
+                @click="locationStore.requestPrecise('tides')"
+              >
+                {{ $t('tides.page.usePrecise') }}
+              </button>
+            </div>
           </template>
         </div>
         <!-- real from the first frame; waits at 50% until there is a station to change from -->
@@ -318,6 +337,7 @@ import tideNow from '@/mixins/tideNow'
 import weatherMixin from '@/mixins/weatherMixin'
 import useTidesStore, { LONG_DAYS } from '@/stores/tides'
 import useWeatherStore from '@/stores/weather'
+import useLocationStore from '@/stores/location'
 import { addDays, dateInZone, zoneOffsetMin } from '@/utils/tideTime'
 import { dayIndexAt, haversineKm, offsetParts } from '@/utils/tides'
 
@@ -381,7 +401,7 @@ export default {
     }
   },
   computed: {
-    ...mapStores(useTidesStore),
+    ...mapStores(useTidesStore, useLocationStore),
     ...mapState(useWeatherStore, ['coords', 'weatherPending']),
     stationId() {
       const id = this.$route.query.station
@@ -464,6 +484,10 @@ export default {
         zone: this.zone.replace(/_/g, ' '),
         offset: `${negative ? '−' : '+'}${this.tideDecimal(hours, 0)}${pad}`
       })
+    },
+    // the nearest station to the IP guess (not a ?station= or ?lat= link)
+    approximate() {
+      return !this.stationId && !this.nearQuery && !!this.station && this.locationStore.approximate
     },
     distanceLine() {
       if (!this.station) return ''

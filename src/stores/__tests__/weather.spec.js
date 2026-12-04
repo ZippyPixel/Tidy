@@ -180,9 +180,17 @@ describe('weatherPending (when cards show their skeleton)', () => {
     expect(store.weatherPending).toBe(false)
   })
 
-  it('stops waiting when there is no location to wait for', async () => {
+  it('without geolocation, locate shows the fallback place and stops waiting', async () => {
     vi.stubGlobal('navigator', {})
-    await expect(store.detectUserLocation()).rejects.toThrow()
+    const locate = store.detectUserLocation()
+    await vi.waitFor(() => expect(globalThis.$fetch).toHaveBeenCalled())
+    resolveFetch(response())
+    await locate
+    expect(globalThis.$fetch).toHaveBeenCalledWith(
+      '/api/forecast',
+      expect.objectContaining({ query: expect.objectContaining({ q: 'region:23.8103,90.4125' }) })
+    )
+    expect(store.locationError).toBe('unsupported')
     expect(store.weatherPending).toBe(false)
   })
 

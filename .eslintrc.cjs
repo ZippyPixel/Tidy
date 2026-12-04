@@ -48,6 +48,8 @@ module.exports = {
     defineNuxtConfig: 'readonly',
     defineNuxtPlugin: 'readonly',
     useCookie: 'readonly',
+    useRequestHeaders: 'readonly',
+    useRequestURL: 'readonly',
     useHead: 'readonly',
     definePageMeta: 'readonly',
     useRuntimeConfig: 'readonly',

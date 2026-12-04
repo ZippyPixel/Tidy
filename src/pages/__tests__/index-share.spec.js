@@ -5,6 +5,7 @@ import HomeView from '@/pages/index.vue'
 import { activeI18n } from '@/i18n'
 import useTidesStore from '@/stores/tides'
 import useWeatherStore from '@/stores/weather'
+import useLocationStore from '@/stores/location'
 import fixture from '@/utils/__tests__/fixtures/weatherapi-forecast.json'
 
 const i18n = activeI18n()
@@ -72,14 +73,22 @@ describe('dashboard opened from a share link', () => {
     expect(router.replace).not.toHaveBeenCalled()
   })
 
-  it('"Show my weather" drops the link and finds you', async () => {
-    const { weather, router } = mountHome({ ...SHARE, keep: '1' })
+  it('"Show my weather" drops the link and goes to the start place, no prompt', async () => {
+    const geolocation = { getCurrentPosition: vi.fn() }
+    vi.stubGlobal('navigator', { ...navigator, geolocation })
+    const { router } = mountHome({ ...SHARE, keep: '1' })
     await flushPromises()
-    weather.detectUserLocation = vi.fn(async () => {})
+    useLocationStore().setInitial({ fallback: { lat: 51.51, lon: -0.13, source: 'ip' } })
+    globalThis.$fetch.mockClear()
     await wrapper.find('[data-share-mine]').trigger('click')
     await flushPromises()
     expect(router.replace).toHaveBeenCalledWith({ query: { keep: '1' } })
-    expect(weather.detectUserLocation).toHaveBeenCalled()
+    expect(globalThis.$fetch).toHaveBeenCalledWith(
+      '/api/forecast',
+      expect.objectContaining({ query: expect.objectContaining({ q: 'region:51.51,-0.13' }) })
+    )
+    expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
     expect(wrapper.find('[data-share-banner]').exists()).toBe(false)
   })
 

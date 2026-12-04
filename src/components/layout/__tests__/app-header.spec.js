@@ -3,11 +3,13 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 
 import AppHeader from '@/components/layout/AppHeader.vue'
+import forecastFixture from '@/utils/__tests__/fixtures/weatherapi-forecast.json'
 import { activeI18n } from '@/i18n'
 import useThemeStore from '@/stores/theme'
 import useUnitStore from '@/stores/unit'
 import useWeatherStore from '@/stores/weather'
 import useLocaleStore from '@/stores/locale'
+import useLocationStore from '@/stores/location'
 import { MIN_SKELETON_MS } from '@/composables/useSkeletonGate'
 
 const i18n = activeI18n()
@@ -333,6 +335,83 @@ describe('AppHeader search autocomplete', () => {
     expect(getCityWeather).toHaveBeenCalledWith('id:1283240')
     expect(options().length).toBe(0)
     expect(input.element.value).toBe('')
+    wrapper.unmount()
+  })
+})
+
+describe('AppHeader ⌖ failures become toasts (SPEC §7)', () => {
+  let pinia
+
+  beforeEach(() => {
+    document.body.innerHTML = ''
+    sessionStorage.clear()
+    $fetch.mockReset()
+    $fetch.mockResolvedValue(forecastFixture)
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.stubGlobal('$fetch', $fetch)
+  })
+
+  function stubLocate(fail) {
+    const geolocation = { getCurrentPosition: vi.fn((ok, no) => no(fail)) }
+    vi.stubGlobal('navigator', { ...navigator, geolocation })
+  }
+
+  async function clickLocate() {
+    pinia = createPinia()
+    const wrapper = mount(AppHeader, {
+      global: {
+        plugins: [pinia, i18n],
+        mocks: { $router: { replace: vi.fn() }, $route: { path: '/', query: {} } }
+      }
+    })
+    await wrapper.find('[data-locate-button]').trigger('click')
+    await flushPromises()
+    return wrapper
+  }
+
+  it('blocked: the approximate place, and a toast with How to allow', async () => {
+    stubLocate({ code: 1 })
+    const wrapper = await clickLocate()
+    expect($fetch).toHaveBeenCalledWith(
+      '/api/forecast',
+      expect.objectContaining({ query: expect.objectContaining({ q: 'region:23.8103,90.4125' }) })
+    )
+    const location = useLocationStore(pinia)
+    expect(location.toast).toMatchObject({
+      key: 'location.toast.approx',
+      action: 'howToAllow',
+      source: 'header'
+    })
+    expect(location.permission).toBe('denied')
+    wrapper.unmount()
+  })
+
+  it.each([
+    [2, 'location.toast.unavailable'],
+    [3, 'location.toast.timeout']
+  ])('error %i: a toast with Try again, and the place stays', async (code, key) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    stubLocate({ code })
+    const wrapper = await clickLocate()
+    expect($fetch).not.toHaveBeenCalled()
+    expect(useLocationStore(pinia).toast).toMatchObject({
+      key,
+      action: 'tryAgain',
+      source: 'header'
+    })
+    wrapper.unmount()
+  })
+
+  it('the ⌖ buttons keep a plain title (the toast explains failures)', async () => {
+    stubLocate({ code: 1 })
+    const wrapper = await clickLocate()
+    for (const b of wrapper.findAll('[data-locate-button]')) {
+      expect(b.attributes('title')).toBe('Get current location')
+    }
+    expect(wrapper.find('[data-locate-notice]').exists()).toBe(false)
     wrapper.unmount()
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { placeIndex } from '../../../server/utils/places.js'
+import { placeIndex, regionAt, withRegion } from '../../../server/utils/places.js'
 import fixture from './fixtures/places.json'
 
 describe('places index', () => {
@@ -22,5 +22,35 @@ describe('places index', () => {
   it('credits GeoNames and is built once', () => {
     expect(index.credit).toBe('GeoNames (CC BY 4.0)')
     expect(placeIndex()).toBe(index)
+  })
+})
+
+describe('regionAt (the approximate place)', () => {
+  it('finds the division a point is in, at its seat', () => {
+    // Badda, Dhaka
+    expect(regionAt(23.78, 90.43)).toEqual({
+      name: 'Dhaka Division',
+      country: 'BD',
+      lat: 23.71,
+      lon: 90.41
+    })
+    // Chattogram city is in its own division, not Dhaka's
+    expect(regionAt(22.34, 91.83).name).toBe('Chittagong')
+    expect(regionAt(51.5, -0.12)).toMatchObject({ name: 'England', country: 'GB' })
+  })
+
+  it('crosses the antimeridian and gives up at sea', () => {
+    expect(regionAt(-17.8, 179.9)?.country).toBe('FJ')
+    expect(regionAt(0, -140)).toBeNull()
+  })
+
+  it('names the forecast after the region', () => {
+    const data = { location: { name: 'Badda', region: 'Dhaka', country: 'Bangladesh', lat: 23.7 } }
+    expect(withRegion(data, { name: 'Dhaka Division' }).location).toEqual({
+      name: 'Dhaka Division',
+      region: 'Dhaka Division',
+      country: 'Bangladesh',
+      lat: 23.7
+    })
   })
 })
