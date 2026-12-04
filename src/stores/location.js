@@ -141,8 +141,7 @@ export default defineStore('location', {
     },
 
     async goToStart() {
-      const { lat, lon } = this.startPlace()
-      await useWeatherStore().getWeatherByCoords(lat, lon)
+      await useWeatherStore().getWeatherForPlace(this.startPlace())
     },
 
     /**
@@ -207,7 +206,7 @@ export default defineStore('location', {
       }
       const weather = useWeatherStore()
       if ((weather.pendingQuery ?? weather.lastQuery) === placeQuery(this.fallback)) return
-      await weather.getWeatherByCoords(this.fallback.lat, this.fallback.lon)
+      await weather.getWeatherForPlace(this.fallback)
     },
 
     /**

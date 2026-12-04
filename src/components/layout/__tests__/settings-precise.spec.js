@@ -179,7 +179,7 @@ describe('Settings → Precise location', () => {
     expect(location.saved).toBeNull()
     expect(cookies()['tidy-precise']).toBe('0')
     expect(cookies()['tidy-coords']).toBeUndefined()
-    expect(forecastQueries()).toEqual(['51.5074,-0.1278'])
+    expect(forecastQueries()).toEqual(['region:51.5074,-0.1278'])
     expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
   })
 })
@@ -321,7 +321,7 @@ describe('a later visit with Precise location on (checkPermission, never prompts
     const { location, geolocation } = await visit('denied')
     expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
     expect(location.precise).toBe(false)
-    expect(forecastQueries()).toEqual(['51.5074,-0.1278'])
+    expect(forecastQueries()).toEqual(['region:51.5074,-0.1278'])
   })
 
   it('granted: refreshes the position silently', async () => {
@@ -350,7 +350,7 @@ describe('a later visit with Precise location on (checkPermission, never prompts
     await location.applyPermission('denied')
     await flushPromises()
     expect(location.precise).toBe(false)
-    expect(forecastQueries()).toEqual(['51.5074,-0.1278'])
+    expect(forecastQueries()).toEqual(['region:51.5074,-0.1278'])
   })
 })
 
@@ -377,7 +377,7 @@ describe('the header locate button without location permission', () => {
     await mountPanel()
     const weather = useWeatherStore(pinia)
     await weather.detectUserLocation()
-    expect(forecastQueries()).toEqual(['51.5074,-0.1278'])
+    expect(forecastQueries()).toEqual(['region:51.5074,-0.1278'])
     expect(weather.locating).toBe(false)
   })
 
@@ -385,7 +385,7 @@ describe('the header locate button without location permission', () => {
     stubGeo({ allow: false })
     await mountPanel()
     const weather = useWeatherStore(pinia)
-    await weather.getWeatherByCoords(IP.lat, IP.lon)
+    await weather.getWeatherForPlace(IP)
     globalThis.$fetch.mockClear()
     await weather.detectUserLocation()
     expect(forecastQueries()).toEqual([])
@@ -396,7 +396,7 @@ describe('the header locate button without location permission', () => {
     const location = await mountPanel({ precise: true, saved: { lat: 40.71, lon: -74.01 } })
     await useWeatherStore(pinia).detectUserLocation()
     expect(location.precise).toBe(false)
-    expect(forecastQueries()).toEqual(['51.5074,-0.1278'])
+    expect(forecastQueries()).toEqual(['region:51.5074,-0.1278'])
   })
 
   it('other failures (no fix, timeout) still fail without moving', async () => {

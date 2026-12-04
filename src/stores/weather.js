@@ -8,6 +8,7 @@ import { hourlyWindow, normalizeHour } from '@/utils/hourly'
 import { zoneOffsetMs } from '@/utils/astro'
 import useLocationStore, { GEO_OPTIONS } from '@/stores/location'
 import { errorKind } from '@/utils/geoPermission'
+import { placeQuery } from '@/utils/startPlace'
 
 export default defineStore('weather', {
   state: () => ({
@@ -120,6 +121,11 @@ export default defineStore('weather', {
 
     async getWeatherByCoords(latitude, longitude) {
       await this.fetchForecast(`${latitude},${longitude}`)
+    },
+
+    /** a utils/startPlace place: the IP guess or Dhaka shows as its region, the rest exact */
+    async getWeatherForPlace(place) {
+      await this.fetchForecast(placeQuery(place))
     },
 
     async getCityWeather(cityName) {

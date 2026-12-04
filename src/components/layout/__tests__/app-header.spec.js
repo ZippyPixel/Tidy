@@ -377,7 +377,7 @@ describe('AppHeader ⌖ failures become toasts (SPEC §7)', () => {
     const wrapper = await clickLocate()
     expect($fetch).toHaveBeenCalledWith(
       '/api/forecast',
-      expect.objectContaining({ query: expect.objectContaining({ q: '23.8103,90.4125' }) })
+      expect.objectContaining({ query: expect.objectContaining({ q: 'region:23.8103,90.4125' }) })
     )
     const location = useLocationStore(pinia)
     expect(location.toast).toMatchObject({

@@ -85,7 +85,7 @@ describe('dashboard opened from a share link', () => {
     expect(router.replace).toHaveBeenCalledWith({ query: { keep: '1' } })
     expect(globalThis.$fetch).toHaveBeenCalledWith(
       '/api/forecast',
-      expect.objectContaining({ query: expect.objectContaining({ q: '51.51,-0.13' }) })
+      expect.objectContaining({ query: expect.objectContaining({ q: 'region:51.51,-0.13' }) })
     )
     expect(geolocation.getCurrentPosition).not.toHaveBeenCalled()
     vi.unstubAllGlobals()

@@ -27,7 +27,7 @@ export default defineNuxtPlugin(async (nuxtApp) => {
   location.setInitial({ precise, saved, fallback: fallbackPlace(ip), source: start.source })
 
   try {
-    await useWeatherStore(nuxtApp.$pinia).getWeatherByCoords(start.lat, start.lon)
+    await useWeatherStore(nuxtApp.$pinia).getWeatherForPlace(start)
   } catch (error) {
     // the status only: the query holds the visitor's coordinates
     console.error('[startPlace] forecast failed', error?.statusCode ?? null)

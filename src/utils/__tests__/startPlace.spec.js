@@ -7,6 +7,7 @@ import {
   parseCoordsCookie,
   parseIpCoords,
   parsePreciseCookie,
+  parseRegionQuery,
   placeQuery,
   resolveStartPlace,
   roundTo2,
@@ -152,5 +153,32 @@ describe('fallbackPlace / placeQuery', () => {
   })
   it('formats the forecast query', () => {
     expect(placeQuery({ lat: 23.81, lon: 90.41 })).toBe('23.81,90.41')
+  })
+  it('asks for the region when the place is a guess, the exact point otherwise', () => {
+    expect(placeQuery({ lat: 51.51, lon: -0.13, source: 'ip' })).toBe('region:51.51,-0.13')
+    expect(placeQuery({ ...DEFAULT_PLACE, source: 'default' })).toBe('region:23.8103,90.4125')
+    for (const source of ['precise', 'share']) {
+      expect(placeQuery({ lat: 1, lon: 2, source })).toBe('1,2')
+    }
+  })
+})
+
+describe('parseRegionQuery', () => {
+  it('reads a region query back', () => {
+    expect(parseRegionQuery('region:51.51,-0.13')).toEqual({ lat: 51.51, lon: -0.13 })
+  })
+  it('ignores every other query, and junk', () => {
+    for (const q of [
+      '51.51,-0.13',
+      'London',
+      'id:123',
+      'region:',
+      'region:1,2,3',
+      'region:x,1',
+      'region:91,0',
+      null
+    ]) {
+      expect(parseRegionQuery(q)).toBeNull()
+    }
   })
 })

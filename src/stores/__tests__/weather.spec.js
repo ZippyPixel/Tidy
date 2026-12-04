@@ -188,7 +188,7 @@ describe('weatherPending (when cards show their skeleton)', () => {
     await locate
     expect(globalThis.$fetch).toHaveBeenCalledWith(
       '/api/forecast',
-      expect.objectContaining({ query: expect.objectContaining({ q: '23.8103,90.4125' }) })
+      expect.objectContaining({ query: expect.objectContaining({ q: 'region:23.8103,90.4125' }) })
     )
     expect(store.locationError).toBe('unsupported')
     expect(store.weatherPending).toBe(false)

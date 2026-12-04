@@ -29,7 +29,7 @@ describe('"Approximate" next to the place name', () => {
   const ip = { lat: 51.5074, lon: -0.1278, source: 'ip' }
 
   it('shows for the IP place', async () => {
-    const w = await render(ip, (s) => s.getWeatherByCoords(ip.lat, ip.lon))
+    const w = await render(ip, (s) => s.getWeatherForPlace(ip))
     expect(w.find('[data-approximate]').text()).toBe('Approximate')
   })
 
@@ -40,7 +40,7 @@ describe('"Approximate" next to the place name', () => {
 
   it('does not show for the Dhaka default', async () => {
     const dhaka = { lat: 23.8103, lon: 90.4125, source: 'default' }
-    const w = await render(dhaka, (s) => s.getWeatherByCoords(dhaka.lat, dhaka.lon))
+    const w = await render(dhaka, (s) => s.getWeatherForPlace(dhaka))
     expect(w.find('[data-approximate]').exists()).toBe(false)
   })
 })

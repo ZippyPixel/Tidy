@@ -81,5 +81,22 @@ export function resolveStartPlace({ share = null, precise = false, saved = null,
   return fallbackPlace(ip)
 }
 
+// Without device permission the forecast is for the region the visitor is in, not a
+// guessed street: the query carries this prefix and /api/forecast swaps the point for its
+// region's seat and name (server/utils/places regionAt), the same regions the Sun & Moon
+// finder lists. Precise positions, share links and searches never use it.
+export const REGION_PREFIX = 'region:'
+
+/** whether a place is a guess (the IP position or Dhaka) that should show as its region */
+export const isApproximatePlace = (place) => place?.source === 'ip' || place?.source === 'default'
+
 /** the forecast query for a place, as the store sends it */
-export const placeQuery = ({ lat, lon }) => `${lat},${lon}`
+export const placeQuery = (place) =>
+  `${isApproximatePlace(place) ? REGION_PREFIX : ''}${place.lat},${place.lon}`
+
+/** { lat, lon } of a region query ("region:23.81,90.41"), or null for any other query */
+export function parseRegionQuery(q) {
+  if (typeof q !== 'string' || !q.startsWith(REGION_PREFIX)) return null
+  const [lat, lon, extra] = q.slice(REGION_PREFIX.length).split(',')
+  return extra === undefined ? validCoords(lat, lon) : null
+}
