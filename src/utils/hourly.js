@@ -139,6 +139,7 @@ export function temperatureScale(values) {
 
 const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW']
 
+// the one compassPoint (wind and Sun & Moon): any angle, below 0 or past 360 too
 export function compassPoint(degree) {
-  return COMPASS[Math.round(degree / 22.5) % 16]
+  return COMPASS[Math.round((((degree % 360) + 360) % 360) / 22.5) % 16]
 }

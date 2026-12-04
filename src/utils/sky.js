@@ -97,25 +97,6 @@ export function formatT(t, tz) {
 
 /* ---------------- small geometry ---------------- */
 
-const COMPASS = [
-  'N',
-  'NNE',
-  'NE',
-  'ENE',
-  'E',
-  'ESE',
-  'SE',
-  'SSE',
-  'S',
-  'SSW',
-  'SW',
-  'WSW',
-  'W',
-  'WNW',
-  'NW',
-  'NNW'
-]
-export const compassPoint = (az) => COMPASS[Math.round((((az % 360) + 360) % 360) / 22.5) % 16]
 
 /** "Where to look" compass (240 × 240, rim radius 92): overhead in the centre, the horizon
     on the rim, a body below the horizon just outside it */

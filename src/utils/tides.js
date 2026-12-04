@@ -53,7 +53,7 @@ export function extremesOnDay(t, index) {
 }
 
 // "5h 39m": rounded to the minute, never negative.
-export function durationParts(seconds) {
+export function tideDurationParts(seconds) {
   const minutes = Math.max(0, Math.round(seconds / 60))
   return { hours: Math.floor(minutes / 60), minutes: minutes % 60 }
 }

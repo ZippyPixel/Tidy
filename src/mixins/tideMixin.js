@@ -2,7 +2,7 @@ import { mapState } from 'pinia'
 import { DATE_FORMATS } from '@/constants/weather'
 import { currentIntlTag } from '@/i18n'
 import useUnitStore from '@/stores/unit'
-import { durationParts, heroDigits, metresToUnit, unitKey } from '@/utils/tides'
+import { heroDigits, metresToUnit, tideDurationParts, unitKey } from '@/utils/tides'
 
 // Times in the station's zone and heights in the chosen unit, for every tides component.
 export default {
@@ -39,7 +39,7 @@ export default {
       return this.tideDecimal(metresToUnit(metres, this.unit), 1)
     },
     tideDuration(seconds) {
-      const { hours, minutes } = durationParts(seconds)
+      const { hours, minutes } = tideDurationParts(seconds)
       if (!hours) return this.$t('tides.minutesOnly', { minutes: this.tideDecimal(minutes, 0) })
       return this.$t('tides.hoursMinutes', {
         hours: this.tideDecimal(hours, 0),

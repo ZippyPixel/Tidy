@@ -41,7 +41,8 @@
 <script>
 import DashboardCard from '@/components/common/DashboardCard.vue'
 import skyMixin from '@/mixins/skyMixin'
-import { brightnessKey, compassPoint, nextEvent } from '@/utils/sky'
+import { compassPoint } from '@/utils/hourly'
+import { brightnessKey, nextEvent } from '@/utils/sky'
 
 export default {
   name: 'PlanetsCard',
