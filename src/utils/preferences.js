@@ -1,5 +1,38 @@
 export const THEME_COOKIE_KEY = 'tidy-theme'
 
+// The page's --background (assets/style.css) as hex, for <meta name="theme-color">: the
+// browser's own toolbar and status bar (Chrome and Samsung Internet on Android, Safari's
+// tab bar, installed apps' title bars) take this colour, so they run straight into the
+// header instead of sitting on top of it as a grey band. preferences.spec checks it
+// still matches the tokens.
+export const THEME_COLOR = { light: '#f6f7f9', dark: '#131416' }
+
+/**
+ * theme-color meta tags. A known theme gets one; with none yet (first visit, on the
+ * server, which can't read prefers-color-scheme) the browser picks by media query.
+ */
+export function themeColorMeta(isDark) {
+  if (isDark === true || isDark === false) {
+    return [
+      { key: 'theme-color', name: 'theme-color', content: THEME_COLOR[isDark ? 'dark' : 'light'] }
+    ]
+  }
+  return [
+    {
+      key: 'theme-color',
+      name: 'theme-color',
+      media: '(prefers-color-scheme: light)',
+      content: THEME_COLOR.light
+    },
+    {
+      key: 'theme-color-dark',
+      name: 'theme-color',
+      media: '(prefers-color-scheme: dark)',
+      content: THEME_COLOR.dark
+    }
+  ]
+}
+
 // one year
 const MAX_AGE = 60 * 60 * 24 * 365
 

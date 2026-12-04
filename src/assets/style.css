@@ -6,6 +6,8 @@
   /* Tidy V3 tokens (design/tidy-theme.css), shadcn HSL-triplet format: read them as
      hsl(var(--x)). .dark redefines values only; utilities live in tailwind.config.js. */
   :root {
+    /* native scrollbars, form controls and autofill follow the theme */
+    color-scheme: light;
     --background: 220 20% 97%;
     --foreground: 220 15% 12%;
     --card: 0 0% 100%;
@@ -86,6 +88,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 220 6% 8%;
     --foreground: 220 12% 93%;
     --card: 220 5% 12%;

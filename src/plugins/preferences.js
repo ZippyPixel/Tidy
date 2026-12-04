@@ -5,7 +5,8 @@ import {
   parseWearCookie,
   PRAYER_COOKIE_KEY,
   THEME_COOKIE_KEY,
-  WEAR_COOKIE_KEY
+  WEAR_COOKIE_KEY,
+  themeColorMeta
 } from '@/utils/preferences'
 import { METHODS } from '@/constants/sky'
 import usePrayerStore from '@/stores/prayer'
@@ -51,7 +52,8 @@ export default defineNuxtPlugin((nuxtApp) => {
   const precise = parsePreciseCookie(useCookie(PRECISE_COOKIE_KEY).value) && !!saved
   useLocationStore(nuxtApp.$pinia).setInitial({ precise, saved: precise ? saved : null })
 
-  if (themeCookie.value === 'dark' || themeCookie.value === 'light') {
+  const themeKnown = themeCookie.value === 'dark' || themeCookie.value === 'light'
+  if (themeKnown) {
     themeStore.setInitialTheme(themeCookie.value === 'dark')
   } else if (import.meta.client) {
     // no stored preference: fall back to the OS setting, matching the inline
@@ -59,11 +61,15 @@ export default defineNuxtPlugin((nuxtApp) => {
     themeStore.setInitialTheme(window.matchMedia('(prefers-color-scheme: dark)').matches)
   }
 
-  // drives <html class="dark"> and <html lang>, on the server and reactively after
+  // drives <html class="dark"> and <html lang>, on the server and reactively after;
+  // theme-color colours the browser's toolbar to match the header (utils/preferences)
   useHead({
     htmlAttrs: {
       lang: computed(() => localeStore.locale),
       class: computed(() => (themeStore.isDark ? 'dark' : ''))
-    }
+    },
+    meta: computed(() =>
+      themeColorMeta(themeKnown || import.meta.client ? themeStore.isDark : null)
+    )
   })
 })
