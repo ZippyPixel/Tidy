@@ -1,9 +1,12 @@
 <template>
   <Teleport to="body">
-    <!-- Desktop coach mark (design/location-permission SPEC §3): pinned to the viewport's
-         top-left with its arrow at x = 132px, pointing up at the browser's site-info button,
-         which no page can draw on. Non-modal: no scrim, the page stays usable. A teleported
-         fixed element rather than a Popover, since it anchors to the viewport. -->
+    <!-- Desktop coach mark (design/location-permission SPEC §3): pinned under the browser's
+         toolbar on the side where its control is (left for the site button, right for the ⋮
+         menu). No arrow: a page can't know where the browser draws its buttons (home button,
+         side panels, vertical tabs, window size, Safari's centred bar all move them), so the
+         drawing inside the card shows the control instead of pointing at a guessed pixel.
+         Non-modal: no scrim, the page stays usable. A teleported fixed element rather than a
+         Popover, since it anchors to the viewport. -->
     <Transition
       enter-active-class="transition duration-[250ms] ease-standard motion-reduce:duration-0"
       leave-active-class="transition duration-[250ms] ease-standard motion-reduce:duration-0"
@@ -19,17 +22,10 @@
         aria-modal="false"
         :aria-labelledby="success ? okTitleId : titleId"
         :aria-describedby="success ? undefined : bodyId"
-        class="fixed left-4 top-[14px] z-[60] w-80 max-w-[calc(100vw-2rem)] rounded-tile border bg-popover p-4 text-popover-foreground shadow-[0_2px_6px_hsl(220_20%_10%/0.1),0_22px_48px_-12px_hsl(220_20%_10%/0.34)]"
+        :data-side="side"
+        :class="side === 'right' ? 'right-4' : 'left-4'"
+        class="fixed top-3 z-[60] w-80 max-w-[calc(100vw-2rem)] rounded-tile border bg-popover p-4 text-popover-foreground shadow-[0_2px_6px_hsl(220_20%_10%/0.1),0_22px_48px_-12px_hsl(220_20%_10%/0.34)]"
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 12"
-          class="absolute -top-3 left-[104px] h-3 w-6 overflow-visible motion-safe:animate-[tidy-nudge_1.2s_var(--ease-standard)_350ms_2]"
-        >
-          <path d="M0 12.5 12 0l12 12.5z" class="fill-popover" />
-          <path d="M0 12 12 .7 24 12" class="fill-none stroke-border" />
-        </svg>
-
         <div v-if="!success">
           <BrowserBar :browser="browser" />
           <h2
@@ -96,12 +92,20 @@ import BrowserBar from '@/components/location/BrowserBar.vue'
 import LocationSteps from '@/components/location/LocationSteps.vue'
 import guideSurface from '@/components/location/guideSurface'
 
+const MENU_RIGHT = ['other']
+
 export default {
   name: 'LocationCoachMark',
   components: { AppIcon, BrowserBar, LocationSteps },
   mixins: [guideSurface],
   setup() {
     return { titleId: useId(), okTitleId: useId(), bodyId: useId() }
+  },
+  computed: {
+    // the ⋮ menu sits at the browser's right edge; every other control is at the left
+    side() {
+      return MENU_RIGHT.includes(this.browser) ? 'right' : 'left'
+    }
   },
   watch: {
     open: {

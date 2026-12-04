@@ -63,20 +63,32 @@ describe('desktop coach mark (SPEC §3)', () => {
     expect(q('[data-coach-mark]')).toBeNull()
   })
 
-  it('opens as a non-modal dialog pinned top-left, arrow at x = 132px, title focused', async () => {
+  it('opens as a non-modal dialog pinned top-left, with no arrow, title focused', async () => {
     await mountGuide()
     await openGuide()
     const callout = q('[data-coach-mark]')
     expect(callout.getAttribute('role')).toBe('dialog')
     expect(callout.getAttribute('aria-modal')).toBe('false')
     expect(callout.className).toContain('fixed')
-    expect(callout.className).toContain('top-[14px]')
+    expect(callout.className).toContain('top-3')
     expect(callout.className).toContain('left-4')
-    // 16px from the edge + 104px + half the 24px arrow = 132px
-    expect(callout.querySelector('svg').getAttribute('class')).toContain('left-[104px]')
+    expect(callout.dataset.side).toBe('left')
+    // no arrow: a page can't know where the browser draws its site button
+    expect(callout.querySelector(':scope > svg')).toBeNull()
     expect(document.activeElement.textContent.trim()).toBe('Allow location for Tidy')
     // no scrim: nothing else is put over the page
     expect(document.body.querySelector('.bg-scrim\\/45')).toBeNull()
+  })
+
+  it('sits top-right when the steps go through the ⋮ menu', async () => {
+    await mountGuide({
+      ua: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 OPR/115.0'
+    })
+    await openGuide()
+    const callout = q('[data-coach-mark]')
+    expect(callout.dataset.side).toBe('right')
+    expect(callout.className).toContain('right-4')
+    expect(callout.className).not.toContain('left-4')
   })
 
   it("shows this browser's steps, with menu words in bold", async () => {
