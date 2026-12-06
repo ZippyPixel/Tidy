@@ -42,26 +42,27 @@
           <ShareIcon name="guides" :size="18" :stroke-width="2" />
         </button>
       </div>
-      <!-- computers: the two actions -->
+      <!-- computers: the two actions. Server-rendered and shown by CSS alone, so they are the
+           md+ ones whatever isMd says (the server can't match a media query) -->
       <div class="share-dim-drag hidden flex-none items-center gap-2 md:flex">
         <button
           type="button"
           class="share-btn share-btn-secondary h-10 px-4 text-sm"
           :disabled="!ready"
-          @click="run(buttons.secondary)"
+          @click="run(deskButtons.secondary)"
         >
-          <ShareIcon :name="iconFor(buttons.secondary)" :size="18" :stroke-width="2" />{{
-            labelFor(buttons.secondary)
+          <ShareIcon :name="iconFor(deskButtons.secondary)" :size="18" :stroke-width="2" />{{
+            labelFor(deskButtons.secondary, false)
           }}
         </button>
         <button
           type="button"
           class="share-btn share-btn-primary h-10 px-[18px] text-sm"
           :disabled="!ready"
-          @click="run(buttons.primary)"
+          @click="run(deskButtons.primary)"
         >
-          <ShareIcon :name="iconFor(buttons.primary)" :size="18" :stroke-width="2" />{{
-            labelFor(buttons.primary)
+          <ShareIcon :name="iconFor(deskButtons.primary)" :size="18" :stroke-width="2" />{{
+            labelFor(deskButtons.primary, false)
           }}
         </button>
       </div>
@@ -383,6 +384,7 @@ import {
 } from '@/utils/share/shareActions'
 import { captureCard, paintSvg } from '@/utils/share/capture'
 import { readPhotoTakenAt } from '@/utils/share/photoTime'
+import { renderNow } from '@/utils/renderClock'
 
 // the page draws its own top bar (Nuxt reads this macro from any <script> block of a page)
 definePageMeta({ layout: false })
@@ -412,7 +414,7 @@ export default {
       title: () => `${t('share.page.headTitle')} · Tidy`,
       meta: [{ name: 'robots', content: 'noindex' }]
     })
-    const nowMs = ref(Date.now())
+    const nowMs = ref(renderNow())
     const photo = ref(null) // { url, name, size, taken }
     const useTaken = ref(false)
     const takenAt = shallowRef(null)
@@ -587,6 +589,9 @@ export default {
     buttons() {
       return shareButtons({ phone: this.phone, look: this.look, canShare: this.canShare })
     },
+    deskButtons() {
+      return shareButtons({ phone: false, look: this.look, canShare: this.canShare })
+    },
     text() {
       // the place goes in the message only when it is on the card
       const onCard = this.layout.some((o) => o.id === 'place')
@@ -707,6 +712,7 @@ export default {
   },
   mounted() {
     this.canShare = canShareFiles()
+    this.nowMs = Date.now()
     this.clock = setInterval(() => (this.nowMs = Date.now()), 30000)
     if (this.weather.coords) useTidesStore().loadNearest(this.weather.coords)
     this.loadSky()
@@ -1063,9 +1069,9 @@ export default {
         copy: 'copy'
       }[action]
     },
-    labelFor(action) {
+    labelFor(action, phone = this.phone) {
       if (action === 'copy')
-        return this.$t(this.phone ? 'share.page.copySticker' : 'share.actions.copyImage')
+        return this.$t(phone ? 'share.page.copySticker' : 'share.actions.copyImage')
       if (action === 'save') return this.$t('share.page.saveImage')
       return this.$t(`share.actions.${action}`)
     },

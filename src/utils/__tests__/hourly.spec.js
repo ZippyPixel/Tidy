@@ -155,4 +155,12 @@ describe('chart helpers', () => {
     expect(compassPoint(225)).toBe('SW')
     expect(compassPoint(359)).toBe('N')
   })
+
+  // the one compassPoint: Sun & Moon azimuths can come in below 0 or past 360
+  it('names any angle, below 0 or past 360', () => {
+    expect(compassPoint(247.5)).toBe('WSW')
+    expect(compassPoint(-90)).toBe('W')
+    expect(compassPoint(-22.5)).toBe('NNW')
+    expect(compassPoint(450)).toBe('E')
+  })
 })

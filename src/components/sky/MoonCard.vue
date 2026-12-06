@@ -68,7 +68,8 @@
 import DashboardCard from '@/components/common/DashboardCard.vue'
 import skyMixin from '@/mixins/skyMixin'
 import { moonLitPath } from '@/utils/astro'
-import { compassPoint, phaseKey } from '@/utils/sky'
+import { compassPoint } from '@/utils/hourly'
+import { phaseKey } from '@/utils/sky'
 import MoonGlyph from './MoonGlyph.vue'
 
 const SYNODIC_DAYS = 29.53

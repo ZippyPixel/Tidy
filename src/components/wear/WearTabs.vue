@@ -13,7 +13,7 @@
       v-if="thumb"
       aria-hidden="true"
       class="pointer-events-none absolute bottom-[3px] left-0 top-[3px] z-0 rounded-[calc(var(--radius)-2px)] bg-card shadow-[0_1px_2px_hsl(220_20%_10%/0.12)]"
-      :class="animate ? 'transition-[transform,width] duration-[420ms] ease-tidy' : ''"
+      :class="animate ? 'transition-[transform,width] [transition-duration:420ms] ease-tidy' : ''"
       :style="{ width: `${thumb.width}px`, transform: `translateX(${thumb.left}px)` }"
       data-wear-tab-thumb
     />
@@ -25,7 +25,7 @@
       :aria-selected="String(tab.on)"
       :tabindex="tab.on ? 0 : -1"
       :disabled="disabled"
-      class="relative z-[1] flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius)-2px)] px-4 text-[15px] font-semibold leading-5 outline-ring transition-colors duration-[240ms] ease-tidy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 sm:h-14 sm:min-w-[132px] sm:flex-none sm:items-start"
+      class="relative z-[1] flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius)-2px)] px-4 text-[15px] font-semibold leading-5 outline-ring transition-colors [transition-duration:240ms] ease-tidy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 sm:h-14 sm:min-w-[132px] sm:flex-none sm:items-start"
       :class="[
         tab.on ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
         tab.on && !thumb ? 'bg-card shadow-[0_1px_2px_hsl(220_20%_10%/0.12)]' : ''

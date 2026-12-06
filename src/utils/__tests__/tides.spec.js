@@ -4,7 +4,7 @@ import {
   chartWindow,
   creditParts,
   dayIndexAt,
-  durationParts,
+  tideDurationParts,
   extremeAfter,
   extremesOnDay,
   gaugeFraction,
@@ -44,7 +44,7 @@ describe('Charchanga at 2026-11-06 13:01 Asia/Dhaka', () => {
     expect(next.high).toBe(false)
     expect(clock(next.time).replace(/\s/, ' ')).toBe('6:40 PM')
     expect(next.level).toBeCloseTo(0.77, 2)
-    expect(durationParts(next.time - now)).toEqual({ hours: 5, minutes: 39 })
+    expect(tideDurationParts(next.time - now)).toEqual({ hours: 5, minutes: 39 })
   })
 
   it('then high at 12:43 AM', () => {
@@ -94,11 +94,11 @@ describe('units', () => {
   })
 })
 
-describe('durationParts', () => {
+describe('tideDurationParts', () => {
   it('rounds to the minute and never goes negative', () => {
-    expect(durationParts(90)).toEqual({ hours: 0, minutes: 2 })
-    expect(durationParts(3600)).toEqual({ hours: 1, minutes: 0 })
-    expect(durationParts(-100)).toEqual({ hours: 0, minutes: 0 })
+    expect(tideDurationParts(90)).toEqual({ hours: 0, minutes: 2 })
+    expect(tideDurationParts(3600)).toEqual({ hours: 1, minutes: 0 })
+    expect(tideDurationParts(-100)).toEqual({ hours: 0, minutes: 0 })
   })
 })
 

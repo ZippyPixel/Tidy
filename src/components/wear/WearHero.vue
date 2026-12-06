@@ -123,7 +123,7 @@
           @click="choose(j)"
         >
           <span
-            class="block h-2 rounded-full shadow-[0_1px_2px_rgba(0,0,0,0.25)] transition-[width,background-color] duration-[360ms,240ms] ease-tidy"
+            class="block h-2 rounded-full shadow-[0_1px_2px_rgba(0,0,0,0.25)] transition-[width,background-color] [transition-duration:360ms,240ms] ease-tidy"
             :class="l.cur ? 'w-[22px] bg-white' : 'w-2 bg-white/45'"
           />
         </button>

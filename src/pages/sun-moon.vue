@@ -178,6 +178,7 @@ import WhereToLook from '@/components/sky/WhereToLook.vue'
 import { Skeleton } from '@/components/ui/skeleton'
 import skyMixin from '@/mixins/skyMixin'
 import useWeatherStore from '@/stores/weather'
+import { renderNow } from '@/utils/renderClock'
 import {
   atMinute,
   createSky,
@@ -229,7 +230,7 @@ export default {
   },
   data() {
     return {
-      nowMs: Date.now(),
+      nowMs: renderNow(),
       failed: false,
       // the instant under the pointer while dragging; the URL changes on release
       dragT: null,
@@ -328,6 +329,7 @@ export default {
     }
   },
   mounted() {
+    this.nowMs = Date.now()
     this.loadAstronomy()
     this.timer = setInterval(() => {
       // live mode follows it; a chosen moment still needs "today" (date tag, "in N days")

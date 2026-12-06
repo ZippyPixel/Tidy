@@ -33,7 +33,7 @@
       :title="item.title"
       :disabled="item.disabled"
       @click="open(item.key, $event)"
-      class="flex min-w-0 flex-col gap-1 rounded-lg text-left outline-ring transition-colors duration-[120ms] ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 enabled:hover:bg-foreground/5 enabled:active:bg-foreground/[0.09]"
+      class="flex min-w-0 flex-col gap-1 rounded-lg text-left outline-ring transition-colors [transition-duration:120ms] ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 enabled:hover:bg-foreground/5 enabled:active:bg-foreground/[0.09]"
       :class="[
         fadeClass,
         row ? '-mx-2 -my-1.5 px-2 py-1.5' : '-mx-3 -my-2.5 px-3 py-2.5',

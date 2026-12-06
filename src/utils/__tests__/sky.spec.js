@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import * as A from 'astronomy-engine'
+import { compassPoint } from '@/utils/hourly'
 import {
   asrAltitude,
   atMinute,
-  compassPoint,
   createSky,
   dayStart,
   daysBetween,

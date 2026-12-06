@@ -166,7 +166,8 @@ import DashboardCard from '@/components/common/DashboardCard.vue'
 import skyMixin from '@/mixins/skyMixin'
 import skyScrub from '@/mixins/skyScrub'
 import weatherMixin from '@/mixins/weatherMixin'
-import { compassPoint, lightKey, minuteOfDay, nextEvent, phaseKey } from '@/utils/sky'
+import { compassPoint } from '@/utils/hourly'
+import { lightKey, minuteOfDay, nextEvent, phaseKey } from '@/utils/sky'
 import MoonGlyph from './MoonGlyph.vue'
 
 const TOP = 90

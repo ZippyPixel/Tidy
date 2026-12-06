@@ -3,11 +3,11 @@
     <DialogPortal>
       <!-- Hidden behind the full-screen panel: it's here because reka-ui locks page scroll from the overlay -->
       <DialogOverlay
-        class="fixed inset-0 z-[60] bg-background duration-[160ms] ease-out data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-reduce:!animate-none"
+        class="fixed inset-0 z-[60] bg-background [animation-duration:160ms] ease-out data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-reduce:!animate-none"
       />
       <DialogContent
         data-explorer
-        class="fixed inset-0 z-[60] flex flex-col bg-background text-foreground outline-none duration-[160ms] ease-out data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-reduce:!animate-none"
+        class="fixed inset-0 z-[60] flex flex-col bg-background text-foreground outline-none [animation-duration:160ms] ease-out data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-reduce:!animate-none"
         @close-auto-focus.prevent="opener?.focus({ preventScroll: true })"
       >
         <!-- design/TidyTideExplorer. Below md the panel dissolves, so the order is search → globe → list -->

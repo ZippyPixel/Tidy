@@ -93,7 +93,8 @@
 <script>
 import DashboardCard from '@/components/common/DashboardCard.vue'
 import skyMixin from '@/mixins/skyMixin'
-import { COMPASS_R as R, compassPoint, compassXY, nextEvent } from '@/utils/sky'
+import { compassPoint } from '@/utils/hourly'
+import { COMPASS_R as R, compassXY, nextEvent } from '@/utils/sky'
 import MoonGlyph from './MoonGlyph.vue'
 
 export default {

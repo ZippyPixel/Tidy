@@ -61,6 +61,7 @@ import HourlySummary from '@/components/weather/HourlySummary.vue'
 import HourlyTrends from '@/components/weather/HourlyTrends.vue'
 import { hourlyStrip, hourlyWindow, previousHour } from '@/utils/hourly'
 import { locationClock } from '@/utils/astro'
+import { renderNow } from '@/utils/renderClock'
 import { useWeatherSkeleton } from '@/composables/useSkeletonGate'
 
 const MODE_KEY = 'tidy.hourly.mode'
@@ -96,7 +97,7 @@ export default {
       metric: 'temp',
       // a snapshot, so the clock moving the window on cannot change the open modal
       selected: null,
-      nowMs: Date.now(),
+      nowMs: renderNow(),
       clockTimer: null
     }
   },
@@ -133,6 +134,7 @@ export default {
     this.mode = readPref(MODE_KEY, ['summary', 'trends']) || this.mode
     this.metric = readPref(METRIC_KEY, METRICS) || this.metric
     // keep "now" current while the page stays open
+    this.nowMs = Date.now()
     this.clockTimer = setInterval(() => (this.nowMs = Date.now()), 60000)
   },
   beforeUnmount() {

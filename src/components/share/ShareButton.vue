@@ -3,7 +3,7 @@
     v-if="variant === 'pill'"
     :to="to"
     data-share-button
-    class="relative my-1 inline-flex h-9 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border bg-card pl-3 pr-3.5 text-sm font-semibold text-foreground shadow-[0_1px_2px_hsl(220_20%_10%/0.06)] outline-ring transition-colors duration-[120ms] ease-linear after:absolute after:inset-x-0 after:-inset-y-1 hover:bg-foreground/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 active:bg-foreground/[0.08]"
+    class="relative my-1 inline-flex h-9 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border bg-card pl-3 pr-3.5 text-sm font-semibold text-foreground shadow-[0_1px_2px_hsl(220_20%_10%/0.06)] outline-ring transition-colors [transition-duration:120ms] ease-linear after:absolute after:inset-x-0 after:-inset-y-1 hover:bg-foreground/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 active:bg-foreground/[0.08]"
   >
     <ShareIcon name="share" :size="17" />
     <span class="md:hidden">{{ $t('share.button') }}</span>

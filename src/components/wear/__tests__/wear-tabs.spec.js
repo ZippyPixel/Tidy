@@ -101,14 +101,14 @@ describe('WearTabs', () => {
   it('slides with transform on the shared curve, after the first placement', async () => {
     vi.useFakeTimers({ toFake: ['requestAnimationFrame'] })
     const w = await setup()
-    expect(thumb(w).classes()).not.toContain('duration-[420ms]')
+    expect(thumb(w).classes()).not.toContain('[transition-duration:420ms]')
     vi.advanceTimersToNextFrame()
     await nextTick()
     expect(thumb(w).classes()).toEqual(
-      expect.arrayContaining(['transition-[transform,width]', 'duration-[420ms]', 'ease-tidy'])
+      expect.arrayContaining(['transition-[transform,width]', '[transition-duration:420ms]', 'ease-tidy'])
     )
     expect(tabs(w)[0].classes()).toEqual(
-      expect.arrayContaining(['transition-colors', 'duration-[240ms]'])
+      expect.arrayContaining(['transition-colors', '[transition-duration:240ms]'])
     )
     vi.useRealTimers()
     w.unmount()
