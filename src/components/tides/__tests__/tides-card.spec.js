@@ -13,9 +13,9 @@ import sample from '@/utils/__tests__/fixtures/tides-sample.json'
 const payload = sample.stations[sample.defaultStation]
 const COORDS = { name: 'Joar Sahara', country: 'Bangladesh', lat: 23.817, lon: 90.417, tzId: 'Asia/Dhaka' }
 
-function setup(nearest = {}, { unit = 'celsius', coords = COORDS } = {}) {
+function setup(nearest = {}, { unit = 'metric', coords = COORDS } = {}) {
   const pinia = createPinia()
-  useUnitStore(pinia).unit = unit
+  useUnitStore(pinia).setInitial({ system: unit })
   useWeatherStore(pinia).coords = coords
   const store = useTidesStore(pinia)
   store.loadNearest = vi.fn()
@@ -83,7 +83,7 @@ describe('TidesCard', () => {
   })
 
   it('uses feet with °F', () => {
-    const { wrapper } = setup({}, { unit: 'fahrenheit' })
+    const { wrapper } = setup({}, { unit: 'us' })
     expect(wrapper.find('[data-level]').text()).toBe('9.4 ft')
     expect(wrapper.find('[data-next]').text()).toContain('2.5 ft')
   })

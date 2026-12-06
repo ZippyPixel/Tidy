@@ -25,11 +25,11 @@ function setup({
   nearest = ready(payload),
   chosen,
   coords = COORDS,
-  unit = 'celsius',
+  unit = 'metric',
   awaitingLocation = false
 } = {}) {
   const pinia = createPinia()
-  useUnitStore(pinia).unit = unit
+  useUnitStore(pinia).setInitial({ system: unit })
   const weather = useWeatherStore(pinia)
   weather.coords = coords
   // the location probe has settled unless a test says otherwise
@@ -116,7 +116,7 @@ describe('Tides page', () => {
   })
 
   it('switches to feet with °F, in the chart note too', () => {
-    const { wrapper } = setup({ unit: 'fahrenheit' })
+    const { wrapper } = setup({ unit: 'us' })
     expect(wrapper.find('[data-level]').text()).toBe('9.4 ft')
     expect(wrapper.find('[data-note]').text()).toBe(
       'Heights in feet above lowest astronomical tide (LAT)'

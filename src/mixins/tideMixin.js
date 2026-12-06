@@ -2,14 +2,27 @@ import { mapState } from 'pinia'
 import { DATE_FORMATS } from '@/constants/weather'
 import { currentIntlTag } from '@/i18n'
 import useUnitStore from '@/stores/unit'
-import { heroDigits, metresToUnit, tideDurationParts, unitKey } from '@/utils/tides'
+import { heroDigits, metresToUnit, tideDurationParts } from '@/utils/tides'
+import { kmTo, nameKey, shortKey } from '@/utils/units'
 
-// Times in the station's zone and heights in the chosen unit, for every tides component.
+// Times in the station's zone, heights in the Tide height unit and station distances in
+// the Distance unit (Settings › Units), for every tides component.
 export default {
   computed: {
-    ...mapState(useUnitStore, ['unit']),
+    ...mapState(useUnitStore, ['units']),
+    /** the tide code, 'm' or 'ft' */
+    unit() {
+      return this.units.tide
+    },
     tideUnit() {
-      return this.$t(`tides.${unitKey(this.unit)}`)
+      return this.$t(shortKey(this.unit))
+    },
+    /** "metres", for accessible names */
+    tideUnitName() {
+      return this.$t(nameKey(this.unit))
+    },
+    distanceUnit() {
+      return this.$t(shortKey(this.units.distance))
     }
   },
   methods: {
@@ -37,6 +50,18 @@ export default {
     // lists: 1 decimal in both
     tideShort(metres) {
       return this.tideDecimal(metresToUnit(metres, this.unit), 1)
+    },
+    // a station's distance (computed in km) in the chosen unit: one decimal under 10,
+    // grouped digits from there ("8,649")
+    tideDistance(km) {
+      const value = kmTo(km, this.units.distance)
+      return value < 10 ? this.tideDecimalUpTo(value, 1) : this.tideGrouped(Math.round(value))
+    },
+    tideDecimalUpTo(value, digits) {
+      return new Intl.NumberFormat(currentIntlTag(), {
+        useGrouping: false,
+        maximumFractionDigits: digits
+      }).format(value)
     },
     tideDuration(seconds) {
       const { hours, minutes } = tideDurationParts(seconds)

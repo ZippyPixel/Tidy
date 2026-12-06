@@ -60,7 +60,7 @@
           <path d="M12 16v-4" />
           <path d="M12 8h.01" />
         </svg>
-        <span>{{ $t('tides.inland', { place: coords?.name, name: station.name, km: formatNumber(station.distanceKm) }) }}</span>
+        <span>{{ $t('tides.inland', { place: coords?.name, name: station.name, km: tideDistance(station.distanceKm), unit: distanceUnit }) }}</span>
       </div>
     </template>
 
@@ -171,7 +171,11 @@ export default {
     stationLine() {
       if (!this.station) return this.$t('tides.tideTimes')
       if (!this.inland) return this.station.name
-      return this.$t('tides.stationLine', { name: this.station.name, km: this.formatNumber(this.station.distanceKm) })
+      return this.$t('tides.stationLine', {
+        name: this.station.name,
+        km: this.tideDistance(this.station.distanceKm),
+        unit: this.distanceUnit
+      })
     },
     ariaLabel() {
       if (this.state !== 'live') return this.$t('tides.openLabel')
@@ -182,7 +186,7 @@ export default {
         name: this.station.name,
         trend: this.$t(this.rising ? 'tides.rising' : 'tides.falling').toLocaleLowerCase(),
         level: this.tideHeight(this.level),
-        unit: this.$t(this.unit === 'celsius' ? 'tides.metres' : 'tides.feet'),
+        unit: this.tideUnitName,
         next
       })
     }
