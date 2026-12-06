@@ -16,9 +16,6 @@
     "settings": "Settings",
     "openSettings": "Open settings menu",
     "darkMode": "Dark mode",
-    "temperature": "Temperature",
-    "celsius": "Celsius",
-    "fahrenheit": "Fahrenheit",
     "language": "Language",
     "switchLanguage": "Switch to বাংলা",
     "getCurrentLocation": "Get current location",
@@ -42,8 +39,6 @@
     "pressure": "Pressure",
     "uv": "UV",
     "airQuality": "Air Quality",
-    "km": "km",
-    "hPa": "hPa",
     "currentConditions": "Current Conditions",
     "details": "Details",
     "chanceOfRain": "Chance of rain",
@@ -100,8 +95,6 @@
     "scrollRegion": "Hourly forecast, scrolls sideways",
     "chartHint": "Hourly chart. Hover, tap or drag to read values.",
     "windFrom": "from {dir}",
-    "kmh": "km/h",
-    "mph": "mph",
     "noData": "No hourly data",
     "detail": {
       "when": "{day} · {time}",
@@ -133,15 +126,7 @@
         "steady": "Steady"
       },
       "cloudCover": "Cloud cover {value}%",
-      "heatIndex": "Heat index {temp}",
-      "units": {
-        "km": "km",
-        "mi": "mi",
-        "hPa": "hPa",
-        "inHg": "inHg",
-        "mm": "mm",
-        "in": "in"
-      }
+      "heatIndex": "Heat index {temp}"
     }
   },
   "conditionDetail": {
@@ -364,10 +349,6 @@
     "cardLabel": "Tides at {name}: {trend}, {level} {unit} now. {next}. Open tide times",
     "rising": "Rising",
     "falling": "Falling",
-    "m": "m",
-    "ft": "ft",
-    "metres": "metres",
-    "feet": "feet",
     "nowAt": "Now · {time}",
     "nextHigh": "Next high tide",
     "nextLow": "Next low tide",
@@ -570,7 +551,6 @@
     "minutes": "{m}m",
     "hoursMinutes": "{h}h {m}m",
     "km": "{n} {unit}",
-    "mi": "{n} mi",
     "degrees": "{n}°",
     "phases": {
       "newMoon": "New moon",
@@ -675,8 +655,6 @@
       "isDown": "The sun is down",
       "pole": "A 1 {unit} pole casts {n} {unit}",
       "poleOver": "A 1 {unit} pole casts over {n} {unit}",
-      "m": "m",
-      "ft": "ft",
       "golden": "Golden hour",
       "blue": "Blue hour",
       "evening": "Evening {range}",
@@ -717,8 +695,6 @@
         "full": "Full",
         "lastQuarter": "Last quarter"
       },
-      "millionKm": "{n}M km",
-      "millionMi": "{n}M mi",
       "angle": "Angle",
       "lit": "Lit",
       "phase": "Phase",

@@ -16,9 +16,6 @@
     "settings": "সেটিংস",
     "openSettings": "সেটিংস মেনু খুলুন",
     "darkMode": "ডার্ক মোড",
-    "temperature": "তাপমাত্রা",
-    "celsius": "সেলসিয়াস",
-    "fahrenheit": "ফারেনহাইট",
     "language": "ভাষা",
     "switchLanguage": "Switch to English",
     "getCurrentLocation": "বর্তমান অবস্থানের আবহাওয়া দেখুন",
@@ -42,8 +39,6 @@
     "pressure": "বায়ুচাপ",
     "uv": "ইউভি",
     "airQuality": "বায়ুর মান",
-    "km": "কিমি",
-    "hPa": "hPa",
     "currentConditions": "বর্তমান অবস্থা",
     "details": "বিস্তারিত",
     "chanceOfRain": "বৃষ্টির সম্ভাবনা",
@@ -100,8 +95,6 @@
     "scrollRegion": "ঘণ্টাভিত্তিক পূর্বাভাস, পাশে স্ক্রল করুন",
     "chartHint": "ঘণ্টাভিত্তিক চার্ট। মান দেখতে হোভার, ট্যাপ বা টেনে আনুন।",
     "windFrom": "{dir} দিক থেকে",
-    "kmh": "কিমি/ঘ",
-    "mph": "মাইল/ঘ",
     "noData": "ঘণ্টাভিত্তিক তথ্য নেই",
     "detail": {
       "when": "{day} · {time}",
@@ -133,15 +126,7 @@
         "steady": "স্থির"
       },
       "cloudCover": "মেঘের আবরণ {value}%",
-      "heatIndex": "তাপ সূচক {temp}",
-      "units": {
-        "km": "কিমি",
-        "mi": "মাইল",
-        "hPa": "hPa",
-        "inHg": "inHg",
-        "mm": "মিমি",
-        "in": "ইঞ্চি"
-      }
+      "heatIndex": "তাপ সূচক {temp}"
     }
   },
   "conditionDetail": {
@@ -364,10 +349,6 @@
     "cardLabel": "{name}-এ জোয়ার-ভাটা: {trend}, এখন {level} {unit}। {next}। জোয়ার-ভাটার সময় খুলুন",
     "rising": "বাড়ছে",
     "falling": "কমছে",
-    "m": "মি",
-    "ft": "ফুট",
-    "metres": "মিটার",
-    "feet": "ফুট",
     "nowAt": "এখন · {time}",
     "nextHigh": "পরবর্তী জোয়ার",
     "nextLow": "পরবর্তী ভাটা",
@@ -570,7 +551,6 @@
     "minutes": "{m} মি",
     "hoursMinutes": "{h} ঘ {m} মি",
     "km": "{n} {unit}",
-    "mi": "{n} মাইল",
     "degrees": "{n}°",
     "phases": {
       "newMoon": "অমাবস্যা",
@@ -675,8 +655,6 @@
       "isDown": "সূর্য অস্ত গেছে",
       "pole": "১ {unit} খুঁটির ছায়া {n} {unit}",
       "poleOver": "১ {unit} খুঁটির ছায়া {n} {unit}-এর বেশি",
-      "m": "মিটার",
-      "ft": "ফুট",
       "golden": "সোনালি আলো",
       "blue": "নীল আলো",
       "evening": "সন্ধ্যায় {range}",
@@ -717,8 +695,6 @@
         "full": "পূর্ণিমা",
         "lastQuarter": "শেষ পোয়া"
       },
-      "millionKm": "{n} মিলিয়ন কিমি",
-      "millionMi": "{n} মিলিয়ন মাইল",
       "angle": "কোণ",
       "lit": "আলোকিত",
       "phase": "কলা",

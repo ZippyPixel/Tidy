@@ -1,7 +1,7 @@
 <template>
   <div
     :role="kind === 'tabs' ? 'tablist' : 'radiogroup'"
-    :aria-label="ariaLabel"
+    :aria-label="ariaLabel || undefined"
     class="segmented relative h-10 grid-flow-col gap-0.5 rounded-full bg-popover p-0.5 align-middle shadow-[inset_0_0_0_1px_hsl(var(--input))]"
     :class="fullWidth ? 'grid w-full' : 'inline-grid'"
     :style="{ '--count': options.length, '--index': selectedIndex, '--delay': `${delay}ms` }"
@@ -58,7 +58,8 @@ export default {
     /** tight options for a fixed-width control: no minimum width, 2px padding, 13px text */
     narrow: { type: Boolean, default: false }
   },
-  emits: ['update:modelValue'],
+  // select: every choice, including the option already selected (a confirm)
+  emits: ['update:modelValue', 'select'],
   computed: {
     selectedIndex() {
       return Math.max(0, this.options.findIndex((o) => o.value === this.modelValue))
@@ -66,6 +67,7 @@ export default {
   },
   methods: {
     select(value) {
+      this.$emit('select', value)
       if (value !== this.modelValue) this.$emit('update:modelValue', value)
     },
     onKeydown(event) {
