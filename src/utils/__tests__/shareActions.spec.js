@@ -128,11 +128,11 @@ describe('font embedding', () => {
 
   it('inlines the font files, since the captured image cannot fetch them', async () => {
     const sheet = `/* bengali */
-@font-face { font-family: 'Noto Sans Bengali'; src: url(https://fonts.gstatic.com/bn.woff2) format('woff2'); unicode-range: U+0980-09FE; }
+@font-face { font-family: 'Noto Sans Bengali'; src: url(/fonts/noto-sans-bengali-bengali.woff2) format('woff2'); unicode-range: U+0980-09FE; }
 /* latin */
-@font-face { font-family: 'Roboto Flex'; src: url(https://fonts.gstatic.com/latin.woff2) format('woff2'); unicode-range: U+0000-00FF; }`
+@font-face { font-family: 'Roboto Flex'; src: url(/fonts/roboto-flex-latin.woff2) format('woff2'); unicode-range: U+0000-00FF; }`
     const fetch = vi.fn(async (url) =>
-      url.includes('googleapis')
+      url.endsWith('.css')
         ? { ok: true, text: async () => sheet }
         : { ok: true, blob: async () => new Blob(['font'], { type: 'font/woff2' }) }
     )
@@ -141,7 +141,9 @@ describe('font embedding', () => {
       const css = await cardFontCss('Dhaka 31°')
       expect(css).toContain("font-family: 'Roboto Flex'")
       expect(css).toContain('url(data:font/woff2;base64,')
-      expect(css).not.toContain('gstatic')
+      expect(fetch).toHaveBeenCalledWith('/fonts/fonts.css')
+      expect(fetch).not.toHaveBeenCalledWith(expect.stringContaining('google'))
+      expect(css).not.toContain('/fonts/roboto-flex-latin.woff2')
       expect(css).not.toContain('Noto Sans Bengali')
     } finally {
       vi.unstubAllGlobals()

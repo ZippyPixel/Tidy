@@ -2,14 +2,12 @@
 // (its own chunk). The sky's SVG blur and grain don't survive every browser's DOM capture
 // (foreignObject), so the sky is painted to a canvas first and drawn as a plain <img>.
 
-const FONT_CSS = [
-  'https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&display=swap',
-  'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;700&display=swap'
-]
+// the self-hosted sheet the page itself loads (nuxt.config.js, scripts/fetch-fonts.mjs)
+const FONT_CSS = ['/fonts/fonts.css']
 
 /**
- * The @font-face blocks of a Google Fonts stylesheet for the given subsets. Google writes
- * each block after a comment naming its subset ("/* latin *\/"); everything else is dropped
+ * The @font-face blocks of a Google Fonts-style stylesheet for the given subsets. Each block
+ * follows a comment naming its subset ("/* latin *\/"); everything else is dropped
  * so the capture downloads only what the card can show.
  */
 export function pickFontFaces(css, subsets) {
@@ -62,7 +60,7 @@ function fontDataUrl(url) {
 
 /**
  * The card's @font-face rules for the capture, with the font files inlined. The capture is an
- * SVG drawn as an image, which cannot fetch anything: a face left pointing at fonts.gstatic.com
+ * SVG drawn as an image, which cannot fetch anything: a face left pointing at a font URL
  * silently falls back to the system font, which is wider than Roboto Flex — and since the clone
  * keeps every box at its on-screen width, the text is clipped. Only the faces whose
  * unicode-range covers `text` are embedded, so an English card doesn't carry Bengali fonts.
@@ -83,7 +81,7 @@ export async function cardFontCss(text = '') {
       .map(async (face) => {
         let out = face
         try {
-          for (const [, , url] of face.matchAll(/url\((['"]?)(https?:[^'")]+)\1\)/g)) {
+          for (const [, , url] of face.matchAll(/url\((['"]?)((?!data:)[^'")]+)\1\)/g)) {
             out = out.replace(url, await fontDataUrl(url))
           }
         } catch {

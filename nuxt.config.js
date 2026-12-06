@@ -73,16 +73,10 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: 'icon', href: '/favicon.ico' },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&display=swap'
-        },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;700&display=swap'
-        }
+        // Roboto Flex + Noto Sans Bengali, self-hosted so no visitor request reaches
+        // Google (their IP would otherwise go to fonts.googleapis.com before any consent).
+        // Regenerate with `node scripts/fetch-fonts.mjs`; capture.js reads the same sheet.
+        { rel: 'stylesheet', href: '/fonts/fonts.css' }
       ],
       script: [
         {
