@@ -6,6 +6,7 @@ import weatherMixin from '@/mixins/weatherMixin'
 import { locationClock } from '@/utils/astro'
 import { renderNow } from '@/utils/renderClock'
 import { recommend, wearText, windows } from '@/utils/wear'
+import { shortKey, toWind } from '@/utils/units'
 
 const { formatHour, formatNumber, formatTemp } = weatherMixin.methods
 
@@ -18,7 +19,7 @@ export default {
   },
   computed: {
     ...mapState(useWeatherStore, ['forecast', 'zoneOffsetMs']),
-    ...mapState(useUnitStore, ['unit']),
+    ...mapState(useUnitStore, ['units']),
     ...mapState(useWearStore, { wearPrefs: 'prefs' }),
     wearWindows() {
       return windows(this.forecast, Math.floor(this.nowMs / 1000))
@@ -28,13 +29,14 @@ export default {
       return locationClock(this.zoneOffsetMs, this.nowMs).minutes / 60
     },
     wearFmt() {
-      const f = this.unit === 'fahrenheit'
-      const speedUnit = this.$t(f ? 'hourly.mph' : 'hourly.kmh')
+      const f = this.units.temp === 'f'
+      const wind = this.units.wind
+      const speedUnit = this.$t(shortKey(wind))
       return {
         temp: (c) => formatTemp(f ? (c * 9) / 5 + 32 : c),
         delta: (c) => formatTemp(f ? (c * 9) / 5 : c),
         hour: (h) => formatHour(h),
-        speed: (k) => `${formatNumber(Math.round(f ? k / 1.609 : k))} ${speedUnit}`,
+        speed: (k) => `${formatNumber(Math.round(toWind(k, null, wind)))} ${speedUnit}`,
         num: (n) => formatNumber(Math.round(n))
       }
     }

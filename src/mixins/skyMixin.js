@@ -3,16 +3,19 @@ import { DATE_FORMATS } from '@/constants/weather'
 import { currentIntlTag } from '@/i18n'
 import useUnitStore from '@/stores/unit'
 import { durationParts, roundToMinute } from '@/utils/sky'
-
-const KM_PER_MILE = 1.609344
+import { kmTo, shortKey } from '@/utils/units'
 
 // Times in the chosen place's zone, rounded to the minute like the rest of the app, and
-// distances in km or miles from the unit setting. Every Sun & Moon component uses it.
+// distances in the Distance unit (Settings › Units). Every Sun & Moon component uses it.
 export default {
   computed: {
-    ...mapState(useUnitStore, ['unit']),
+    ...mapState(useUnitStore, ['units']),
     skyMiles() {
-      return this.unit === 'fahrenheit'
+      return this.units.distance === 'mi'
+    },
+    /** "km" / "mi" */
+    skyDistanceUnit() {
+      return this.$t(shortKey(this.units.distance))
     }
   },
   methods: {
@@ -44,8 +47,8 @@ export default {
     },
     /** "384,400 km" / "238,855 mi" */
     skyDistance(km) {
-      const value = this.skyMiles ? km / KM_PER_MILE : km
-      return this.$t(this.skyMiles ? 'sky.mi' : 'sky.km', { n: this.skyNumber(Math.round(value)) })
+      const value = kmTo(km, this.units.distance)
+      return this.$t('sky.km', { n: this.skyNumber(Math.round(value)), unit: this.skyDistanceUnit })
     },
     skyDegrees(value, digits = 0) {
       return this.$t('sky.degrees', { n: this.skyNumber(value, digits) })
