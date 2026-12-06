@@ -56,7 +56,7 @@ describe('BasicWeatherInfo', () => {
 
   it('follows the unit', async () => {
     const { wrapper, unit } = setup(BasicWeatherInfo)
-    unit.setUnit('fahrenheit')
+    unit.setSystem('us')
     await wrapper.vm.$nextTick()
     expect(wrapper.text()).toContain('84°') // 84.2 rounds down
     expect(wrapper.text()).toContain('Feels like 93°')
@@ -100,7 +100,7 @@ describe('WeatherDetails', () => {
 
   it('uses miles, mph, inches and inHg in °F', async () => {
     const { wrapper, unit } = setup(WeatherDetails, { variant: 'tiles' })
-    unit.setUnit('fahrenheit')
+    unit.setSystem('us')
     await wrapper.vm.$nextTick()
     const values = tiles(wrapper).map((tile) => tile.findAll('span')[1].text().replace(/\s+/g, ' '))
     expect(values.slice(1, 5)).toEqual(['7 mph', '0 in', '6 mi', '29.94 inHg'])

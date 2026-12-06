@@ -58,10 +58,9 @@
 </template>
 
 <script>
-import { mapState } from 'pinia'
 import { DialogDescription, DialogTitle } from 'reka-ui'
 import weatherMixin from '@/mixins/weatherMixin'
-import useUnitStore from '@/stores/unit'
+import unitsMixin from '@/mixins/unitsMixin'
 import { getWeatherIcon } from '@/constants/weatherIcons'
 import { hourDetail } from '@/utils/hourDetail'
 
@@ -70,7 +69,7 @@ const MISSING = '—'
 export default {
   name: 'HourDetailContent',
   components: { DialogDescription, DialogTitle },
-  mixins: [weatherMixin],
+  mixins: [weatherMixin, unitsMixin],
   props: {
     /** normalizeHour() output */
     hour: { type: Object, required: true },
@@ -79,16 +78,15 @@ export default {
     when: { type: String, required: true }
   },
   computed: {
-    ...mapState(useUnitStore, ['unit']),
     detail() {
-      return hourDetail(this.hour, this.previous, this.unit)
+      return hourDetail(this.hour, this.previous, this.units)
     },
     icon() {
       return getWeatherIcon(this.hour.code, this.hour.isDay)
     },
     tiles() {
       const { rain, wind, humidity, uv, visibility, pressure } = this.detail
-      const unit = (key) => ` ${this.$t(`hourly.detail.units.${key}`)}`
+      const unit = (code) => ` ${this.unitShort(code)}`
       return [
         {
           key: 'rain',
@@ -100,14 +98,14 @@ export default {
             rain.amount === null
               ? this.$t('hourly.detail.noRain')
               : this.$t('hourly.detail.expected', {
-                  amount: `${this.formatNumber(rain.amount)}${unit(rain.amountUnit)}`
+                  amount: `${this.unitNumber('precip', rain.amount)}${unit(rain.amountUnit)}`
                 })
         },
         {
           key: 'wind',
           label: this.$t('hourly.metrics.wind'),
           value: this.number(wind.value),
-          unit: ` ${this.$t(`hourly.${wind.unit}`)}`,
+          unit: unit(wind.unit),
           sub: [
             this.$t('hourly.detail.windFrom', { dir: wind.from }),
             this.$t('hourly.detail.gusts', { gust: this.number(wind.gust) })
@@ -130,15 +128,15 @@ export default {
         {
           key: 'visibility',
           label: this.$t('weather.visibility'),
-          value: this.number(visibility.value),
+          value: this.measure('distance', visibility.value),
           unit: unit(visibility.unit),
           sub: this.$t(`hourly.detail.visibilityLevels.${visibility.level}`)
         },
         {
           key: 'pressure',
           label: this.$t('weather.pressure'),
-          // inHg only means something with its decimals
-          value: pressure.unit === 'inHg' ? this.exact(pressure.value) : this.number(pressure.value),
+          // inHg and kPa only mean something with their decimals (utils/units)
+          value: this.measure('pressure', pressure.value),
           unit: unit(pressure.unit),
           sub: pressure.trend ? this.$t(`hourly.detail.trends.${pressure.trend}`) : ''
         }
@@ -154,8 +152,8 @@ export default {
     number(value) {
       return typeof value === 'number' ? this.formatNumber(Math.round(value)) : MISSING
     },
-    exact(value) {
-      return typeof value === 'number' ? this.formatNumber(value) : MISSING
+    measure(m, value) {
+      return typeof value === 'number' ? this.unitNumber(m, value) : MISSING
     },
     degrees(value) {
       return typeof value === 'number' ? this.formatTemp(value) : MISSING

@@ -2,6 +2,7 @@
 // suffixes (hourly.detail.*); formatting and translation stay in the component.
 import { UV_LEVELS } from '@/constants/levelColors'
 import { compassPoint } from '@/utils/hourly'
+import { toDistance, toPrecip, toPressure, toTemp, toWind } from '@/utils/units'
 
 // Rounded to a tenth so float noise (91.1 - 90.1) cannot move a threshold.
 const difference = (a, b) => Math.round((a - b) * 10) / 10
@@ -34,38 +35,39 @@ export function pressureTrend(mb, previousMb) {
 }
 
 // `hour` and `previous` are normalizeHour() output; `previous` is null before the
-// first hour of the forecast.
-export function hourDetail(hour, previous, unit) {
-  const celsius = unit === 'celsius'
-  const temp = celsius ? hour.tempC : hour.tempF
-  const heat = celsius ? hour.heatC : hour.heatF
+// first hour of the forecast. `units` is the unit store's six codes; values come in
+// those units, unrounded (the component rounds with utils/units).
+export function hourDetail(hour, previous, units) {
+  const f = units.temp
+  const temp = toTemp(hour.tempC, hour.tempF, f)
+  const heat = toTemp(hour.heatC, hour.heatF, f)
   return {
     temp,
-    feels: celsius ? hour.feelsC : hour.feelsF,
+    feels: toTemp(hour.feelsC, hour.feelsF, f),
     condition: hour.conditionText,
     rain: {
       value: hour.rain,
       emphasis: hour.rain >= 30,
-      amount: hour.precipMm > 0 ? (celsius ? hour.precipMm : hour.precipIn) : null,
-      amountUnit: celsius ? 'mm' : 'in'
+      amount: hour.precipMm > 0 ? toPrecip(hour.precipMm, hour.precipIn, units.precip) : null,
+      amountUnit: units.precip
     },
     wind: {
-      value: celsius ? hour.windKph : hour.windMph,
-      unit: celsius ? 'kmh' : 'mph',
+      value: toWind(hour.windKph, hour.windMph, units.wind),
+      unit: units.wind,
       degree: hour.windDegree,
       from: compassPoint(hour.windDegree),
-      gust: celsius ? hour.gustKph : hour.gustMph
+      gust: toWind(hour.gustKph, hour.gustMph, units.wind)
     },
-    humidity: { value: hour.humidity, dewPoint: celsius ? hour.dewC : hour.dewF },
+    humidity: { value: hour.humidity, dewPoint: toTemp(hour.dewC, hour.dewF, f) },
     uv: { value: hour.uv, level: uvLevel(hour.uv, hour.isDay), emphasis: Math.round(hour.uv) >= 6 },
     visibility: {
-      value: celsius ? hour.visKm : hour.visMi,
-      unit: celsius ? 'km' : 'mi',
+      value: toDistance(hour.visKm, hour.visMi, units.distance),
+      unit: units.distance,
       level: visibilityLevel(hour.visKm)
     },
     pressure: {
-      value: celsius ? hour.pressureMb : hour.pressureIn,
-      unit: celsius ? 'hPa' : 'inHg',
+      value: toPressure(hour.pressureMb, hour.pressureIn, units.pressure),
+      unit: units.pressure,
       trend: pressureTrend(hour.pressureMb, previous?.pressureMb)
     },
     cloud: hour.cloud,

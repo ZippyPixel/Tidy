@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { SYSTEMS } from '@/utils/units'
 import { hourDetail, pressureTrend, uvLevel, visibilityLevel } from '@/utils/hourDetail'
 import { normalizeHour, previousHour } from '@/utils/hourly'
 import en from '@/i18n/locales/en.json'
@@ -8,7 +9,7 @@ const hourly = Object.fromEntries(
   fixture.forecast.forecastday.map((day) => [day.date, day.hour.map(normalizeHour)])
 )
 const at = (date, h) => hourly[date][h]
-const detailAt = (date, h, unit = 'celsius') =>
+const detailAt = (date, h, unit = SYSTEMS.metric) =>
   hourDetail(at(date, h), previousHour(hourly, date, h), unit)
 
 describe('hourDetail against the real forecast (2026-11-06 13:00)', () => {
@@ -24,7 +25,7 @@ describe('hourDetail against the real forecast (2026-11-06 13:00)', () => {
   })
 
   it('compares pressure with 12:00 even though 13:00 is the first card of the strip', () => {
-    expect(d.pressure).toEqual({ value: 1012, unit: 'hPa', trend: 'falling' })
+    expect(d.pressure).toEqual({ value: 1012, unit: 'hpa', trend: 'falling' })
     expect(en.hourly.detail.trends[d.pressure.trend]).toBe('Falling')
   })
 
@@ -46,14 +47,14 @@ describe('hourDetail against the real forecast (2026-11-06 13:00)', () => {
 })
 
 describe('hourDetail in °F', () => {
-  const d = detailAt('2026-11-06', 13, 'fahrenheit')
+  const d = detailAt('2026-11-06', 13, SYSTEMS.us)
 
   it('uses the imperial fields and units', () => {
     expect(d).toMatchObject({ temp: 89.6, feels: 88.5 })
     expect(d.wind).toMatchObject({ value: 8.9, unit: 'mph', gust: 15.7 })
     expect(d.humidity.dewPoint).toBe(62)
     expect(d.visibility).toEqual({ value: 6, unit: 'mi', level: 'clear' })
-    expect(d.pressure).toEqual({ value: 29.88, unit: 'inHg', trend: 'falling' })
+    expect(d.pressure).toEqual({ value: 29.88, unit: 'inhg', trend: 'falling' })
     expect(d.rain.amountUnit).toBe('in')
   })
 
@@ -67,13 +68,13 @@ describe('hourDetail rain', () => {
 
   it('reports the expected amount only when there is one', () => {
     const wet = { ...base, rain: 60, precipMm: 1.2, precipIn: 0.05 }
-    expect(hourDetail(wet, null, 'celsius').rain).toEqual({ value: 60, emphasis: true, amount: 1.2, amountUnit: 'mm' })
-    expect(hourDetail(wet, null, 'fahrenheit').rain).toEqual({ value: 60, emphasis: true, amount: 0.05, amountUnit: 'in' })
+    expect(hourDetail(wet, null, SYSTEMS.metric).rain).toEqual({ value: 60, emphasis: true, amount: 1.2, amountUnit: 'mm' })
+    expect(hourDetail(wet, null, SYSTEMS.us).rain).toEqual({ value: 60, emphasis: true, amount: 0.05, amountUnit: 'in' })
   })
 
   it('emphasises from 30%', () => {
-    expect(hourDetail({ ...base, rain: 29 }, null, 'celsius').rain.emphasis).toBe(false)
-    expect(hourDetail({ ...base, rain: 30 }, null, 'celsius').rain.emphasis).toBe(true)
+    expect(hourDetail({ ...base, rain: 29 }, null, SYSTEMS.metric).rain.emphasis).toBe(false)
+    expect(hourDetail({ ...base, rain: 30 }, null, SYSTEMS.metric).rain.emphasis).toBe(true)
   })
 })
 
@@ -81,11 +82,11 @@ describe('hourDetail heat index threshold', () => {
   const base = at('2026-11-06', 13)
 
   it('counts exactly 1° despite floating point (91.1 - 90.1)', () => {
-    expect(hourDetail({ ...base, tempF: 90.1, heatF: 91.1 }, null, 'fahrenheit').heatIndex).toBe(91.1)
+    expect(hourDetail({ ...base, tempF: 90.1, heatF: 91.1 }, null, SYSTEMS.us).heatIndex).toBe(91.1)
   })
 
   it('leaves it out just under 1°', () => {
-    expect(hourDetail({ ...base, tempF: 90.2, heatF: 91.1 }, null, 'fahrenheit').heatIndex).toBeNull()
+    expect(hourDetail({ ...base, tempF: 90.2, heatF: 91.1 }, null, SYSTEMS.us).heatIndex).toBeNull()
   })
 })
 
@@ -105,8 +106,8 @@ describe('uvLevel', () => {
   })
 
   it('emphasises a value that displays as 6', () => {
-    expect(hourDetail({ ...at('2026-11-06', 13), uv: 5.6 }, null, 'celsius').uv.emphasis).toBe(true)
-    expect(hourDetail({ ...at('2026-11-06', 13), uv: 5.4 }, null, 'celsius').uv.emphasis).toBe(false)
+    expect(hourDetail({ ...at('2026-11-06', 13), uv: 5.6 }, null, SYSTEMS.metric).uv.emphasis).toBe(true)
+    expect(hourDetail({ ...at('2026-11-06', 13), uv: 5.4 }, null, SYSTEMS.metric).uv.emphasis).toBe(false)
   })
 
   it('says none at night, unless the API reports real UV', () => {
@@ -143,7 +144,7 @@ describe('pressureTrend', () => {
 
   it('has no trend without a previous reading', () => {
     expect(pressureTrend(1012, undefined)).toBeNull()
-    expect(hourDetail(at('2026-11-06', 0), null, 'celsius').pressure.trend).toBeNull()
+    expect(hourDetail(at('2026-11-06', 0), null, SYSTEMS.metric).pressure.trend).toBeNull()
   })
 })
 

@@ -93,7 +93,7 @@ describe('Hourly card', () => {
 
   it('uses the unit for temperatures and wind', async () => {
     const { wrapper, unit } = setup()
-    unit.setUnit('fahrenheit')
+    unit.setSystem('us')
     await wrapper.vm.$nextTick()
     const first = wrapper.findAll('[role="tabpanel"]')[0].findAll('.rounded-tile')[0]
     expect(first.text()).toContain('85°') // 77 + 15/2 = 84.5

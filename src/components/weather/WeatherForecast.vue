@@ -101,7 +101,7 @@ export default {
   },
   computed: {
     ...mapState(useWeatherStore, ['forecast', 'selectedForecastDate', 'today', 'rawTemperature']),
-    ...mapState(useUnitStore, ['unit']),
+    ...mapState(useUnitStore, ['units']),
     forecastDayCount() {
       const days = this.forecast?.length || FORECAST_DAYS
       return this.$t('forecast.dayCount', { count: this.formatNumber(days) }, days)
@@ -115,7 +115,7 @@ export default {
       return { min, span: max > min ? max - min : 1 }
     },
     rows() {
-      const celsius = this.unit === 'celsius'
+      const inC = this.units.temp === 'c'
       const selected = this.selectedForecastDate?.date ?? this.today
       const pct = (c) => Math.max(0, Math.min(100, ((c - this.scale.min) / this.scale.span) * 100))
       const nowC = this.rawTemperature?.avgTemp_c
@@ -128,8 +128,8 @@ export default {
         condition: day.day.condition.text,
         icon: getWeatherIcon(day.day.condition.code),
         rain: this.formatRainChance(day.day.daily_chance_of_rain),
-        low: this.formatTemp(celsius ? day.day.mintemp_c : day.day.mintemp_f),
-        high: this.formatTemp(celsius ? day.day.maxtemp_c : day.day.maxtemp_f),
+        low: this.formatTemp(inC ? day.day.mintemp_c : day.day.mintemp_f),
+        high: this.formatTemp(inC ? day.day.maxtemp_c : day.day.maxtemp_f),
         from: pct(day.day.mintemp_c),
         to: pct(day.day.maxtemp_c),
         now: day.date === this.today && typeof nowC === 'number' ? pct(nowC) : null,

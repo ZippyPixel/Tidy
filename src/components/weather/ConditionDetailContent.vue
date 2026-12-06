@@ -107,10 +107,11 @@ import { DialogDescription, DialogTitle } from 'reka-ui'
 import DetailBarStrip from '@/components/weather/DetailBarStrip.vue'
 import DetailScale from '@/components/weather/DetailScale.vue'
 import weatherMixin from '@/mixins/weatherMixin'
-import useUnitStore from '@/stores/unit'
+import unitsMixin from '@/mixins/unitsMixin'
 import useWeatherStore from '@/stores/weather'
 import { EPA_LEVELS, UV_LEVELS } from '@/constants/levelColors'
 import { uvLevelOf, visibilityLevel } from '@/utils/hourDetail'
+import { PRESSURE_AVERAGE, toDistance } from '@/utils/units'
 import {
   beaufortLabel,
   dewPointComfort,
@@ -136,22 +137,21 @@ const T = 'conditionDetail'
 export default {
   name: 'ConditionDetailContent',
   components: { DetailBarStrip, DetailScale, DialogDescription, DialogTitle },
-  mixins: [weatherMixin],
+  mixins: [weatherMixin, unitsMixin],
   props: {
     /** humidity | wind | precip | visibility | pressure | uv | airQuality */
     detail: { type: String, required: true }
   },
   computed: {
     ...mapState(useWeatherStore, ['current', 'forecast', 'next24Hours']),
-    ...mapState(useUnitStore, ['unit']),
     day() {
       return this.forecast?.[0]?.day
     },
     r() {
-      return readings(this.current, this.day, this.unit)
+      return readings(this.current, this.day, this.units)
     },
     speedUnit() {
-      return this.$t(`hourly.${this.r.speedUnit}`)
+      return this.unitShort(this.r.speedUnit)
     },
     view() {
       if (!this.current || !this.day) return null
@@ -163,8 +163,8 @@ export default {
     this.$el.closest('[role="dialog"]')?.focus({ preventScroll: true })
   },
   methods: {
-    unitLabel(key) {
-      return this.$t(`hourly.detail.units.${key}`)
+    unitLabel(code) {
+      return this.unitShort(code)
     },
     // a bar strip column's shared parts; `value` is already formatted
     column(c, value, extra = {}) {
@@ -176,7 +176,7 @@ export default {
       }
     },
     humidityView() {
-      const guide = dewPointGuide(this.unit)
+      const guide = dewPointGuide(this.units.temp)
       return {
         title: this.$t(`${T}.humidity.title`),
         kicker: this.$t(`${T}.humidity.kicker`),
@@ -217,7 +217,7 @@ export default {
         strip: {
           boxClass: 'h-16 w-3.5',
           fillClass: 'rounded bg-chart-wind/75',
-          columns: windColumns(this.next24Hours, this.unit).map((c) => this.column(c, this.formatNumber(c.value)))
+          columns: windColumns(this.next24Hours, this.units.wind).map((c) => this.column(c, this.formatNumber(c.value)))
         },
         paragraphs: [
           this.$t(`${T}.wind.para1`, { speed: this.formatNumber(this.r.maxWind), unit: this.speedUnit }),
@@ -237,7 +237,7 @@ export default {
       return {
         title: this.$t(`${T}.precip.title`),
         kicker: this.$t(`${T}.precip.kicker`),
-        big: this.formatNumber(this.r.precip),
+        big: this.unitNumber('precip', this.r.precip),
         unit: ` ${this.unitLabel(this.r.precipUnit)}`,
         sub: this.precipSub(),
         strip: {
@@ -283,7 +283,6 @@ export default {
     },
     visibilityView() {
       const km = this.current.vis_km
-      const celsius = this.unit === 'celsius'
       const lowest = lowestVisibility(km, this.next24Hours)
       const scale = [
         ['poor', 2, 'bg-foreground/55'],
@@ -294,12 +293,15 @@ export default {
       return {
         title: this.$t(`${T}.visibility.title`),
         kicker: this.$t(`${T}.visibility.kicker`),
-        big: this.formatNumber(this.r.visibility),
+        big: this.unitNumber('distance', this.r.visibility),
         unit: ` ${this.unitLabel(this.r.visibilityUnit)}`,
         qualifier: this.$t(`hourly.detail.visibilityLevels.${visibilityLevel(km)}`),
         sub: lowest
           ? this.$t(`${T}.visibility.lowest`, {
-              value: this.formatNumber(Math.round(celsius ? lowest.visKm : lowest.visMi)),
+              value: this.unitNumber(
+                'distance',
+                toDistance(lowest.visKm, lowest.visMi, this.units.distance)
+              ),
               unit: this.unitLabel(this.r.visibilityUnit),
               time: this.formatHour(lowest.hour)
             })
@@ -314,10 +316,10 @@ export default {
     },
     pressureSub({ trend, change }) {
       if (!trend || trend === 'steady') return this.$t(`${T}.pressure.steady`)
-      const { negative, value } = pressureChange(change, this.unit)
+      const { negative, value } = pressureChange(change, this.units.pressure)
       return this.$t(`${T}.pressure.change`, {
         sign: negative ? '−' : '+',
-        value: this.formatNumber(value),
+        value: this.unitNumber('pressure', value),
         unit: this.unitLabel(this.r.pressureUnit)
       })
     },
@@ -325,11 +327,11 @@ export default {
       const mb = this.current.pressure_mb
       const outlook = pressureOutlook(mb, this.next24Hours)
       const position = pressurePosition(mb)
-      const average = this.unit === 'celsius' ? 1013 : 29.92
+      const average = PRESSURE_AVERAGE[this.units.pressure]
       return {
         title: this.$t(`${T}.pressure.title`),
         kicker: this.$t(`${T}.pressure.kicker`),
-        big: this.formatNumber(this.r.pressure),
+        big: this.unitNumber('pressure', this.r.pressure),
         unit: ` ${this.unitLabel(this.r.pressureUnit)}`,
         qualifier: outlook.trend ? this.$t(`hourly.detail.trends.${outlook.trend}`) : '',
         sub: this.pressureSub(outlook),
@@ -341,7 +343,7 @@ export default {
           marker: { left: position, class: 'size-3.5 border-primary bg-popover' },
           labels: [
             { text: this.$t(`${T}.pressure.low`), flex: 1 },
-            { text: this.$t(`${T}.pressure.average`, { value: this.formatNumber(average) }), flex: 1, class: 'text-center' },
+            { text: this.$t(`${T}.pressure.average`, { value: this.unitNumber('pressure', average) }), flex: 1, class: 'text-center' },
             { text: this.$t(`${T}.pressure.high`), flex: 1, class: 'text-right' }
           ]
         },

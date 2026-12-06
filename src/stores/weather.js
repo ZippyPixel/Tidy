@@ -52,7 +52,7 @@ export default defineStore('weather', {
       return state.isLoading && state.pendingQuery !== state.lastQuery
     },
     temperature(state) {
-      const isCelsius = useUnitStore().unit === 'celsius'
+      const isCelsius = useUnitStore().units.temp === 'c'
       const fmt = weatherMixin.methods.formatTemp
       const r = state.rawTemperature
       return {

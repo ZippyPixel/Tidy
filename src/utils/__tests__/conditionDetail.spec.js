@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SYSTEMS } from '@/utils/units'
 
 import { EPA_LEVELS, UV_LEVELS } from '@/constants/levelColors'
 import {
@@ -120,12 +121,12 @@ describe('pressureOutlook', () => {
 
 describe('pressureChange', () => {
   it('rounds hPa', () => {
-    expect(pressureChange(-3.4, 'celsius')).toEqual({ negative: true, value: 3 })
+    expect(pressureChange(-3.4, 'hpa')).toEqual({ negative: true, value: 3 })
   })
 
   it('converts to inHg with two decimals', () => {
-    expect(pressureChange(-3, 'fahrenheit')).toEqual({ negative: true, value: 0.09 })
-    expect(pressureChange(2, 'fahrenheit')).toEqual({ negative: false, value: 0.06 })
+    expect(pressureChange(-3, 'inhg')).toEqual({ negative: true, value: 0.09 })
+    expect(pressureChange(2, 'inhg')).toEqual({ negative: false, value: 0.06 })
   })
 })
 
@@ -257,8 +258,8 @@ describe('bar strips', () => {
   })
 
   it('scales wind to the strongest column and follows the unit', () => {
-    const kph = windColumns(hours, 'celsius')
-    const mph = windColumns(hours, 'fahrenheit')
+    const kph = windColumns(hours, 'kmh')
+    const mph = windColumns(hours, 'mph')
     expect(kph[0]).toMatchObject({ value: 14, degree: 340 })
     expect(mph[0].value).toBe(9)
     expect(Math.max(...kph.map((c) => c.height))).toBe(100)
@@ -306,7 +307,7 @@ describe('bar strips', () => {
 
 describe('readings', () => {
   it('uses metric fields in °C', () => {
-    expect(readings(current, today.day, 'celsius')).toEqual({
+    expect(readings(current, today.day, SYSTEMS.metric)).toEqual({
       speed: 11,
       gust: 19,
       maxWind: 15,
@@ -316,13 +317,13 @@ describe('readings', () => {
       visibility: 10,
       visibilityUnit: 'km',
       pressure: 1014,
-      pressureUnit: 'hPa',
+      pressureUnit: 'hpa',
       dewPoint: 19
     })
   })
 
   it('uses the _f, mph, miles, inches and inHg fields in °F', () => {
-    expect(readings(current, today.day, 'fahrenheit')).toEqual({
+    expect(readings(current, today.day, SYSTEMS.us)).toEqual({
       speed: 7,
       gust: 12,
       maxWind: 9,
@@ -332,8 +333,27 @@ describe('readings', () => {
       visibility: 6,
       visibilityUnit: 'mi',
       pressure: 29.94,
-      pressureUnit: 'inHg',
+      pressureUnit: 'inhg',
       dewPoint: 67
+    })
+  })
+})
+
+describe('readings in the other units', () => {
+  it('converts wind, pressure and visibility for each measure on its own', () => {
+    const r = readings(current, today.day, {
+      ...SYSTEMS.metric,
+      wind: 'kn',
+      pressure: 'kpa',
+      distance: 'mi'
+    })
+    expect(r).toMatchObject({
+      speed: 6,
+      speedUnit: 'kn',
+      pressure: 101.4,
+      pressureUnit: 'kpa',
+      visibility: 6,
+      visibilityUnit: 'mi'
     })
   })
 })

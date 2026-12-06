@@ -119,9 +119,9 @@
 </template>
 
 <script>
-import { mapState } from 'pinia'
-import useUnitStore from '@/stores/unit'
 import weatherMixin from '@/mixins/weatherMixin'
+import unitsMixin from '@/mixins/unitsMixin'
+import { toWind } from '@/utils/units'
 import AppIcon from '@/components/common/AppIcon.vue'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getWeatherIcon } from '@/constants/weatherIcons'
@@ -134,7 +134,7 @@ const TAP_SLOP_PX = 8
 export default {
   name: 'HourlySummary',
   components: { AppIcon, Skeleton },
-  mixins: [weatherMixin],
+  mixins: [weatherMixin, unitsMixin],
   props: {
     /** hourlyStrip() output: hour / event / divider items */
     items: { type: Array, default: () => [] },
@@ -154,12 +154,11 @@ export default {
     }
   },
   computed: {
-    ...mapState(useUnitStore, ['unit']),
-    celsius() {
-      return this.unit === 'celsius'
+    tempInC() {
+      return this.units.temp === 'c'
     },
     windUnit() {
-      return this.$t(this.celsius ? 'hourly.kmh' : 'hourly.mph')
+      return this.unitShort(this.units.wind)
     },
     firstHourIndex() {
       return this.items.findIndex((i) => i.type === 'hour')
@@ -227,11 +226,11 @@ export default {
       })
     },
     temp(item) {
-      const v = this.celsius ? item.tempC : item.tempF
+      const v = this.tempInC ? item.tempC : item.tempF
       return typeof v === 'number' ? this.formatTemp(v) : '—'
     },
     wind(item) {
-      return this.celsius ? item.windKph : item.windMph
+      return toWind(item.windKph, item.windMph, this.units.wind)
     },
     icon(item) {
       return getWeatherIcon(item.code, item.isDay)

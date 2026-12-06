@@ -87,9 +87,9 @@
 import { mapState } from 'pinia'
 import DetailModalShell from '@/components/common/DetailModalShell.vue'
 import ConditionDetailContent from '@/components/weather/ConditionDetailContent.vue'
-import useUnitStore from '@/stores/unit'
 import useWeatherStore from '@/stores/weather'
 import weatherMixin from '@/mixins/weatherMixin'
+import unitsMixin from '@/mixins/unitsMixin'
 import { epaCategory, readings } from '@/utils/conditionDetail'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useWeatherSkeleton } from '@/composables/useSkeletonGate'
@@ -101,7 +101,7 @@ const SKELETON_TILES = [[56, 40], [34, 64], [78, 48], [52, 52], [54, 70], [22, 2
 export default {
   name: 'WeatherDetails',
   components: { ConditionDetailContent, DetailModalShell, Skeleton },
-  mixins: [weatherMixin],
+  mixins: [weatherMixin, unitsMixin],
   props: {
     variant: { type: String, default: 'row', validator: (v) => ['row', 'tiles'].includes(v) }
   },
@@ -116,7 +116,6 @@ export default {
   },
   computed: {
     ...mapState(useWeatherStore, ['current', 'forecast']),
-    ...mapState(useUnitStore, ['unit']),
     row() {
       return this.variant === 'row'
     },
@@ -124,12 +123,13 @@ export default {
       const current = this.current
       const day = this.forecast?.[0]?.day
       const ready = !!(current && day)
-      const r = ready ? readings(current, day, this.unit) : {}
+      const r = ready ? readings(current, day, this.units) : {}
       const number = (v) => (typeof v === 'number' ? this.formatNumber(v) : MISSING)
-      const units = (key) => (ready ? this.$t(`hourly.detail.units.${key}`) : '')
+      const measure = (m, v) => (typeof v === 'number' ? this.unitNumber(m, v) : MISSING)
+      const units = (code) => (ready ? this.unitShort(code) : '')
       const uvKnown = ready && typeof current.uv === 'number'
       const epa = ready ? epaCategory(current.air_quality?.['us-epa-index']) : null
-      const speedUnit = ready ? this.$t(`hourly.${r.speedUnit}`) : ''
+      const speedUnit = ready ? this.unitShort(r.speedUnit) : ''
 
       const items = [
         { key: 'humidity', label: this.$t('weather.humidity'), value: ready ? `${number(current.humidity)}%` : MISSING },
@@ -144,12 +144,12 @@ export default {
         {
           key: 'precip',
           label: this.$t('weather.precipitation'),
-          value: number(r.precip),
+          value: measure('precip', r.precip),
           unit: units(r.precipUnit),
           title: this.$t('conditionDetail.tileTitles.precip')
         },
-        { key: 'visibility', label: this.$t('weather.visibility'), value: number(r.visibility), unit: units(r.visibilityUnit) },
-        { key: 'pressure', label: this.$t('weather.pressure'), value: number(r.pressure), unit: units(r.pressureUnit) },
+        { key: 'visibility', label: this.$t('weather.visibility'), value: measure('distance', r.visibility), unit: units(r.visibilityUnit) },
+        { key: 'pressure', label: this.$t('weather.pressure'), value: measure('pressure', r.pressure), unit: units(r.pressureUnit) },
         {
           key: 'uv',
           label: this.$t('weather.uv'),

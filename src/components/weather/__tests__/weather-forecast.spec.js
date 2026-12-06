@@ -77,7 +77,7 @@ describe('WeatherForecast', () => {
 
   it('follows the unit', async () => {
     const { wrapper, unit } = setup()
-    unit.setUnit('fahrenheit')
+    unit.setSystem('us')
     await wrapper.vm.$nextTick()
     expect(rows(wrapper)[0].text()).toContain('77°')
     expect(rows(wrapper)[0].text()).toContain('90°')
