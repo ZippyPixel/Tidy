@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   SYSTEMS,
   digits,
@@ -87,28 +87,30 @@ describe('units cookie', () => {
 
 describe('initialUnits', () => {
   it('with no cookie the country decides and the cookie names it', () => {
-    expect(initialUnits(undefined, 'US')).toEqual({
+    expect(initialUnits(undefined, () => 'US')).toEqual({
       state: { system: 'us', custom: null, setFor: 'US' },
       write: 'us@US'
     })
   })
-  it('with a cookie the country is ignored', () => {
-    expect(initialUnits('uk', 'US')).toEqual({
+  it('with a cookie the country is never read', () => {
+    const read = vi.fn(() => 'US')
+    expect(initialUnits('uk', read)).toEqual({
       state: { system: 'uk', custom: null, setFor: null },
       write: null
     })
+    expect(read).not.toHaveBeenCalled()
   })
   it('with no country: Metric', () => {
-    expect(initialUnits(undefined, undefined)).toEqual({
+    expect(initialUnits(undefined, () => undefined)).toEqual({
       state: { system: 'metric', custom: null, setFor: null },
       write: 'metric'
     })
   })
   it('ignores a malformed country', () => {
-    expect(initialUnits(undefined, 'us').state.setFor).toBeNull()
+    expect(initialUnits(undefined, () => 'us').state.setFor).toBeNull()
   })
   it('re-picks over the old auto', () => {
-    expect(initialUnits('auto', 'CA').state.system).toBe('custom')
+    expect(initialUnits('auto', () => 'CA').state.system).toBe('custom')
   })
 })
 

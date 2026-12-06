@@ -122,12 +122,14 @@ export function formatUnitsCookie({ system, custom, setFor }) {
 }
 
 /**
- * What the first paint starts from. A usable cookie wins and the country is never read;
- * without one, the country (or Metric) is picked and `write` is the cookie to save.
+ * What the first paint starts from. A usable cookie wins and `readCountry` is never
+ * called; without one, the country it returns (or Metric) is picked and `write` is the
+ * cookie to save.
  */
-export function initialUnits(cookie, country) {
+export function initialUnits(cookie, readCountry = () => null) {
   const saved = parseUnitsCookie(cookie)
   if (saved) return { state: saved, write: null }
+  const country = readCountry()
   const code = isCountry(country) ? country : null
   const state = { ...firstPick(code), setFor: code }
   return { state, write: formatUnitsCookie(state) }
