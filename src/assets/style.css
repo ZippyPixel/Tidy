@@ -164,20 +164,31 @@
   }
 }
 
-/* Light/dark switch. stores/theme.js puts .theme-transition on <html> for
-   THEME_TRANSITION_MS around a toggle, so every element cross-fades on one clock.
-   !important beats per-component transition/duration-* utilities for that window
-   only. Never replace this with a global `* { transition }`. */
+/* Light/dark switch. stores/theme.js flips the theme inside
+   document.startViewTransition: the browser cross-fades a snapshot of the old page into
+   the new one, so everything (gradients, SVG stops, canvas) changes on one clock.
+   Without view transitions it puts .theme-transition on <html> for
+   THEME_TRANSITION_MS so every element cross-fades its colours instead; !important
+   beats per-component transition/duration-* utilities for that window only.
+   Never replace this with a global `* { transition }`. */
 :root {
   --theme-transition-duration: 300ms;
   --theme-transition-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--theme-transition-duration);
+  animation-timing-function: var(--theme-transition-ease);
 }
 
 .theme-transition,
 .theme-transition *,
 .theme-transition *::before,
 .theme-transition *::after {
-  transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+  transition-property:
+    background-color, border-color, outline-color, text-decoration-color, color, fill, stroke,
+    stop-color, box-shadow !important;
   transition-duration: var(--theme-transition-duration) !important;
   transition-timing-function: var(--theme-transition-ease) !important;
   transition-delay: 0s !important;

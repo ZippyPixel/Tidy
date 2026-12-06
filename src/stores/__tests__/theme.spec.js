@@ -59,6 +59,59 @@ describe('theme store', () => {
   })
 })
 
+describe('theme switch timing', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.useFakeTimers()
+    document.documentElement.className = ''
+    document.head.innerHTML = '<meta name="theme-color" content="#f6f7f9">'
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    delete document.startViewTransition
+    delete window.matchMedia
+  })
+
+  it('flips <html class="dark"> and theme-color at once, not on unhead’s later tick', () => {
+    const store = useThemeStore()
+    store.toggleTheme()
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    expect(document.querySelector('meta[name="theme-color"]').getAttribute('content')).toBe(
+      '#131416'
+    )
+    store.toggleTheme()
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+  })
+
+  it('switches inside a view transition when the browser has one, without the CSS fallback', async () => {
+    let update
+    document.startViewTransition = vi.fn((cb) => {
+      update = cb
+    })
+    const store = useThemeStore()
+    store.toggleTheme()
+    expect(document.startViewTransition).toHaveBeenCalledOnce()
+    // nothing changes before the browser has taken the "before" snapshot
+    expect(store.isDark).toBe(false)
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+    await update()
+    expect(store.isDark).toBe(true)
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    expect(document.documentElement.classList.contains(THEME_TRANSITION_CLASS)).toBe(false)
+  })
+
+  it('switches instantly with reduced motion', () => {
+    window.matchMedia = vi.fn(() => ({ matches: true }))
+    document.startViewTransition = vi.fn()
+    const store = useThemeStore()
+    store.toggleTheme()
+    expect(document.startViewTransition).not.toHaveBeenCalled()
+    expect(store.isDark).toBe(true)
+    expect(document.documentElement.classList.contains(THEME_TRANSITION_CLASS)).toBe(false)
+  })
+})
+
 describe('theme transition CSS', () => {
   it('has no global * transition rule', () => {
     // rules that set a transition on a selector starting with a bare `*`
@@ -74,8 +127,12 @@ describe('theme transition CSS', () => {
     const block = rules.match(/\.theme-transition,[^{]*\{([^}]*)\}/)
     expect(block).not.toBeNull()
     expect(block[0]).toContain('.theme-transition *')
-    expect(block[1]).toMatch(/transition-duration:\s*var\(--theme-transition-duration\)\s*!important/)
-    expect(block[1]).toMatch(/transition-timing-function:\s*var\(--theme-transition-ease\)\s*!important/)
+    expect(block[1]).toMatch(
+      /transition-duration:\s*var\(--theme-transition-duration\)\s*!important/
+    )
+    expect(block[1]).toMatch(
+      /transition-timing-function:\s*var\(--theme-transition-ease\)\s*!important/
+    )
   })
 
   it('keeps the CSS duration within THEME_TRANSITION_MS', () => {
