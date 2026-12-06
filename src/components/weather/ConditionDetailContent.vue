@@ -111,11 +111,10 @@ import unitsMixin from '@/mixins/unitsMixin'
 import useWeatherStore from '@/stores/weather'
 import { EPA_LEVELS, UV_LEVELS } from '@/constants/levelColors'
 import { uvLevelOf, visibilityLevel } from '@/utils/hourDetail'
-import { PRESSURE_AVERAGE, toDistance } from '@/utils/units'
+import { PRESSURE_AVERAGE, dewPointGuide, toDistance } from '@/utils/units'
 import {
   beaufortLabel,
   dewPointComfort,
-  dewPointGuide,
   epaCategory,
   humidityColumns,
   lowestVisibility,

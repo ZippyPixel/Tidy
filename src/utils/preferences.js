@@ -87,6 +87,3 @@ export function parseWearCookie(value) {
 
 export const formatWearCookie = ({ figure, feel, coverage, skirts, style, exclude }) =>
   `${figure}|${feel}|${coverage ? 1 : 0}|${skirts ? 1 : 0}|${style}|${(exclude || []).join('.')}`
-
-// Settings › Units: the format and the parsing live with the unit model
-export { UNITS_COOKIE_KEY, formatUnitsCookie, parseUnitsCookie } from '@/utils/units'

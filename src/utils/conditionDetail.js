@@ -44,9 +44,6 @@ export const beaufortLabel = (kph) => firstBelow(BEAUFORT, kph)
 
 export const dewPointComfort = (dewC) => firstBelow(DEW_POINT_COMFORT, dewC)
 
-// The dew points the explanation names: 16° and 21° C, in the chosen unit.
-export { dewPointGuide } from '@/utils/units'
-
 // The strongest UV still ahead today; null once the sun has gone.
 export function uvPeak(hours, date) {
   const peak = hours.filter((h) => h.date === date).reduce((best, h) => (best && best.uv >= h.uv ? best : h), null)
