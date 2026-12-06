@@ -8,9 +8,9 @@ import sample from '@/utils/__tests__/fixtures/tides-sample.json'
 
 const tides = sample.stations[sample.defaultStation]
 
-function setup(props = {}, unit = 'celsius') {
+function setup(props = {}, unit = 'metric') {
   const pinia = createPinia()
-  useUnitStore(pinia).unit = unit
+  useUnitStore(pinia).setInitial({ system: unit })
   return mount(TideChart, {
     props: { tides, now: sample.now, ...props },
     global: { plugins: [pinia, activeI18n()] }
@@ -41,7 +41,7 @@ describe('TideChart', () => {
   })
 
   it('shows feet with °F', () => {
-    const mark = setup({}, 'fahrenheit').findAll('[data-mark]')[3]
+    const mark = setup({}, 'us').findAll('[data-mark]')[3]
     expect(mark.text()).toContain('2.5 ft')
   })
 

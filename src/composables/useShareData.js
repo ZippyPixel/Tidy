@@ -7,7 +7,8 @@ import weatherMixin from '@/mixins/weatherMixin'
 import { currentIntlTag } from '@/i18n'
 import { moonPhase, parseMinutes } from '@/utils/astro'
 import { dateInZone, zoneOffsetMin } from '@/utils/tideTime'
-import { heroDigits, isRising, levelAt, metresToUnit, unitKey } from '@/utils/tides'
+import { heroDigits, isRising, levelAt, metresToUnit } from '@/utils/tides'
+import { formatUnit, shortKey, toDistance, toWind } from '@/utils/units'
 import { recommend, wearText, windows } from '@/utils/wear'
 
 const { formatTemp, formatNumber, formatHour } = weatherMixin.methods
@@ -53,7 +54,8 @@ export default function useShareData({ t, nowMs, takenAt, sky }) {
 
   const tz = computed(() => weather.coords?.tzId || 'UTC')
   const instant = computed(() => takenAt.value ?? nowMs.value)
-  const fahrenheit = computed(() => unitStore.unit === 'fahrenheit')
+  const units = computed(() => unitStore.units)
+  const fahrenheit = computed(() => units.value.temp === 'f')
   const date = computed(() => dateInZone(instant.value / 1000, tz.value))
   const nowMin = computed(() => minutesInZone(instant.value, tz.value))
   const forecastDay = computed(() => weather.forecast.find((d) => d.date === date.value) || null)
@@ -180,10 +182,10 @@ export default function useShareData({ t, nowMs, takenAt, sky }) {
     const sec = Math.floor(instant.value / 1000)
     const { start, stepSec, levels } = data.timeline
     if (sec < start || sec > start + (levels.length - 2) * stepSec) return null
-    const unit = unitStore.unit
+    const unit = units.value.tide
     return {
       value: fixed(metresToUnit(levelAt(data, sec), unit), heroDigits(unit)),
-      unit: t(`tides.${unitKey(unit)}`),
+      unit: t(shortKey(unit)),
       rising: isRising(data, sec)
     }
   })
@@ -194,12 +196,13 @@ export default function useShareData({ t, nowMs, takenAt, sky }) {
     const win = ws.find((w) => w.id === 'today') || ws[0]
     if (!win) return null
     const f = fahrenheit.value
-    const speedUnit = t(f ? 'hourly.mph' : 'hourly.kmh')
+    const wind = units.value.wind
+    const speedUnit = t(shortKey(wind))
     const fmt = {
       temp: (c) => formatTemp(f ? (c * 9) / 5 + 32 : c),
       delta: (c) => formatTemp(f ? (c * 9) / 5 : c),
       hour: (h) => formatHour(h),
-      speed: (k) => `${formatNumber(Math.round(f ? k / 1.609 : k))} ${speedUnit}`,
+      speed: (k) => `${formatNumber(Math.round(toWind(k, null, wind)))} ${speedUnit}`,
       num: (n) => formatNumber(Math.round(n))
     }
     const prefs = wearStore.prefs
@@ -209,7 +212,7 @@ export default function useShareData({ t, nowMs, takenAt, sky }) {
 
   const data = computed(() => {
     const m = moment.value
-    const f = fahrenheit.value
+    const u = units.value
     const p = place.value
     const tzv = tz.value
     const when = new Date(instant.value)
@@ -221,7 +224,7 @@ export default function useShareData({ t, nowMs, takenAt, sky }) {
     }).format(when)
     const clock = clockLabel(nowMin.value)
     const fd = forecastDay.value?.day
-    const speedUnit = t(f ? 'hourly.mph' : 'hourly.kmh')
+    const speedUnit = t(shortKey(u.wind))
     const out = {
       placeName: p ? p.name : '',
       regionName: p ? [p.region, p.country].filter(Boolean).join(', ') : '',
@@ -262,7 +265,7 @@ export default function useShareData({ t, nowMs, takenAt, sky }) {
     out.feelsTemp = temp(m.feelsC, m.feelsF)
     out.feels = out.feelsTemp ? t('weather.feelsLike', { temp: out.feelsTemp }) : ''
     if (m.windKph != null) {
-      const value = formatNumber(Math.round(f ? m.windMph ?? m.windKph / 1.609 : m.windKph))
+      const value = formatUnit('wind', u.wind, toWind(m.windKph, m.windMph, u.wind))
       out.wind = { degree: m.windDegree ?? 0, value, unit: speedUnit, spoken: t('share.spoken.wind', { value, unit: speedUnit }) }
     }
     if (m.uv != null) {
@@ -277,8 +280,8 @@ export default function useShareData({ t, nowMs, takenAt, sky }) {
       out.aqiText = t(`airQualityLevels.${key}`)
     }
     if (m.visKm != null) {
-      const value = formatNumber(Math.round(f ? m.visMi ?? m.visKm / 1.609 : m.visKm))
-      out.visibility = { km: m.visKm, value, unit: t(f ? 'hourly.detail.units.mi' : 'hourly.detail.units.km') }
+      const value = formatUnit('distance', u.distance, toDistance(m.visKm, m.visMi, u.distance))
+      out.visibility = { km: m.visKm, value, unit: t(shortKey(u.distance)) }
     }
     const pct = (v) => (v == null ? '' : `${formatNumber(Math.round(v))}%`)
     out.rain = pct(m.rain)

@@ -14,6 +14,8 @@ import useWearStore from '@/stores/wear'
 import useThemeStore from '@/stores/theme'
 import useLocaleStore from '@/stores/locale'
 import useLocationStore from '@/stores/location'
+import useUnitStore from '@/stores/unit'
+import { UNITS_COOKIE_KEY, initialUnits, parseUnitsCookie } from '@/utils/units'
 import {
   COORDS_COOKIE_KEY,
   PRECISE_COOKIE_KEY,
@@ -47,6 +49,8 @@ export default defineNuxtPlugin((nuxtApp) => {
   )
   useWearStore(nuxtApp.$pinia).setInitial(parseWearCookie(useCookie(WEAR_COOKIE_KEY).value))
 
+  seedUnits(useUnitStore(nuxtApp.$pinia))
+
   // Precise location: on only with a saved position to start from (plugins/startPlace.js)
   const saved = parseCoordsCookie(useCookie(COORDS_COOKIE_KEY).value)
   const precise = parsePreciseCookie(useCookie(PRECISE_COOKIE_KEY).value) && !!saved
@@ -73,3 +77,29 @@ export default defineNuxtPlugin((nuxtApp) => {
     )
   })
 })
+
+// Vercel's country of the request's network: read on the first visit only (SPEC §3)
+const COUNTRY_HEADER = 'x-vercel-ip-country'
+const ONE_YEAR = 60 * 60 * 24 * 365
+
+// Settings › Units. A saved choice wins. With none, the server picks a group from the
+// network's country once and saves it in the same response, so later visits, a VPN or a
+// trip never change units. Privacy: the header is read in memory for this request only,
+// never stored beyond the group's cookie, logged or forwarded. No Accept-Language
+// fallback: en-US is the default on many devices that think in °C.
+function seedUnits(store) {
+  const cookie = useCookie(UNITS_COOKIE_KEY, { maxAge: ONE_YEAR, sameSite: 'lax' })
+  if (import.meta.client) {
+    // the server's pick arrives in Pinia's payload; only a saved choice replaces it
+    const saved = parseUnitsCookie(cookie.value)
+    if (saved) store.setInitial(saved)
+    return
+  }
+  const { state, write } = initialUnits(cookie.value, () => {
+    const country = useRequestHeaders([COUNTRY_HEADER])[COUNTRY_HEADER]
+    // local dev has no Vercel headers; TIDY_DEV_COUNTRY=CA npm run dev tries a country
+    return country || (import.meta.dev ? process.env.TIDY_DEV_COUNTRY : undefined)
+  })
+  store.setInitial(state)
+  if (write) cookie.value = write
+}

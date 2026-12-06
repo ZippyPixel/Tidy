@@ -581,7 +581,8 @@ export default {
     },
     kmText(km) {
       return this.$t('tides.explorer.km', {
-        km: km < 10 ? this.formatNumber(Math.round(km * 10) / 10) : this.tideGrouped(Math.round(km))
+        km: this.tideDistance(km),
+        unit: this.distanceUnit
       })
     },
     stationRow(station, right) {

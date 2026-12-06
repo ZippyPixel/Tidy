@@ -3,6 +3,15 @@
 // `hours` is the hourlyWindow() of normalizeHour() points starting at the current hour.
 import { EPA_LEVELS } from '@/constants/levelColors'
 import { pressureTrend, uvLevelOf } from '@/utils/hourDetail'
+import {
+  pressureDelta,
+  roundUnit,
+  toDistance,
+  toPrecip,
+  toPressure,
+  toTemp,
+  toWind
+} from '@/utils/units'
 
 const BEAUFORT = [
   [1, 'calm'],
@@ -35,9 +44,6 @@ export const beaufortLabel = (kph) => firstBelow(BEAUFORT, kph)
 
 export const dewPointComfort = (dewC) => firstBelow(DEW_POINT_COMFORT, dewC)
 
-// The dew points the explanation names: 16° and 21° C, in the chosen unit.
-export const dewPointGuide = (unit) => (unit === 'celsius' ? { comfortable: 16, muggy: 21 } : { comfortable: 61, muggy: 70 })
-
 // The strongest UV still ahead today; null once the sun has gone.
 export function uvPeak(hours, date) {
   const peak = hours.filter((h) => h.date === date).reduce((best, h) => (best && best.uv >= h.uv ? best : h), null)
@@ -69,11 +75,11 @@ export function pressureOutlook(mb, hours) {
   }
 }
 
+// `change` in mb; `unit` is the pressure code (hpa, inhg, kpa, mmhg)
 export function pressureChange(change, unit) {
-  const size = Math.abs(change)
   return {
     negative: change < 0,
-    value: unit === 'celsius' ? Math.round(size) : Number((size * 0.02953).toFixed(2))
+    value: roundUnit('pressure', unit, pressureDelta(Math.abs(change), unit))
   }
 }
 
@@ -125,12 +131,13 @@ export function humidityColumns(hours) {
   return slots(hours).map(({ hour, column }) => ({ ...column, value: hour.humidity, height: hour.humidity }))
 }
 
+// `unit` is the wind code (kmh, mph, ms, kn)
 export function windColumns(hours, unit) {
   const all = slots(hours)
   const strongest = Math.max(1, ...all.map(({ hour }) => hour.windKph))
   return all.map(({ hour, column }) => ({
     ...column,
-    value: Math.round(unit === 'celsius' ? hour.windKph : hour.windMph),
+    value: Math.round(toWind(hour.windKph, hour.windMph, unit)),
     degree: hour.windDegree,
     height: barHeight((hour.windKph / strongest) * 100)
   }))
@@ -170,20 +177,24 @@ export function uvColumns(hours) {
   })
 }
 
-// `current` and `day` are raw API objects: the tile and hero values in the chosen unit.
-export function readings(current, day, unit) {
-  const celsius = unit === 'celsius'
+// `current` and `day` are raw API objects; `units` is the unit store's six codes. Values
+// come rounded as shown (utils/units); the *Unit fields are unit codes (units.short.*).
+export function readings(current, day, units) {
+  const wind = (kph, mph) => roundUnit('wind', units.wind, toWind(kph, mph, units.wind))
+  const precip = toPrecip(day.totalprecip_mm, day.totalprecip_in, units.precip)
+  const visibility = toDistance(current.vis_km, current.vis_miles, units.distance)
+  const pressure = toPressure(current.pressure_mb, current.pressure_in, units.pressure)
   return {
-    speed: Math.round(celsius ? current.wind_kph : current.wind_mph),
-    gust: Math.round(celsius ? current.gust_kph : current.gust_mph),
-    maxWind: Math.round(celsius ? day.maxwind_kph : day.maxwind_mph),
-    speedUnit: celsius ? 'kmh' : 'mph',
-    precip: celsius ? day.totalprecip_mm : day.totalprecip_in,
-    precipUnit: celsius ? 'mm' : 'in',
-    visibility: Math.round(celsius ? current.vis_km : current.vis_miles),
-    visibilityUnit: celsius ? 'km' : 'mi',
-    pressure: celsius ? Math.round(current.pressure_mb) : current.pressure_in,
-    pressureUnit: celsius ? 'hPa' : 'inHg',
-    dewPoint: Math.round(celsius ? current.dewpoint_c : current.dewpoint_f)
+    speed: wind(current.wind_kph, current.wind_mph),
+    gust: wind(current.gust_kph, current.gust_mph),
+    maxWind: wind(day.maxwind_kph, day.maxwind_mph),
+    speedUnit: units.wind,
+    precip: roundUnit('precip', units.precip, precip),
+    precipUnit: units.precip,
+    visibility: roundUnit('distance', units.distance, visibility),
+    visibilityUnit: units.distance,
+    pressure: roundUnit('pressure', units.pressure, pressure),
+    pressureUnit: units.pressure,
+    dewPoint: Math.round(toTemp(current.dewpoint_c, current.dewpoint_f, units.temp))
   }
 }

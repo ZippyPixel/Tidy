@@ -21,7 +21,7 @@
         @click="$emit('select', station.id)"
       >
         <span class="font-medium">{{ station.name }}</span>
-        <span class="tabular-nums text-muted-foreground">{{ $t('tides.explorer.km', { km: tideGrouped(station.km) }) }}</span>
+        <span class="tabular-nums text-muted-foreground">{{ $t('tides.explorer.km', { km: tideDistance(station.km), unit: distanceUnit }) }}</span>
       </button>
     </div>
   </DashboardCard>

@@ -33,10 +33,10 @@ let wrapper
 let opener
 let closes
 
-async function open({ md = false, h = 13, patch, unit = 'celsius' } = {}) {
+async function open({ md = false, h = 13, patch, unit = 'metric' } = {}) {
   setWidth(md)
   const pinia = createPinia()
-  useUnitStore(pinia).unit = unit
+  useUnitStore(pinia).setInitial({ system: unit })
   const selected = hour(h, patch)
   wrapper = mount(HourDetailModal, {
     attachTo: document.body,
@@ -128,7 +128,7 @@ describe('HourDetailModal', () => {
     })
 
     it('uses imperial values in °F, with the heat index in the footer', async () => {
-      await open({ unit: 'fahrenheit' })
+      await open({ unit: 'us' })
       const tiles = tileTexts()
       expect(text()).toContain('90°')
       expect(tiles[1]).toBe('Wind 9 mph From NNW · gusts 16')

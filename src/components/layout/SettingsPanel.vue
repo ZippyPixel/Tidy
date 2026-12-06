@@ -16,10 +16,33 @@
         @update:model-value="toggleTheme"
       />
     </div>
-    <div class="flex min-h-14 items-center justify-between gap-4 rounded-[var(--radius)] pl-3 pr-2">
-      <span>{{ $t('header.temperature') }}</span>
-      <UnitToggle />
-    </div>
+    <!-- Units (design/units SPEC §7): opens the Units page. text-left, because a <button>
+         centres its text and the label and units line must start at the left edge. -->
+    <button
+      ref="unitsRow"
+      type="button"
+      data-units-row-open
+      class="flex h-14 items-center gap-3 rounded-[var(--radius)] pl-3 pr-2 text-left hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      :aria-labelledby="`${unitsLabelId} ${unitsGroupId}`"
+      :aria-describedby="unitsLineId"
+      @click="$emit('open-units')"
+    >
+      <span class="flex min-w-0 flex-1 flex-col">
+        <span
+          :id="unitsLabelId"
+          class="truncate text-[15px] font-medium leading-5 [&:lang(bn)]:leading-[22px]"
+        >{{ $t('units.title') }}</span>
+        <span
+          :id="unitsLineId"
+          data-units-line
+          class="h-4 truncate text-xs leading-4 text-muted-foreground tabular-nums [&:lang(bn)]:h-[18px] [&:lang(bn)]:leading-[18px]"
+        >{{ unitsLine }}</span>
+      </span>
+      <span class="flex flex-none items-center gap-1.5 text-sm leading-5">
+        <span :id="unitsGroupId" data-units-group-name>{{ $t(`units.systems.${system}`) }}</span>
+        <AppIcon name="chevron-right" :size="18" class="text-muted-foreground" />
+      </span>
+    </button>
     <!-- Precise location (design/location-permission SPEC §2): always exactly 56px. Only
          the one-line subtitle and the lock's opacity change; the guidance itself is an
          overlay (location/LocationGuide), so nothing below this row ever moves. -->
@@ -96,22 +119,36 @@ import { mapState, mapActions } from 'pinia'
 import useThemeStore from '@/stores/theme'
 import useLocaleStore from '@/stores/locale'
 import useLocationStore from '@/stores/location'
+import useUnitStore from '@/stores/unit'
+import { MEASURES, shortKey } from '@/utils/units'
 import { subtitleFor } from '@/utils/geoPermission'
 import AppIcon from '@/components/common/AppIcon.vue'
-import UnitToggle from '@/components/ui/UnitToggle.vue'
 import { useId } from 'vue'
 import { Switch } from '@/components/ui/switch'
 
 export default {
   name: 'SettingsPanel',
-  components: { AppIcon, UnitToggle, UiSwitch: Switch },
-  // navigate: a link row was followed, so the surrounding sheet/popover should close
-  emits: ['navigate'],
+  components: { AppIcon, UiSwitch: Switch },
+  // navigate: a link row was followed, so the surrounding sheet/popover should close;
+  // open-units: the Units row was pressed (SettingsMenu shows the Units page)
+  emits: ['navigate', 'open-units'],
   setup() {
-    return { themeLabelId: useId(), preciseLabelId: useId(), preciseHintId: useId() }
+    return {
+      themeLabelId: useId(),
+      preciseLabelId: useId(),
+      preciseHintId: useId(),
+      unitsLabelId: useId(),
+      unitsGroupId: useId(),
+      unitsLineId: useId()
+    }
   },
   computed: {
     ...mapState(useThemeStore, ['isDark']),
+    ...mapState(useUnitStore, ['system', 'units']),
+    /** "°C · km/h · mm · km · hPa · m" */
+    unitsLine() {
+      return MEASURES.map((m) => this.$t(shortKey(this.units[m]))).join(' · ')
+    },
     ...mapState(useLocationStore, {
       precise: 'precise',
       preciseBusy: 'busy',
@@ -135,6 +172,10 @@ export default {
     ...mapActions(useLocationStore, ['setPrecise']),
     // the click is the user gesture that may show the browser's location prompt; when
     // location is blocked it opens the guidance instead (stores/location requestPrecise)
+    /** back from the Units page: focus returns to its row */
+    focusUnitsRow() {
+      this.$refs.unitsRow?.focus({ preventScroll: true })
+    },
     togglePrecise() {
       if (this.preciseBusy) return
       return this.setPrecise(!this.precise)

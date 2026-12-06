@@ -221,9 +221,9 @@
 
 <script>
 import { useId } from 'vue'
-import { mapState } from 'pinia'
-import useUnitStore from '@/stores/unit'
 import weatherMixin from '@/mixins/weatherMixin'
+import unitsMixin from '@/mixins/unitsMixin'
+import { WIND_AXIS_STEP, toWind } from '@/utils/units'
 import AppIcon from '@/components/common/AppIcon.vue'
 import { Skeleton } from '@/components/ui/skeleton'
 import { compassPoint, smoothPath, temperatureScale } from '@/utils/hourly'
@@ -244,7 +244,7 @@ const COLORS = {
 export default {
   name: 'HourlyTrends',
   components: { AppIcon, Skeleton },
-  mixins: [weatherMixin],
+  mixins: [weatherMixin, unitsMixin],
   props: {
     /** hourlyWindow() output */
     points: { type: Array, default: () => [] },
@@ -271,12 +271,11 @@ export default {
       }
       return d
     },
-    ...mapState(useUnitStore, ['unit']),
-    celsius() {
-      return this.unit === 'celsius'
+    tempInC() {
+      return this.units.temp === 'c'
     },
     windUnit() {
-      return this.$t(this.celsius ? 'hourly.kmh' : 'hourly.mph')
+      return this.unitShort(this.units.wind)
     },
     chips() {
       return [
@@ -291,12 +290,12 @@ export default {
       return COLORS[this.metric]
     },
     series() {
-      const pick = (c, f) => (p) => (this.celsius ? p[c] : p[f])
+      const pick = (c, f) => (p) => (this.tempInC ? p[c] : p[f])
       const get = {
         temp: pick('tempC', 'tempF'),
         feels: pick('feelsC', 'feelsF'),
         rain: (p) => p.rain,
-        wind: pick('windKph', 'windMph'),
+        wind: (p) => toWind(p.windKph, p.windMph, this.units.wind),
         hum: (p) => p.humidity
       }[this.metric]
       return this.points.map((p) => {
@@ -312,7 +311,7 @@ export default {
       if (this.metric === 'rain' || this.metric === 'hum') {
         return { min: 0, max: 100, ticks: [0, 50, 100], top: 0, bottom: H }
       }
-      const step = this.celsius ? 10 : 5
+      const step = WIND_AXIS_STEP[this.units.wind]
       const peak = Math.max(0, ...this.series.filter((v) => v !== null))
       const max = Math.max(step, Math.ceil((peak * 1.15) / step) * step)
       const ticks = []
@@ -384,7 +383,7 @@ export default {
       return ticks
     },
     unitCaption() {
-      if (this.metric === 'temp' || this.metric === 'feels') return this.celsius ? '°C' : '°F'
+      if (this.metric === 'temp' || this.metric === 'feels') return this.unitShort(this.units.temp)
       return this.metric === 'wind' ? this.windUnit : '%'
     },
     // index of the first hour of the next day, for the dashed day boundary

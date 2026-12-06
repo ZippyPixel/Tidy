@@ -39,6 +39,7 @@
 <script>
 import DashboardCard from '@/components/common/DashboardCard.vue'
 import skyMixin from '@/mixins/skyMixin'
+import { shortKey } from '@/utils/units'
 
 const RAD = Math.PI / 180
 
@@ -73,7 +74,8 @@ export default {
       }
       const alt = this.now.sun.alt
       const shadow = alt > 0.5 ? 1 / Math.tan(alt * RAD) : null
-      const unit = this.$t(this.skyMiles ? 'sky.sun.ft' : 'sky.sun.m')
+      // the pole and its shadow in the Tide height unit (Settings › Units)
+      const unit = this.$t(shortKey(this.units.tide))
       const range = (a, b) =>
         a != null && b != null ? `${this.skyClock(a, this.tz)} – ${this.skyClock(b, this.tz)}` : '—'
       return [

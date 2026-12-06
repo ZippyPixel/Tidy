@@ -144,13 +144,13 @@ import AppIcon from '@/components/common/AppIcon.vue'
 import DashboardCard from '@/components/common/DashboardCard.vue'
 import skyMixin from '@/mixins/skyMixin'
 import { localDate, phaseKey } from '@/utils/sky'
+import { kmTo } from '@/utils/units'
 
 const EX = 214
 const EY = 116
 const ORBIT = 80
 const ARC = 30
 const RAD = Math.PI / 180
-const KM_PER_MILE = 1.609344
 
 /** the moon on its orbit at the phase angle: 0° new (towards the sun), anticlockwise */
 const onOrbit = (deg, r = ORBIT) => [EX - r * Math.cos(deg * RAD), EY + r * Math.sin(deg * RAD)]
@@ -222,10 +222,8 @@ export default {
     },
     sunDistance() {
       const km = this.now.sunKm
-      const value = (this.skyMiles ? km / KM_PER_MILE : km) / 1e6
-      return this.$t(this.skyMiles ? 'sky.geo.millionMi' : 'sky.geo.millionKm', {
-        n: this.skyNumber(value, 1)
-      })
+      const value = kmTo(km, this.units.distance) / 1e6
+      return this.$t('sky.geo.million', { n: this.skyNumber(value, 1), unit: this.skyDistanceUnit })
     },
     lit() {
       return this.skyNumber(Math.round(this.now.lit * 100))

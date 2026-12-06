@@ -27,10 +27,10 @@ function setWidth(md) {
 
 let wrapper
 
-async function open(key, { md = true, unit = 'celsius', response = fixture } = {}) {
+async function open(key, { md = true, unit = 'metric', response = fixture } = {}) {
   setWidth(md)
   const pinia = createPinia()
-  useUnitStore(pinia).unit = unit
+  useUnitStore(pinia).setInitial({ system: unit })
   await useWeatherStore(pinia).setValues(response)
   wrapper = mount(WeatherDetails, { attachTo: document.body, global: { plugins: [pinia, i18n] } })
   await flushPromises()
@@ -114,7 +114,7 @@ describe('condition detail modal', () => {
       await open('humidity')
       expect(text()).toContain('below 16° is comfortable, above 21° feels muggy')
       wrapper.unmount()
-      await open('humidity', { unit: 'fahrenheit' })
+      await open('humidity', { unit: 'us' })
       expect(text()).toContain('below 61° is comfortable, above 70° feels muggy')
       expect(text()).toContain('dew point 67°')
     })
@@ -131,7 +131,7 @@ describe('condition detail modal', () => {
     })
 
     it('uses mph in °F without changing the label', async () => {
-      await open('wind', { unit: 'fahrenheit' })
+      await open('wind', { unit: 'us' })
       const hero_ = hero().textContent.replace(/\s+/g, ' ')
       expect(hero_).toContain('7 mph')
       expect(hero_).toContain('Light breeze')
@@ -157,7 +157,7 @@ describe('condition detail modal', () => {
     })
 
     it('reports inches in °F', async () => {
-      await open('precip', { unit: 'fahrenheit' })
+      await open('precip', { unit: 'us' })
       expect(hero().textContent.replace(/\s+/g, ' ')).toContain('0 in')
     })
 
@@ -210,11 +210,11 @@ describe('condition detail modal', () => {
       const hero_ = hero().textContent.replace(/\s+/g, ' ')
       expect(hero_).toContain('10 km')
       expect(hero_).toContain('Clear view')
-      expect(hero_).toMatch(/Lowest in the next 24 h: 5 km around 3\sAM/)
+      expect(hero_).toMatch(/Lowest in the next 24 h: 4.9 km around 3\sAM/)
     })
 
     it('uses miles in °F', async () => {
-      await open('visibility', { unit: 'fahrenheit' })
+      await open('visibility', { unit: 'us' })
       expect(hero().textContent.replace(/\s+/g, ' ')).toContain('6 mi')
     })
 
@@ -238,7 +238,7 @@ describe('condition detail modal', () => {
     })
 
     it('uses inHg in °F', async () => {
-      await open('pressure', { unit: 'fahrenheit' })
+      await open('pressure', { unit: 'us' })
       const hero_ = hero().textContent.replace(/\s+/g, ' ')
       expect(hero_).toContain('29.94 inHg')
       expect(hero_).toContain('−0.09 inHg over the next 3 hours')

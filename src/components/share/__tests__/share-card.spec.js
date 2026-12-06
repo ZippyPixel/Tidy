@@ -178,7 +178,7 @@ describe('share card', () => {
   it('formats in the chosen unit', async () => {
     const pinia = createPinia()
     setActivePinia(pinia)
-    useUnitStore().unit = 'fahrenheit'
+    useUnitStore().setInitial({ system: 'us' })
     await useWeatherStore().setValues(fixture)
     let api
     mount(

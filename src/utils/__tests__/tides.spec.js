@@ -89,8 +89,8 @@ describe('levelAt', () => {
 
 describe('units', () => {
   it('converts to the chosen unit', () => {
-    expect(metresToUnit(2, 'celsius')).toBe(2)
-    expect(metresToUnit(1, 'fahrenheit')).toBeCloseTo(3.281, 3)
+    expect(metresToUnit(2, 'm')).toBe(2)
+    expect(metresToUnit(1, 'ft')).toBeCloseTo(3.281, 3)
   })
 })
 
@@ -261,7 +261,7 @@ describe('chartModel', () => {
     expect(day.grid.length).toBeGreaterThanOrEqual(4)
     expect(day.grid.every((g) => Number.isInteger(g.value * 2))).toBe(true)
     expect(day.grid[0].value).toBeGreaterThan(day.grid[1].value)
-    const feet = chartModel(t, { view: 'day', day: 0, now, unit: 'fahrenheit' })
+    const feet = chartModel(t, { view: 'day', day: 0, now, unit: 'ft' })
     expect(feet.grid.every((g) => Number.isInteger(g.value))).toBe(true)
     expect(chartModel(t, { view: 'card', now }).grid).toEqual([])
   })

@@ -121,7 +121,7 @@ describe('AppHeader settings', () => {
     wrapper.unmount()
   })
 
-  it('opens a bottom sheet below md with theme, temperature and language rows', async () => {
+  it('opens a bottom sheet below md with theme, units and language rows', async () => {
     const wrapper = mount(AppHeader, { global: { plugins: [createPinia(), i18n] }, attachTo: document.body })
     await openSettings(wrapper)
 
@@ -131,11 +131,16 @@ describe('AppHeader settings', () => {
     expect(sheet.textContent).toContain('Settings')
     expect(sheet.querySelector('[aria-label="Close"]')).toBeTruthy()
     expect(sheet.textContent).toContain('Dark mode')
-    expect(sheet.textContent).toContain('Temperature')
-    expect(sheet.textContent).toContain('Language')
-    expect(sheet.textContent).toContain('English')
-    expect(sheet.querySelector('[role="switch"]')).toBeTruthy()
-    expect(sheet.querySelectorAll('[role="radio"]').length).toBe(2)
+    const main = sheet.querySelector('[data-settings-page="main"]')
+    expect(main.textContent).toContain('Units')
+    expect(main.textContent).toContain('°C · km/h · mm · km · hPa · m')
+    expect(main.textContent).not.toContain('Temperature')
+    expect(main.textContent).toContain('Language')
+    expect(main.textContent).toContain('English')
+    expect(main.querySelector('[role="switch"]')).toBeTruthy()
+    // the units live one page in, not on the Settings page
+    expect(main.querySelectorAll('[role="radio"]').length).toBe(0)
+    expect(sheet.className).toContain('max-h-[92dvh]')
     wrapper.unmount()
   })
 
@@ -147,7 +152,8 @@ describe('AppHeader settings', () => {
     const popover = settingsSurface()
     expect(popover).toBeTruthy()
     expect(popover.className).not.toContain('rounded-t-[28px]')
-    expect(popover.className).toContain('w-80')
+    expect(popover.className).toContain('w-[360px]')
+    expect(popover.className).toContain('max-w-[calc(100vw-16px)]')
     expect(popover.textContent).toContain('Dark mode')
     wrapper.unmount()
   })
@@ -171,16 +177,21 @@ describe('AppHeader settings', () => {
     wrapper.unmount()
   })
 
-  it('sets the unit from the °C / °F control', async () => {
+  it('sets the units from the Units page', async () => {
     const pinia = createPinia()
     const wrapper = mount(AppHeader, { global: { plugins: [pinia, i18n] }, attachTo: document.body })
     const unitStore = useUnitStore(pinia)
     await openSettings(wrapper)
 
-    const [, fahrenheit] = settingsSurface().querySelectorAll('[role="radio"]')
-    fahrenheit.click()
+    settingsSurface().querySelector('[data-units-row-open]').click()
     await flushPromises()
-    expect(unitStore.unit).toBe('fahrenheit')
+    const us = [...settingsSurface().querySelectorAll('[data-units-group] [role="radio"]')].find(
+      (b) => b.textContent.trim() === 'US'
+    )
+    us.click()
+    await flushPromises()
+    expect(unitStore.system).toBe('us')
+    expect(settingsSurface().querySelector('[data-units-line]').textContent).toBe('°F · mph · in · mi · inHg · ft')
     wrapper.unmount()
   })
 

@@ -1,16 +1,17 @@
 // Pure helpers behind the tides card and page. `t` is an /api/tides payload and `now`
 // epoch seconds. Returns numbers and i18n key suffixes; formatting stays in tideMixin.
+import { FEET_PER_METRE, toTide } from '@/utils/units'
+
 const SCALE = 100
-const METRES_TO_FEET = 3.28084
 const DAY = 86400
 
 export const INLAND_KM = 50
 
-const HERO_DIGITS = { celsius: 2, fahrenheit: 1 }
+// `unit` is the tide code from Settings › Units: 'm' or 'ft'
+const HERO_DIGITS = { m: 2, ft: 1 }
 
-export const metresToUnit = (metres, unit) => (unit === 'celsius' ? metres : metres * METRES_TO_FEET)
-export const unitKey = (unit) => (unit === 'celsius' ? 'm' : 'ft')
-export const heroDigits = (unit) => HERO_DIGITS[unit]
+export const metresToUnit = (metres, unit) => toTide(metres, unit)
+export const heroDigits = (unit) => HERO_DIGITS[unit] ?? 2
 
 const cmToMetres = (cm) => cm / SCALE
 
@@ -211,7 +212,7 @@ function gridStep(span) {
   return 5
 }
 
-export function chartModel(t, { view, day = 0, now, unit = 'celsius' }) {
+export function chartModel(t, { view, day = 0, now, unit = 'm' }) {
   const { from, to } = chartWindow(t, { view, day, now })
   const { start, stepSec, levels } = t.timeline
   const bounds =
@@ -252,7 +253,7 @@ export function chartModel(t, { view, day = 0, now, unit = 'celsius' }) {
     const high = metresToUnit(bounds.high, unit)
     const step = gridStep(high - low)
     for (let value = Math.ceil(low / step) * step; value <= high + 1e-6; value += step) {
-      const metres = unit === 'celsius' ? value : value / METRES_TO_FEET
+      const metres = unit === 'ft' ? value / FEET_PER_METRE : value
       const y = fractionY(metres)
       // ceil of a small negative is -0, which would print as "-0"
       if (y > 0.02 && y < 0.98) grid.push({ value: value === 0 ? 0 : value, y: y * 100 })

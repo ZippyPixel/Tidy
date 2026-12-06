@@ -495,7 +495,8 @@ export default {
       if (this.distanceKm !== null && this.origin?.name) {
         parts.unshift(
           this.$t('tides.page.kmFrom', {
-            km: this.tideGrouped(this.distanceKm),
+            km: this.tideDistance(this.distanceKm),
+            unit: this.distanceUnit,
             place: this.origin.name
           })
         )
@@ -534,7 +535,7 @@ export default {
     chartNote() {
       const { datum } = this.station
       return this.$t('tides.chart.note', {
-        unit: this.$t(this.unit === 'celsius' ? 'tides.metres' : 'tides.feet'),
+        unit: this.tideUnitName,
         datum: NAMED_DATUMS.includes(datum) ? this.$t(`tides.chart.datums.${datum}`) : datum
       })
     },

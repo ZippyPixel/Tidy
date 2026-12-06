@@ -76,7 +76,7 @@ describe('What to wear card', () => {
 
   it('follows the unit setting', async () => {
     const { wrapper, pinia } = setup()
-    useUnitStore(pinia).setUnit('fahrenheit')
+    useUnitStore(pinia).setSystem('us')
     await flushPromises()
     expect(wrapper.text()).toContain('Feels like 55°')
   })

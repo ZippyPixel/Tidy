@@ -16,9 +16,6 @@
     "settings": "Settings",
     "openSettings": "Open settings menu",
     "darkMode": "Dark mode",
-    "temperature": "Temperature",
-    "celsius": "Celsius",
-    "fahrenheit": "Fahrenheit",
     "language": "Language",
     "switchLanguage": "Switch to বাংলা",
     "getCurrentLocation": "Get current location",
@@ -27,7 +24,7 @@
     "clearSearch": "Clear search",
     "suggestions": "Suggestions",
     "close": "Close",
-    "settingsDescription": "Theme, temperature unit, location and language",
+    "settingsDescription": "Theme, units, location and language",
     "submitSearch": "Show weather for this city",
     "about": "About Tidy",
     "home": "Tidy home"
@@ -42,8 +39,6 @@
     "pressure": "Pressure",
     "uv": "UV",
     "airQuality": "Air Quality",
-    "km": "km",
-    "hPa": "hPa",
     "currentConditions": "Current Conditions",
     "details": "Details",
     "chanceOfRain": "Chance of rain",
@@ -100,8 +95,6 @@
     "scrollRegion": "Hourly forecast, scrolls sideways",
     "chartHint": "Hourly chart. Hover, tap or drag to read values.",
     "windFrom": "from {dir}",
-    "kmh": "km/h",
-    "mph": "mph",
     "noData": "No hourly data",
     "detail": {
       "when": "{day} · {time}",
@@ -133,15 +126,7 @@
         "steady": "Steady"
       },
       "cloudCover": "Cloud cover {value}%",
-      "heatIndex": "Heat index {temp}",
-      "units": {
-        "km": "km",
-        "mi": "mi",
-        "hPa": "hPa",
-        "inHg": "inHg",
-        "mm": "mm",
-        "in": "in"
-      }
+      "heatIndex": "Heat index {temp}"
     }
   },
   "conditionDetail": {
@@ -354,7 +339,7 @@
         "body": "Air quality and UV index, read back as plain words instead of raw index numbers: good, moderate, unhealthy. Worth a look before a long run or an afternoon outside."
       }
     },
-    "settingsNote": "Tidy also speaks বাংলা, switches between °C and °F, and follows your system’s light or dark theme. Change any of it from Settings.",
+    "settingsNote": "Tidy also speaks বাংলা, picks units for your country, and follows your system’s light or dark theme. Change any of it from Settings.",
     "dataSource": "Weather data from WeatherAPI.com."
   },
   "tides": {
@@ -364,10 +349,6 @@
     "cardLabel": "Tides at {name}: {trend}, {level} {unit} now. {next}. Open tide times",
     "rising": "Rising",
     "falling": "Falling",
-    "m": "m",
-    "ft": "ft",
-    "metres": "metres",
-    "feet": "feet",
     "nowAt": "Now · {time}",
     "nextHigh": "Next high tide",
     "nextLow": "Next low tide",
@@ -378,8 +359,8 @@
     "heightInThenLow": "{height} {unit} · in {duration} · then low at {time}",
     "hoursMinutes": "{hours}h {minutes}m",
     "minutesOnly": "{minutes}m",
-    "stationLine": "{name} · {km} km",
-    "inland": "{place} is inland, so these are the tides at {name}, the nearest station ({km} km away).",
+    "stationLine": "{name} · {km} {unit}",
+    "inland": "{place} is inland, so these are the tides at {name}, the nearest station ({km} {unit} away).",
     "none": {
       "title": "No tide station nearby",
       "body": "The nearest one is more than 300 km away. Tides matter on coasts and tidal rivers.",
@@ -388,7 +369,7 @@
     "page": {
       "back": "Weather",
       "changeStation": "Change station",
-      "kmFrom": "{km} km from {place}",
+      "kmFrom": "{km} {unit} from {place}",
       "timesIn": "Times in {zone} (UTC{offset})",
       "nowLocal": "{time} local time · {day}",
       "nowHere": "{time} · {day}",
@@ -532,7 +513,7 @@
       "globeLoading": "Globe of tide stations",
       "viewTides": "View tides",
       "pickSub": "{country} · {km} from {place}",
-      "km": "{km} km",
+      "km": "{km} {unit}",
       "credit": "Stations: {project}"
     }
   },
@@ -569,8 +550,7 @@
     "setsIn": "sets {time} (in {in})",
     "minutes": "{m}m",
     "hoursMinutes": "{h}h {m}m",
-    "km": "{n} km",
-    "mi": "{n} mi",
+    "km": "{n} {unit}",
     "degrees": "{n}°",
     "phases": {
       "newMoon": "New moon",
@@ -675,8 +655,6 @@
       "isDown": "The sun is down",
       "pole": "A 1 {unit} pole casts {n} {unit}",
       "poleOver": "A 1 {unit} pole casts over {n} {unit}",
-      "m": "m",
-      "ft": "ft",
       "golden": "Golden hour",
       "blue": "Blue hour",
       "evening": "Evening {range}",
@@ -717,8 +695,6 @@
         "full": "Full",
         "lastQuarter": "Last quarter"
       },
-      "millionKm": "{n}M km",
-      "millionMi": "{n}M mi",
       "angle": "Angle",
       "lit": "Lit",
       "phase": "Phase",
@@ -734,7 +710,8 @@
       },
       "aria": "Diagram of the Sun, Earth and Moon. The angle at Earth between the Sun and the Moon is {angle} degrees. {phase}.",
       "tideLink": "See the tides for {date}",
-      "note": "Seen from above the north pole, with sunlight coming from the left. Sizes and distances are not to scale."
+      "note": "Seen from above the north pole, with sunlight coming from the left. Sizes and distances are not to scale.",
+      "million": "{n}M {unit}"
     },
     "prayer": {
       "title": "Prayer times",
@@ -1533,5 +1510,79 @@
   },
   "common": {
     "dismiss": "Dismiss"
+  },
+  "units": {
+    "title": "Units",
+    "back": "Back to Settings",
+    "groupLabel": "Set every unit at once",
+    "systems": {
+      "metric": "Metric",
+      "us": "US",
+      "uk": "UK",
+      "custom": "Custom"
+    },
+    "help": {
+      "setFor": "Set for {country}. Change it anytime.",
+      "metric": "Used in most of the world",
+      "us": "Used in the United States",
+      "uk": "°C with miles and mph, as in the UK",
+      "custom": "Your own mix. Pick a group to change them all."
+    },
+    "measurements": "Measurements",
+    "measure": {
+      "temp": "Temperature",
+      "wind": "Wind",
+      "precip": "Rain",
+      "distance": "Distance",
+      "pressure": "Pressure",
+      "tide": "Tide height"
+    },
+    "sample": {
+      "temp": "{value} now",
+      "wind": "{value} now",
+      "precip": "{value} today",
+      "distance": "{value} visibility",
+      "pressure": "{value} now",
+      "tide": "{value} now"
+    },
+    "short": {
+      "c": "°C",
+      "f": "°F",
+      "kmh": "km/h",
+      "mph": "mph",
+      "ms": "m/s",
+      "kn": "kn",
+      "mm": "mm",
+      "in": "in",
+      "km": "km",
+      "mi": "mi",
+      "hpa": "hPa",
+      "inhg": "inHg",
+      "kpa": "kPa",
+      "mmhg": "mmHg",
+      "m": "m",
+      "ft": "ft"
+    },
+    "segment": {
+      "kn": "knots"
+    },
+    "name": {
+      "c": "Celsius",
+      "f": "Fahrenheit",
+      "kmh": "kilometres per hour",
+      "mph": "miles per hour",
+      "ms": "metres per second",
+      "kn": "knots",
+      "mm": "millimetres",
+      "in": "inches",
+      "km": "kilometres",
+      "mi": "miles",
+      "hpa": "hectopascals",
+      "inhg": "inches of mercury",
+      "kpa": "kilopascals",
+      "mmhg": "millimetres of mercury",
+      "m": "metres",
+      "ft": "feet"
+    }
   }
 }
