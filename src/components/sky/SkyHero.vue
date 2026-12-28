@@ -142,7 +142,8 @@
               </p>
             </div>
             <div class="mt-5 md:max-lg:mt-0 md:max-lg:flex-none">
-              <dl class="flex gap-8">
+              <!-- fixed columns: "No moonrise this day" must not push the moonset along -->
+              <dl class="grid grid-cols-[repeat(2,8rem)] gap-x-4">
                 <div v-for="e in events" :key="e.key" :data-event="e.key">
                   <dt class="text-[13px] leading-4 text-muted-foreground">{{ e.label }}</dt>
                   <dd class="mt-1 text-lg font-medium leading-6 tabular-nums">{{ e.value }}</dd>
