@@ -50,7 +50,8 @@
       </button>
     </div>
 
-    <div class="flex min-w-0 items-center gap-2">
+    <!-- wraps on a phone when the longer label (Bangla, or any at 320px) has no room beside the time -->
+    <div class="flex min-w-0 flex-wrap items-center gap-2 md:flex-nowrap">
       <div
         role="group"
         :aria-label="$t('sky.bar.time')"
