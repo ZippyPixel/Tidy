@@ -185,6 +185,9 @@ import {
   withTime
 } from '@/utils/skyRoute'
 
+// the header floats over the night sky at the top (module level, like share.vue: it is a macro)
+definePageMeta({ layout: 'immersive' })
+
 const LIVE_TICK_MS = 30000
 
 export default {
@@ -209,8 +212,6 @@ export default {
   mixins: [skyMixin],
   setup() {
     const { t } = useI18n()
-    // the header floats over the night sky at the top
-    definePageMeta({ layout: 'immersive' })
     useHead({ title: () => `${t('sky.title')} · Tidy` })
     // astronomy-engine, imported only on this page and only in the browser
     return { astronomy: shallowRef(null) }
