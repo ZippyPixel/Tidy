@@ -123,6 +123,19 @@ src/
 
 Nuxt's `srcDir` points at `src/`, so the `@`/`~` aliases resolve there.
 
+## Sun & Moon page
+
+`/sun-moon` is a function of one place and one instant, both in the URL (`utils/skyRoute.js`).
+Every number comes from Astronomy Engine (`utils/sky.js`).
+
+- `utils/moonView.js` turns a place and time into directions: how the moon is turned (libration
+  included), where its sunlight comes from, and the stars' frame
+- `utils/moonScene.js` draws them with three.js, on demand; it never turns or lights the moon itself
+- `public/moon/` holds the lunar maps, built from NASA's CGI Moon Kit (public domain):
+  `python3 scripts/build-moon-maps.py <colour map> <elevation map>`
+- `public/sky-stars.json` is the 1,627 stars brighter than magnitude 5 (Hipparcos, via d3-celestial,
+  BSD-3-Clause), as `[RA × 20, Dec × 20, magnitude × 10, B−V × 10, …]`
+
 ## Component Overview
 
 - `AppHeader`: Location search and navigation
