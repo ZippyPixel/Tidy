@@ -90,9 +90,14 @@ export default {
   mounted() {
     this.bar = document.querySelector('[data-time-bar]')
     if (!this.bar || typeof IntersectionObserver === 'undefined') return
-    this.observer = new IntersectionObserver(([entry]) => {
-      this.shown = !entry.isIntersecting && entry.boundingClientRect.top < 0
-    })
+    // everything below the viewport counts as in view, so the only edge it can cross is the top
+    // one: a jump from below the fold to past it (or back) is still reported
+    this.observer = new IntersectionObserver(
+      ([entry]) => {
+        this.shown = !entry.isIntersecting
+      },
+      { rootMargin: '0px 0px 1000000px 0px' }
+    )
     this.observer.observe(this.bar)
   },
   beforeUnmount() {
