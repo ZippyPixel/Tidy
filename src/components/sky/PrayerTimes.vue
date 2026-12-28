@@ -24,7 +24,7 @@
         :key="row.key"
         data-prayer
         :aria-current="row.current ? 'time' : undefined"
-        class="relative grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 border-t py-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] md:py-5"
+        class="relative grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 border-t py-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_8rem] md:py-5"
         :class="row.muted ? 'text-muted-foreground' : ''"
       >
         <span
