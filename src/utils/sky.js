@@ -4,6 +4,7 @@
 // Local days come from the IANA zone (utils/tideTime), so a daylight saving day of 23 or
 // 25 hours starts and ends at its real midnights.
 import { METHODS, PLANETS, SHOWERS } from '../constants/sky.js'
+import { moonView } from './moonView.js'
 import { addDays, dateInZone, zoneOffsetMin, zonedMidnight } from './tideTime.js'
 
 export const DAY_MS = 864e5
@@ -395,6 +396,42 @@ export function createSky(A, place) {
     })
   }
 
+  /**
+   * The lunation the day belongs to, new moon to new moon: one entry per local day with the moon
+   * at local noon, and `quarter` (0 new, 1 first, 2 full, 3 last) on the days they fall on.
+   */
+  function lunation(ds) {
+    const from = attempt(() =>
+      A.SearchMoonPhase(0, D(nextDayStart(ds, tz) - 1), -30).date.getTime()
+    )
+    if (from == null) return []
+    return memo('l' + from, () => {
+      const until = A.SearchMoonPhase(0, D(from + 20 * DAY_MS), 15).date.getTime()
+      const quarters = new Map()
+      let q = A.SearchMoonQuarter(D(from - 36e5))
+      for (let i = 0; i < 4; i++, q = A.NextMoonQuarter(q))
+        quarters.set(localDate(q.time.date.getTime(), tz), q.quarter)
+      const days = []
+      const last = localDate(until, tz)
+      for (let at = dayStart(from, tz); localDate(at, tz) < last; at = nextDayStart(at, tz)) {
+        const noon = D(atMinute(at, tz, 720))
+        const phase = A.MoonPhase(noon)
+        days.push({
+          ds: at,
+          k: A.Illumination('Moon', noon).phase_fraction,
+          wax: phase < 180,
+          phase,
+          quarter: quarters.get(localDate(at, tz)) ?? null
+        })
+      }
+      return days
+    })
+  }
+
+  /** the instant nearest t when the moon is at this phase angle (0 new, 180 full), or null */
+  const phaseTime = (t, phase) =>
+    attempt(() => A.SearchMoonPhase(phase, D(t - 14.8 * DAY_MS), 30)?.date.getTime() ?? null)
+
   /** prayer times; method is an index into METHODS. null where the sun never reaches the angle */
   function prayer(ds, method = 0, hanafi = true) {
     return memo(`p${ds}|${method}|${hanafi}`, () => {
@@ -447,7 +484,21 @@ export function createSky(A, place) {
     }
   }
 
-  return { place, tz, hor, day, ahead, events, month, prayer, instant }
+  return {
+    place,
+    tz,
+    hor,
+    day,
+    ahead,
+    events,
+    month,
+    lunation,
+    phaseTime,
+    prayer,
+    instant,
+    /** which way the moon is turned and lit, for the 3D moon (utils/moonView) */
+    moonView: (t) => moonView(A, obs, t)
+  }
 }
 
 /** times are shown rounded to the nearest minute, so 11:43:40 reads 11:44 */
