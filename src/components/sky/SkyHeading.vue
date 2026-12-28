@@ -2,7 +2,7 @@
   <div class="min-w-0">
     <h2
       :id="id"
-      class="text-[clamp(1.875rem,1.35rem+2.3vw,3.375rem)] font-light leading-[1.08] tracking-[-0.02em] [text-wrap:balance]"
+      class="text-[clamp(1.875rem,1.35rem+2.3vw,3.375rem)] font-semibold leading-[1.08] tracking-[-0.02em] [text-wrap:balance]"
     >
       {{ title }}
     </h2>

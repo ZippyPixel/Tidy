@@ -228,7 +228,7 @@
           }}</span
         >
         <span
-          class="text-[clamp(1.375rem,1.1rem+1.2vw,2rem)] font-light leading-[1.2] tracking-[-0.01em] tabular-nums [text-wrap:balance]"
+          class="text-[clamp(1.375rem,1.1rem+1.2vw,2rem)] font-medium leading-[1.2] tracking-[-0.01em] tabular-nums [text-wrap:balance]"
           >{{ r.value }}</span
         >
         <span class="text-[15px] leading-[22px] tabular-nums text-muted-foreground">{{

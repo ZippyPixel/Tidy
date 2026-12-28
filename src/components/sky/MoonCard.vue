@@ -45,7 +45,7 @@
     <div class="sky-reveal mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-1">
       <p
         data-phase
-        class="text-[clamp(1.375rem,1.1rem+1.2vw,2rem)] font-light leading-[1.2] tracking-[-0.01em]"
+        class="text-[clamp(1.375rem,1.1rem+1.2vw,2rem)] font-semibold leading-[1.2] tracking-[-0.01em]"
       >
         {{ phaseName }}
       </p>
@@ -64,7 +64,7 @@
         <dt class="text-sm leading-5 text-muted-foreground">{{ tile.label }}</dt>
         <dd class="mt-1">
           <span
-            class="block whitespace-nowrap text-[clamp(1.25rem,1.05rem+0.9vw,1.75rem)] font-light leading-[1.25] tracking-[-0.01em] tabular-nums"
+            class="block whitespace-nowrap text-[clamp(1.25rem,1.05rem+0.9vw,1.75rem)] font-medium leading-[1.25] tracking-[-0.01em] tabular-nums"
             >{{ tile.value }}</span
           >
           <span

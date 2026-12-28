@@ -26,7 +26,7 @@
             <span>{{ $t('tides.page.back') }}</span>
           </NuxtLink>
           <h1
-            class="text-[clamp(2.75rem,1.55rem+4.6vw,5.5rem)] font-extralight leading-none tracking-[-0.035em]"
+            class="text-[clamp(2.75rem,1.55rem+4.6vw,5.5rem)] font-semibold leading-none tracking-[-0.035em]"
           >
             {{ $t('sky.title') }}
           </h1>

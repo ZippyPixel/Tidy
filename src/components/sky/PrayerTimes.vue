@@ -29,7 +29,7 @@
       >
         <span
           class="text-[clamp(1.25rem,1.1rem+0.7vw,1.625rem)] leading-7 tracking-[-0.01em]"
-          :class="row.current ? 'font-medium' : 'font-light'"
+          :class="row.current ? 'font-semibold' : 'font-medium'"
           >{{ $t(`sky.prayer.${row.key}`) }}</span
         >
         <span
@@ -45,7 +45,7 @@
         >
         <span
           class="whitespace-nowrap text-right text-[clamp(1.25rem,1.1rem+0.7vw,1.625rem)] leading-7 tracking-[-0.01em] tabular-nums"
-          :class="row.current ? 'font-medium' : 'font-light'"
+          :class="row.current ? 'font-semibold' : 'font-medium'"
           >{{ skyClock(row.t, tz) }}</span
         >
         <span

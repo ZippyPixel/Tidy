@@ -50,7 +50,7 @@
                   :aria-label="
                     $t('sky.bar.placeAria', { name: place.name, country: place.country })
                   "
-                  class="flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-2 text-left text-[clamp(1.375rem,1.1rem+1vw,1.75rem)] font-medium leading-[1.2] tracking-[-0.01em] outline-ring hover:bg-foreground/[0.06] focus-visible:outline focus-visible:outline-2"
+                  class="flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-2 text-left text-[clamp(1.375rem,1.1rem+1vw,1.75rem)] font-semibold leading-[1.2] tracking-[-0.01em] outline-ring hover:bg-foreground/[0.06] focus-visible:outline focus-visible:outline-2"
                   @click="$emit('open-place', $event)"
                 >
                   <span class="min-w-0 truncate">{{ place.name }}</span>
@@ -131,16 +131,12 @@
           </template>
           <template v-else>
             <div class="min-w-0">
-              <p
-                data-phase
-                class="text-[clamp(2.75rem,min(1.55rem+4.6vw,9.5svh),5.5rem)] font-[240] leading-[0.98] tracking-[-0.035em] [text-wrap:balance]"
-                :class="{ 'sky-bn': $i18n?.locale === 'bn' }"
-              >
+              <p data-phase class="font-semibold [text-wrap:balance]" :class="phaseClass">
                 {{ phaseName }}
               </p>
               <p
                 data-lit
-                class="mt-3 text-[clamp(1.25rem,1.05rem+0.9vw,1.75rem)] font-light leading-tight tabular-nums text-foreground/85"
+                class="mt-3 text-[clamp(1.25rem,1.05rem+0.9vw,1.75rem)] font-medium leading-tight tabular-nums text-foreground/85"
               >
                 {{ litText }}
               </p>
@@ -249,6 +245,12 @@ export default {
     },
     phaseName() {
       return this.$t(`sky.phases.${phaseKey(this.now.phase)}`)
+    },
+    // Bengali conjuncts need the room that tight display leading takes away
+    phaseClass() {
+      return this.$i18n?.locale === 'bn'
+        ? 'text-[clamp(2.25rem,1.4rem+3.2vw,4rem)] leading-[1.22] tracking-[-0.01em]'
+        : 'text-[clamp(2.75rem,min(1.55rem+4.6vw,9.5svh),5.5rem)] leading-[0.98] tracking-[-0.035em]'
     },
     litText() {
       return this.$t('sky.moon.lit', { n: this.skyNumber(Math.round(this.now.lit * 100)) })

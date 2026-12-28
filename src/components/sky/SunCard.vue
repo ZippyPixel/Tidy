@@ -101,7 +101,7 @@
       <div data-tile class="flex flex-col items-center">
         <span class="text-sm leading-5 text-muted-foreground">{{ length.label }}</span>
         <span
-          class="text-[clamp(2.75rem,1.8rem+4vw,5rem)] font-extralight leading-[1.05] tracking-[-0.035em] tabular-nums"
+          class="text-[clamp(2.75rem,1.8rem+4vw,5rem)] font-light leading-[1.05] tracking-[-0.035em] tabular-nums"
           >{{ length.value }}</span
         >
         <span class="mt-1 text-[15px] leading-[22px] tabular-nums text-muted-foreground">{{
@@ -186,7 +186,7 @@
         </div>
         <span class="text-sm leading-5 text-muted-foreground">{{ tile.label }}</span>
         <span
-          class="mt-1 text-[clamp(1.25rem,1.05rem+0.7vw,1.625rem)] font-light leading-[1.25] tracking-[-0.01em] tabular-nums"
+          class="mt-1 text-[clamp(1.25rem,1.05rem+0.7vw,1.625rem)] font-medium leading-[1.25] tracking-[-0.01em] tabular-nums"
           >{{ tile.value }}</span
         >
         <span class="mt-1 text-[15px] leading-[22px] tabular-nums text-muted-foreground">{{

@@ -20,7 +20,7 @@
               class="tabular-nums [text-wrap:balance]"
               :class="
                 r.key === 'moon'
-                  ? 'text-[clamp(1.375rem,1.1rem+1.2vw,2rem)] font-light leading-[1.25] tracking-[-0.01em]'
+                  ? 'text-[clamp(1.375rem,1.1rem+1.2vw,2rem)] font-medium leading-[1.25] tracking-[-0.01em]'
                   : 'text-[17px] leading-6'
               "
               >{{ r.text }}</span

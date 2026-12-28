@@ -177,7 +177,7 @@
         <div class="min-w-0">
           <p class="text-sm leading-5 text-muted-foreground">{{ $t('sky.geo.seen') }}</p>
           <p
-            class="text-[clamp(1.375rem,1.1rem+1.2vw,2rem)] font-light leading-[1.2] tracking-[-0.01em]"
+            class="text-[clamp(1.375rem,1.1rem+1.2vw,2rem)] font-semibold leading-[1.2] tracking-[-0.01em]"
           >
             {{ phaseName }}
           </p>
@@ -186,7 +186,7 @@
       <dl class="sky-reveal grid grid-cols-3 gap-4 border-y py-5">
         <div v-for="tile in tiles" :key="tile.key" data-tile class="min-w-0">
           <dt class="text-sm leading-5 text-muted-foreground">{{ tile.label }}</dt>
-          <dd class="mt-0.5 whitespace-nowrap text-xl font-light leading-7 tabular-nums">
+          <dd class="mt-0.5 whitespace-nowrap text-xl font-medium leading-7 tabular-nums">
             {{ tile.value }}
           </dd>
         </div>

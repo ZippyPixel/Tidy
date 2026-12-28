@@ -389,14 +389,6 @@
     mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
   }
 
-  /* Bengali conjuncts need the room that tight display leading takes away */
-  .sky-bn {
-    line-height: 1.22;
-    letter-spacing: -0.01em;
-    font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem);
-    font-weight: 300;
-  }
-
   /* Sun & Moon sections (sky/SkySection) show themselves the first time they are scrolled to:
      words fade up a little, and a drawing of the day unrolls from midnight to midnight */
   .sky-reveal {

@@ -48,7 +48,7 @@
             </span>
             <span class="flex min-w-0 flex-col gap-0.5">
               <span
-                class="text-[clamp(1.125rem,1.05rem+0.4vw,1.375rem)] font-normal leading-[1.35] tracking-[-0.005em]"
+                class="text-[clamp(1.125rem,1.05rem+0.4vw,1.375rem)] font-medium leading-[1.35] tracking-[-0.005em]"
                 >{{ row.label }}</span
               >
               <span

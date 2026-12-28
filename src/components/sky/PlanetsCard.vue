@@ -20,7 +20,7 @@
           <span class="flex min-w-0 flex-col">
             <span class="flex flex-wrap items-baseline gap-x-3">
               <span
-                class="text-[clamp(1.25rem,1.1rem+0.7vw,1.625rem)] font-light leading-8 tracking-[-0.01em]"
+                class="text-[clamp(1.25rem,1.1rem+0.7vw,1.625rem)] font-medium leading-8 tracking-[-0.01em]"
                 >{{ $t(`sky.planets.names.${p.b}`) }}</span
               >
               <span
