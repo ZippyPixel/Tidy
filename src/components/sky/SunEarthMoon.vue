@@ -1,171 +1,261 @@
 <template>
-  <DashboardCard :title="$t('sky.geo.title')">
-    <!-- design/TidySky: seen from above the north pole, sunlight from the left, the moon on its
-         orbit at its phase angle (anticlockwise from new); the arc at Earth is the Sun–Earth–Moon angle -->
-    <svg
-      viewBox="0 0 360 232"
-      role="img"
-      :aria-label="aria"
-      class="mx-auto block w-full max-w-[440px]"
-    >
-      <defs>
-        <radialGradient :id="glowId">
-          <stop offset="0.55" stop-color="hsl(var(--sun))" stop-opacity="0.35" />
-          <stop offset="1" stop-color="hsl(var(--sun))" stop-opacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="8" cy="116" r="62" :fill="`url(#${glowId})`" />
-      <circle cx="8" cy="116" r="30" class="fill-sun" />
-      <line
-        v-for="ry in [96, 116, 136]"
-        :key="ry"
-        x1="58"
-        :y1="ry"
-        x2="92"
-        :y2="ry"
-        class="stroke-sun/55"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-dasharray="1 5"
+  <!-- Space, so it is dark in both themes. Seen from above the north pole, sunlight from the left,
+       the moon on its orbit at its phase angle (anticlockwise from new); the arc at Earth is the
+       Sun–Earth–Moon angle. Dragging the moon round its orbit changes the date. -->
+  <SkySection
+    data-geo-section
+    night
+    :title="$t('sky.geo.title')"
+    inner-class="grid gap-x-10 gap-y-10 lg:grid-cols-12 lg:items-center"
+  >
+    <template #heading="{ titleId }">
+      <SkyHeading
+        :id="titleId"
+        :title="$t('sky.geo.title')"
+        :line="$t('sky.geo.note')"
+        class="sky-reveal lg:col-span-12"
       />
-      <text x="10" y="166" class="fill-foreground text-[11px] font-semibold">
-        {{ $t('sky.sun.title') }}
-      </text>
-      <text x="10" y="179" data-sun-distance class="fill-muted-foreground text-[9px]">
-        {{ sunDistance }}
-      </text>
-      <circle
-        :cx="EX"
-        :cy="EY"
-        :r="ORBIT"
-        fill="none"
-        class="stroke-chart-grid"
-        stroke-width="1.5"
-      />
-      <template v-for="o in orbitMarks" :key="o.key">
-        <circle :cx="o.x" :cy="o.y" r="2.5" class="fill-horizon" />
-        <text :x="o.tx" :y="o.ty" :text-anchor="o.anchor" class="fill-muted-foreground text-[9px]">
-          {{ o.label }}
+    </template>
+
+    <div class="sky-reveal -mx-2 lg:col-span-7">
+      <svg
+        ref="diagram"
+        viewBox="0 0 360 232"
+        role="img"
+        :aria-label="aria"
+        class="block w-full overflow-visible"
+      >
+        <defs>
+          <radialGradient :id="glowId">
+            <stop offset="0.55" stop-color="hsl(var(--sun))" stop-opacity="0.35" />
+            <stop offset="1" stop-color="hsl(var(--sun))" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="8" cy="116" r="62" :fill="`url(#${glowId})`" />
+        <circle cx="8" cy="116" r="30" class="fill-sun" />
+        <!-- sunlight: everything is lit from the left -->
+        <line
+          v-for="ry in [76, 96, 136, 156]"
+          :key="ry"
+          x1="58"
+          :y1="ry"
+          x2="150"
+          :y2="ry"
+          stroke-dasharray="1 5"
+          stroke-linecap="round"
+          class="stroke-sun/50"
+          stroke-width="1.25"
+        />
+        <text x="10" y="166" class="fill-foreground text-[12px] font-medium md:text-[10px]">
+          {{ $t('sky.sun.title') }}
         </text>
-      </template>
-      <line
-        :x1="EX"
-        :y1="EY"
-        x2="44"
-        :y2="EY"
-        class="stroke-sun-arc"
-        stroke-width="1.5"
-        stroke-dasharray="4 4"
-      />
-      <line
-        :x1="EX"
-        :y1="EY"
-        :x2="moon[0]"
-        :y2="moon[1]"
-        class="stroke-moon-arc"
-        stroke-width="1.5"
-      />
-      <path :d="`${arc} L${EX},${EY} Z`" class="fill-primary/[0.14]" />
-      <path :d="arc" fill="none" class="stroke-primary" stroke-width="2" stroke-linecap="round" />
-      <circle :cx="EX" :cy="EY" r="14" class="fill-moon-shadow" />
-      <path :d="`M${EX},${EY - 14} A14,14 0 0 0 ${EX},${EY + 14} Z`" class="fill-primary" />
-      <text :x="EX" y="146" text-anchor="middle" class="fill-foreground text-[11px] font-semibold">
-        {{ $t('sky.geo.earth') }}
-      </text>
-      <circle :cx="moon[0]" :cy="moon[1]" r="11" class="fill-card" />
-      <circle :cx="moon[0]" :cy="moon[1]" r="9" class="fill-moon-shadow" />
-      <path
-        :d="`M${moon[0]},${(moon[1] - 9).toFixed(1)} A9,9 0 0 0 ${moon[0]},${(moon[1] + 9).toFixed(
-          1
-        )} Z`"
-        class="fill-moon-lit"
-      />
-      <circle
-        :cx="moon[0]"
-        :cy="moon[1]"
-        r="9"
-        fill="none"
-        class="stroke-moon-arc"
-        stroke-width="1"
-      />
-      <text
-        :x="moonLabel.x"
-        :y="moonLabel.y"
-        :text-anchor="moonLabel.anchor"
-        class="fill-foreground text-[11px] font-semibold"
-      >
-        {{ $t('sky.moon.title') }}
-      </text>
-      <text
-        :x="angleAt[0]"
-        :y="angleAt[1]"
-        text-anchor="middle"
-        data-angle
-        class="fill-primary text-[13px] font-bold tabular-nums"
-      >
-        {{ skyDegrees(Math.round(now.elongation)) }}
-      </text>
-    </svg>
-    <div class="grid grid-cols-3 gap-2">
-      <div
-        v-for="tile in tiles"
-        :key="tile.key"
-        data-tile
-        class="flex min-w-0 flex-col gap-0.5 rounded-lg bg-surface-raised px-3 py-2.5"
-      >
-        <span class="text-xs font-medium leading-4 text-muted-foreground">{{ tile.label }}</span>
-        <span class="whitespace-nowrap text-lg font-medium leading-6 tabular-nums">{{
-          tile.value
-        }}</span>
-      </div>
+        <text
+          x="10"
+          y="179"
+          data-sun-distance
+          class="fill-muted-foreground text-[11px] md:text-[8.5px]"
+        >
+          {{ sunDistance }}
+        </text>
+        <circle
+          :cx="EX"
+          :cy="EY"
+          :r="ORBIT"
+          fill="none"
+          class="stroke-chart-grid"
+          stroke-width="1.5"
+        />
+        <template v-for="o in orbitMarks" :key="o.key">
+          <circle :cx="o.x" :cy="o.y" r="2.5" class="fill-horizon" />
+          <text
+            :x="o.tx"
+            :y="o.ty"
+            :text-anchor="o.anchor"
+            class="fill-muted-foreground text-[11px] md:text-[8.5px]"
+          >
+            {{ o.label }}
+          </text>
+        </template>
+        <line
+          :x1="EX"
+          :y1="EY"
+          x2="44"
+          :y2="EY"
+          class="stroke-sun-arc"
+          stroke-width="1.5"
+          stroke-dasharray="4 4"
+        />
+        <line
+          :x1="EX"
+          :y1="EY"
+          :x2="moon[0]"
+          :y2="moon[1]"
+          class="stroke-moon-arc"
+          stroke-width="1.5"
+        />
+        <path :d="`${arc} L${EX},${EY} Z`" class="fill-primary/[0.14]" />
+        <path :d="arc" fill="none" class="stroke-primary" stroke-width="2" stroke-linecap="round" />
+        <circle :cx="EX" :cy="EY" r="14" class="fill-moon-shadow" />
+        <path :d="`M${EX},${EY - 14} A14,14 0 0 0 ${EX},${EY + 14} Z`" class="fill-primary" />
+        <text
+          :x="EX"
+          y="146"
+          text-anchor="middle"
+          class="fill-foreground text-[12px] font-medium md:text-[10px]"
+        >
+          {{ $t('sky.geo.earth') }}
+        </text>
+        <circle :cx="moon[0]" :cy="moon[1]" r="11" class="fill-card" />
+        <circle :cx="moon[0]" :cy="moon[1]" r="9" class="fill-moon-shadow" />
+        <path
+          :d="`M${moon[0]},${(moon[1] - 9).toFixed(1)} A9,9 0 0 0 ${moon[0]},${(
+            moon[1] + 9
+          ).toFixed(1)} Z`"
+          class="fill-moon-lit"
+        />
+        <circle
+          :cx="moon[0]"
+          :cy="moon[1]"
+          r="9"
+          fill="none"
+          class="stroke-moon-arc"
+          stroke-width="1"
+        />
+        <text
+          :x="moonLabel.x"
+          :y="moonLabel.y"
+          :text-anchor="moonLabel.anchor"
+          class="fill-foreground text-[12px] font-medium md:text-[10px]"
+        >
+          {{ $t('sky.moon.title') }}
+        </text>
+        <text
+          :x="angleAt[0]"
+          :y="angleAt[1]"
+          text-anchor="middle"
+          data-angle
+          class="fill-primary text-[14px] font-semibold tabular-nums md:text-[12px]"
+        >
+          {{ skyDegrees(Math.round(now.elongation)) }}
+        </text>
+        <!-- a hand-sized target over the small moon -->
+        <circle
+          v-if="sky"
+          ref="handle"
+          :cx="moon[0]"
+          :cy="moon[1]"
+          r="22"
+          role="slider"
+          tabindex="0"
+          data-orbit-moon
+          :aria-label="$t('sky.geo.moonAria')"
+          aria-valuemin="0"
+          aria-valuemax="359"
+          :aria-valuenow="Math.round(phase) % 360"
+          :aria-valuetext="valueText"
+          class="cursor-grab touch-none fill-transparent outline-none focus-visible:stroke-ring focus-visible:[stroke-width:1.5] active:cursor-grabbing"
+          @pointerdown="down"
+          @pointermove="move"
+          @pointerup="up"
+          @pointercancel="up"
+          @keydown="onKey"
+        />
+      </svg>
+      <p v-if="sky" class="mt-2 px-2 text-[13px] leading-[19px] text-muted-foreground">
+        {{ $t('sky.geo.drag') }}
+      </p>
     </div>
-    <p data-explain class="text-[13px] leading-[19px] [text-wrap:pretty]">{{ explain }}</p>
-    <NuxtLink
-      :to="tideLink"
-      data-tide-link
-      class="-my-1.5 inline-flex min-h-9 items-center gap-0.5 self-start rounded text-sm font-semibold text-primary outline-ring focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-    >
-      <span>{{
-        $t('sky.geo.tideLink', {
-          date: skyDate(t, tz, { weekday: 'short', month: 'short', day: 'numeric' })
-        })
-      }}</span>
-      <AppIcon name="chevron-right" :size="18" :stroke-width="2" />
-    </NuxtLink>
-    <p class="text-xs leading-[17px] text-muted-foreground [text-wrap:pretty]">
-      {{ $t('sky.geo.note') }}
-    </p>
-  </DashboardCard>
+
+    <div class="flex flex-col gap-7 lg:col-span-5">
+      <div class="sky-reveal flex items-center gap-5">
+        <MoonDisc
+          :k="now.lit"
+          :tilt="now.tilt"
+          :north="north"
+          class="size-20 flex-none md:size-24"
+        />
+        <div class="min-w-0">
+          <p class="text-sm leading-5 text-muted-foreground">{{ $t('sky.geo.seen') }}</p>
+          <p
+            class="text-[clamp(1.375rem,1.1rem+1.2vw,2rem)] font-light leading-[1.2] tracking-[-0.01em]"
+          >
+            {{ phaseName }}
+          </p>
+        </div>
+      </div>
+      <dl class="sky-reveal grid grid-cols-3 gap-4 border-y py-5">
+        <div v-for="tile in tiles" :key="tile.key" data-tile class="min-w-0">
+          <dt class="text-sm leading-5 text-muted-foreground">{{ tile.label }}</dt>
+          <dd class="mt-0.5 whitespace-nowrap text-xl font-light leading-7 tabular-nums">
+            {{ tile.value }}
+          </dd>
+        </div>
+      </dl>
+      <p
+        data-explain
+        class="sky-reveal max-w-[58ch] text-base leading-[1.6] tabular-nums [text-wrap:pretty]"
+      >
+        {{ explain }}
+      </p>
+      <NuxtLink
+        :to="tideLink"
+        data-tide-link
+        class="sky-reveal -my-2 inline-flex min-h-11 items-center gap-0.5 self-start rounded text-[15px] font-semibold text-primary outline-ring focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        <span>{{
+          $t('sky.geo.tideLink', {
+            date: skyDate(t, tz, { weekday: 'short', month: 'short', day: 'numeric' })
+          })
+        }}</span>
+        <AppIcon name="chevron-right" :size="18" :stroke-width="2" />
+      </NuxtLink>
+    </div>
+  </SkySection>
 </template>
 
 <script>
 import { useId } from 'vue'
 import AppIcon from '@/components/common/AppIcon.vue'
-import DashboardCard from '@/components/common/DashboardCard.vue'
 import skyMixin from '@/mixins/skyMixin'
-import { localDate, phaseKey } from '@/utils/sky'
+import { localDate, phaseKey, shiftDays } from '@/utils/sky'
 import { kmTo } from '@/utils/units'
+import MoonDisc from './MoonDisc.vue'
+import SkyHeading from './SkyHeading.vue'
+import SkySection from './SkySection.vue'
 
 const EX = 214
 const EY = 116
 const ORBIT = 80
 const ARC = 30
 const RAD = Math.PI / 180
+const KEY_DAYS = {
+  ArrowRight: 1,
+  ArrowUp: 1,
+  ArrowLeft: -1,
+  ArrowDown: -1,
+  PageUp: 7,
+  PageDown: -7
+}
 
 /** the moon on its orbit at the phase angle: 0° new (towards the sun), anticlockwise */
 const onOrbit = (deg, r = ORBIT) => [EX - r * Math.cos(deg * RAD), EY + r * Math.sin(deg * RAD)]
 
 export default {
   name: 'SunEarthMoon',
-  components: { AppIcon, DashboardCard },
+  components: { AppIcon, MoonDisc, SkyHeading, SkySection },
   mixins: [skyMixin],
   props: {
     t: { type: Number, required: true },
     tz: { type: String, required: true },
     now: { type: Object, required: true },
     /** the page's place: the tides link opens the station nearest it, not the forecast's */
-    place: { type: Object, default: null }
+    place: { type: Object, default: null },
+    /** createSky(): finds the date for a place on the orbit. Without it the moon can't be dragged */
+    sky: { type: Object, default: null },
+    /** bearing of lunar north (sky.moonView), for the moon as seen from here */
+    north: { type: Number, default: 0 }
   },
+  emits: ['preview', 'commit'],
   setup() {
     // useId so SSR and hydration agree on the gradient's id
     return { glowId: `sky-glow-${useId()}` }
@@ -191,14 +281,13 @@ export default {
       const [x, y] = onOrbit(mid, 48)
       return [x.toFixed(1), (y + 4).toFixed(1)]
     },
+    // outside the orbit, where the line from Earth never crosses it
     moonLabel() {
-      const [x, y] = this.moon
-      const below = y > EY
-      const side = Math.abs(x - EX) > 40
+      const [x, y] = onOrbit(this.phase, ORBIT + 18)
       return {
-        x: (x + (x > EX + 40 ? -14 : x < EX - 40 ? 14 : 0)).toFixed(1),
-        y: (y + (side ? (below ? -14 : 22) : below ? -15 : 24)).toFixed(1),
-        anchor: x > EX + 40 ? 'end' : x < EX - 40 ? 'start' : 'middle'
+        x: x.toFixed(1),
+        y: (y + 4).toFixed(1),
+        anchor: x > EX + 24 ? 'start' : x < EX - 24 ? 'end' : 'middle'
       }
     },
     orbitMarks() {
@@ -208,10 +297,12 @@ export default {
         ['full', 180],
         ['lastQuarter', 270]
       ].map(([key, a]) => {
+        // the moon's own label takes the place of the one it is passing
+        const near = Math.abs(((this.phase - a + 540) % 360) - 180) < 24
         const [x, y] = onOrbit(a)
         return {
           key,
-          label: this.$t(`sky.geo.orbit.${key}`),
+          label: near ? '' : this.$t(`sky.geo.orbit.${key}`),
           x: x.toFixed(1),
           y: y.toFixed(1),
           tx: (a === 0 ? x - 7 : a === 180 ? x + 7 : x).toFixed(1),
@@ -243,6 +334,16 @@ export default {
         }
       ]
     },
+    phaseName() {
+      return this.$t(`sky.phases.${phaseKey(this.phase)}`)
+    },
+    valueText() {
+      return this.$t('sky.hero.moonValue', {
+        date: this.skyDate(this.t, this.tz, { weekday: 'long', month: 'long', day: 'numeric' }),
+        phase: this.phaseName,
+        lit: this.$t('sky.moon.lit', { n: this.lit })
+      })
+    },
     explain() {
       const e = this.now.elongation
       const tide = e < 25 || e > 155 ? 'spring' : e > 65 && e < 115 ? 'neap' : 'between'
@@ -255,7 +356,7 @@ export default {
     aria() {
       return this.$t('sky.geo.aria', {
         angle: this.skyNumber(Math.round(this.now.elongation)),
-        phase: this.$t(`sky.phases.${phaseKey(this.phase)}`)
+        phase: this.phaseName
       })
     },
     date() {
@@ -269,6 +370,42 @@ export default {
         if (this.place.name) query.name = this.place.name
       }
       return { path: '/tides', query }
+    }
+  },
+  methods: {
+    down(event) {
+      if (event.button !== undefined && event.button !== 0) return
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId)
+      } catch {
+        // a synthetic event has no pointer to capture
+      }
+      this.dragT = this.t
+    },
+    // the pointer's bearing from Earth is a phase angle; Astronomy Engine says when the moon is
+    // there. Nearest to the last answer, so going round past new moon runs on into the next month
+    move(event) {
+      if (this.dragT == null) return
+      const box = this.$refs.diagram.getBoundingClientRect()
+      const x = ((event.clientX - box.left) / box.width) * 360
+      const y = ((event.clientY - box.top) / box.height) * 232
+      const phase = (Math.atan2(y - EY, EX - x) / RAD + 360) % 360
+      const t = this.sky.phaseTime(this.dragT, phase)
+      if (t == null) return
+      this.dragT = t
+      this.moved = true
+      this.$emit('preview', t)
+    },
+    up() {
+      if (this.moved) this.$emit('commit', this.dragT)
+      this.dragT = null
+      this.moved = false
+    },
+    onKey(event) {
+      const days = KEY_DAYS[event.key]
+      if (!days) return
+      event.preventDefault()
+      this.$emit('commit', shiftDays(this.t, this.tz, days))
     }
   }
 }

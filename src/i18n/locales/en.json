@@ -621,13 +621,12 @@
     },
     "chart": {
       "title": "Path across the sky",
-      "night": "Night",
-      "horizon": "Horizon",
       "above": "{n}° above the horizon",
       "below": "{n}° below the horizon",
       "sunLabel": "Sun · {light}",
       "moonLabel": "Moon · {phase}, {lit}% lit",
-      "aria": "Height of the sun and moon through {date}. Sunrise {sunrise}, sunset {sunset}, moonrise {moonrise}, moonset {moonset}."
+      "aria": "Height of the sun and moon through {date}. Sunrise {sunrise}, sunset {sunset}, moonrise {moonrise}, moonset {moonset}.",
+      "line": "The moon and the sun from midnight to midnight. Drag across the sky to change the time."
     },
     "look": {
       "title": "Where to look",
@@ -665,7 +664,8 @@
       "noonHigh": "Solar noon · sun {n}° high",
       "sunset": "Sunset",
       "civilDusk": "Last light (civil dusk)",
-      "astroDusk": "Full darkness"
+      "astroDusk": "Full darkness",
+      "line": "From the first hint of light to full darkness."
     },
     "moon": {
       "title": "Moon",
@@ -684,7 +684,11 @@
       "average": "Average size in the sky",
       "bigger": "Looks {n}% bigger than average",
       "smaller": "Looks {n}% smaller than average",
-      "quarterAria": "{name}, {date}. Show this time"
+      "quarterAria": "{name}, {date}. Show this time",
+      "line": "One lunation, from new moon to new moon. Pick a day to go to it.",
+      "dayAria": "{date}, {lit}",
+      "cycle": "This lunation",
+      "next": "Next phases"
     },
     "geo": {
       "title": "Sun, Earth and Moon",
@@ -711,7 +715,10 @@
       "aria": "Diagram of the Sun, Earth and Moon. The angle at Earth between the Sun and the Moon is {angle} degrees. {phase}.",
       "tideLink": "See the tides for {date}",
       "note": "Seen from above the north pole, with sunlight coming from the left. Sizes and distances are not to scale.",
-      "million": "{n}M {unit}"
+      "million": "{n}M {unit}",
+      "drag": "Drag the moon around its orbit to change the date.",
+      "moonAria": "The moon on its orbit",
+      "seen": "Seen from here"
     },
     "prayer": {
       "title": "Prayer times",
@@ -767,7 +774,12 @@
         "bright": "Bright",
         "easy": "Easy to see",
         "faint": "Faint"
-      }
+      },
+      "line": "When each planet is above the horizon this day.",
+      "upAria": "{name}: above the horizon {spans}",
+      "span": "{from} to {to}",
+      "upAllDay": "all day",
+      "upNever": "not this day"
     },
     "ahead": {
       "title": "Coming up",
@@ -820,7 +832,8 @@
       "today": "today",
       "tomorrow": "tomorrow",
       "yesterday": "yesterday",
-      "daysAgo": "{n} day ago | {n} days ago"
+      "daysAgo": "{n} day ago | {n} days ago",
+      "line": "Eclipses, meteor showers, seasons and the moon’s near and far points, from the chosen day."
     },
     "light": {
       "daylight": "Daylight",
@@ -867,7 +880,15 @@
         "perigee": "When the closest point falls near a full moon, it is often called a supermoon. Tides run a little higher too.",
         "apogee": "At its farthest the moon looks slightly smaller, and tides are a little gentler."
       }
-    }
+    },
+    "hero": {
+      "when": "{date}, {time}",
+      "change": "Change the date and time",
+      "moonAria": "The moon, day by day",
+      "moonValue": "{date}. {phase}, {lit}",
+      "drag": "Drag the moon to move through the month."
+    },
+    "footerData": "The moon is drawn from NASA’s Lunar Reconnaissance Orbiter maps (LROC colour, LOLA elevation). The stars behind it are where they really are, at a wider angle, from the Hipparcos catalogue."
   },
   "wear": {
     "title": "What to wear",

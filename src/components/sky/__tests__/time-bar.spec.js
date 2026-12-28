@@ -24,7 +24,6 @@ function setup(props = {}) {
   wrapper = mount(TimeBar, {
     attachTo: document.body,
     props: {
-      place: PLACE,
       t,
       now: NOW,
       tz: TZ,
@@ -53,10 +52,8 @@ const typeInto = async (selector, value) => {
 describe('TimeBar', () => {
   afterEach(() => wrapper?.unmount())
 
-  it('shows the place, the date and today, and live mode', () => {
+  it('shows the date and today, and live mode', () => {
     setup()
-    expect(wrapper.find('[data-place]').text()).toContain('Joar Sahara')
-    expect(wrapper.find('[data-place-tag]').text()).toBe('Bangladesh · your location')
     expect(wrapper.find('[data-date-text]').text()).toBe('Mon, Nov 16, 2026')
     expect(wrapper.find('[data-date-tag]').text()).toBe('Today')
     expect(wrapper.find('[data-hour]').element.value).toBe('03')
@@ -64,7 +61,6 @@ describe('TimeBar', () => {
     expect(wrapper.find('[data-pm]').attributes('aria-pressed')).toBe('true')
     expect(shown('[data-live]')).toBe(true)
     expect(shown('[data-back-to-now]')).toBe(false)
-    expect(wrapper.find('[data-home]').exists()).toBe(false)
   })
 
   it('names days ahead and offers the way back to now', () => {
@@ -179,21 +175,5 @@ describe('TimeBar', () => {
       'Next full moonNov 24',
       'Next new moonDec 9'
     ])
-  })
-
-  it('offers the way back home when away', async () => {
-    setup({ away: true, homeName: 'Joar Sahara', place: { ...PLACE, name: 'Dhaka Division' } })
-    expect(wrapper.find('[data-place-tag]').text()).toBe('Bangladesh · chosen on the globe')
-    await wrapper.find('[data-home]').trigger('click')
-    expect(wrapper.emitted('reset-place')).toHaveLength(1)
-  })
-})
-
-describe('TimeBar without a forecast location', () => {
-  afterEach(() => wrapper?.unmount())
-
-  it('has no way back home when there is no home', () => {
-    setup({ away: true, homeName: '' })
-    expect(wrapper.find('[data-home]').exists()).toBe(false)
   })
 })

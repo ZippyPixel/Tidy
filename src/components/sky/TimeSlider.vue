@@ -1,5 +1,5 @@
 <template>
-  <div class="px-3 pt-[22px]">
+  <div class="px-3 pt-4">
     <!-- design/TidySky slider: one 24-hour track for the chosen date, shaded night → twilight → day -->
     <div
       role="slider"

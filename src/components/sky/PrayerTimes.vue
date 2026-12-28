@@ -1,101 +1,84 @@
 <template>
-  <DashboardCard :title="$t('sky.prayer.title')">
-    <template #actions>
-      <span data-prayer-day class="text-[13px] leading-4 tabular-nums text-muted-foreground">{{
-        dayLine
-      }}</span>
+  <!-- A calm list: name, what it means now, time. The current prayer is the only one marked, with
+       a line for how much of its time has gone. -->
+  <SkySection
+    data-prayer-section
+    :title="$t('sky.prayer.title')"
+    inner-class="grid gap-x-10 gap-y-8 lg:grid-cols-12"
+  >
+    <template #heading="{ titleId }">
+      <div class="sky-reveal lg:col-span-4 lg:col-start-1 lg:row-start-1">
+        <SkyHeading :id="titleId" :title="$t('sky.prayer.title')" />
+        <p
+          data-prayer-day
+          class="mt-3 text-[15px] leading-[23px] tabular-nums text-muted-foreground"
+        >
+          {{ dayLine }}
+        </p>
+      </div>
     </template>
-    <div class="-mx-3 flex flex-col gap-0.5">
+
+    <div class="sky-reveal lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1">
       <div
         v-for="row in rows"
         :key="row.key"
         data-prayer
         :aria-current="row.current ? 'time' : undefined"
-        class="grid min-h-[52px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-1.5"
-        :class="
-          row.current
-            ? 'bg-accent text-accent-foreground'
-            : row.muted
-            ? 'text-muted-foreground'
-            : ''
-        "
+        class="relative grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 border-t py-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] md:py-5"
+        :class="row.muted ? 'text-muted-foreground' : ''"
       >
-        <span class="flex min-w-0 flex-col">
-          <span class="text-[15px] font-semibold leading-5">{{ $t(`sky.prayer.${row.key}`) }}</span>
-          <span
-            class="text-xs leading-4"
-            :class="
-              row.current ? 'font-semibold' : row.next ? 'text-foreground' : 'text-muted-foreground'
-            "
-            >{{ row.sub }}</span
-          >
-        </span>
-        <span class="whitespace-nowrap text-[17px] font-semibold leading-[22px] tabular-nums">{{
-          skyClock(row.t, tz)
-        }}</span>
+        <span
+          class="text-[clamp(1.25rem,1.1rem+0.7vw,1.625rem)] leading-7 tracking-[-0.01em]"
+          :class="row.current ? 'font-medium' : 'font-light'"
+          >{{ $t(`sky.prayer.${row.key}`) }}</span
+        >
+        <span
+          class="text-[15px] leading-[22px] tabular-nums max-md:row-start-2"
+          :class="
+            row.current
+              ? 'font-semibold text-primary'
+              : row.next
+              ? 'text-foreground'
+              : 'text-muted-foreground'
+          "
+          >{{ row.sub }}</span
+        >
+        <span
+          class="whitespace-nowrap text-right text-[clamp(1.25rem,1.1rem+0.7vw,1.625rem)] leading-7 tracking-[-0.01em] tabular-nums"
+          :class="row.current ? 'font-medium' : 'font-light'"
+          >{{ skyClock(row.t, tz) }}</span
+        >
+        <span
+          v-if="row.current"
+          aria-hidden="true"
+          data-prayer-progress
+          class="absolute -top-px left-0 h-0.5 rounded-full bg-primary"
+          :style="{ width: `${(progress * 100).toFixed(1)}%` }"
+        />
       </div>
     </div>
-    <div class="flex flex-col gap-2.5 border-t pt-4">
-      <div class="flex items-center justify-between gap-3">
-        <span class="text-[13px] text-muted-foreground">{{ $t('sky.prayer.method') }}</span>
-        <button
-          type="button"
-          data-method
-          :aria-label="methodAria"
-          class="inline-flex h-9 min-w-0 items-center gap-1.5 rounded-full border px-3 text-[13px] outline-ring hover:shadow-[inset_0_0_0_999px_hsl(var(--foreground)/0.05)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-          @click="prayerStore.cycleMethod()"
-        >
-          <span class="truncate font-semibold">{{ methodName }}</span>
-          <span class="whitespace-nowrap tabular-nums text-muted-foreground">{{ angles }}</span>
-          <AppIcon name="chevrons-up-down" :size="14" :stroke-width="2" class="flex-none" />
-        </button>
-      </div>
-      <div class="flex items-center justify-between gap-3">
-        <span class="text-[13px] text-muted-foreground">{{ $t('sky.prayer.asr') }}</span>
-        <div
-          role="group"
-          :aria-label="$t('sky.prayer.asrLabel')"
-          class="relative grid h-9 grid-cols-2 rounded-full bg-muted p-[3px]"
-          :style="{ '--pad': '3px', '--index': prayerStore.hanafi ? 1 : 0 }"
-        >
-          <span
-            aria-hidden="true"
-            class="tidy-toggle-thumb pointer-events-none absolute rounded-full"
-          />
-          <button
-            v-for="opt in asrOptions"
-            :key="opt.key"
-            type="button"
-            :data-asr="opt.key"
-            :aria-pressed="String(opt.on)"
-            class="tidy-toggle-option relative h-[30px] rounded-full px-3.5 text-[13px] font-semibold outline-ring focus-visible:outline focus-visible:outline-2"
-            :class="opt.on ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'"
-            @click="prayerStore.setHanafi(opt.hanafi)"
-          >
-            {{ $t(`sky.prayer.${opt.key}`) }}
-          </button>
-        </div>
-      </div>
+    <div
+      class="sky-reveal flex flex-col gap-4 lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:self-end"
+    >
+      <PrayerSettings />
     </div>
-    <p class="text-xs leading-[17px] text-muted-foreground [text-wrap:pretty]">
-      {{ $t('sky.prayer.note') }}
-    </p>
-  </DashboardCard>
+  </SkySection>
 </template>
 
 <script>
 import { mapStores } from 'pinia'
-import AppIcon from '@/components/common/AppIcon.vue'
-import DashboardCard from '@/components/common/DashboardCard.vue'
 import skyMixin from '@/mixins/skyMixin'
 import usePrayerStore from '@/stores/prayer'
-import { METHODS, dayStartAt, nextDayStart } from '@/utils/sky'
+import { dayStartAt, nextDayStart } from '@/utils/sky'
+import PrayerSettings from './PrayerSettings.vue'
+import SkyHeading from './SkyHeading.vue'
+import SkySection from './SkySection.vue'
 
 const ORDER = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
 
 export default {
   name: 'PrayerTimes',
-  components: { AppIcon, DashboardCard },
+  components: { PrayerSettings, SkyHeading, SkySection },
   mixins: [skyMixin],
   props: {
     t: { type: Number, required: true },
@@ -106,9 +89,6 @@ export default {
   },
   computed: {
     ...mapStores(usePrayerStore),
-    method() {
-      return METHODS[this.prayerStore.method] ?? METHODS[0]
-    },
     times() {
       return this.sky.prayer(this.ds, this.prayerStore.method, this.prayerStore.hanafi)
     },
@@ -131,7 +111,7 @@ export default {
      * Dhuhr to Asr, Asr to sunset, Maghrib to Isha, and Isha to the next dawn, so before Fajr
      * it is still last night's Isha. Sunrise to Dhuhr is no prayer's time. Missing times (high
      * latitudes) drop out and the period before them runs on to the next known one.
-     * Returns { key, end, lastNight } or null.
+     * Returns { key, start, end, lastNight } or null.
      */
     current() {
       const marks = [
@@ -143,7 +123,12 @@ export default {
       while (i + 1 < marks.length && marks[i + 1].t <= this.t) i++
       const mark = marks[i]
       if (!mark || mark.key === 'sunrise' || i === marks.length - 1) return null
-      return { key: mark.key, end: marks[i + 1].t, lastNight: !!mark.lastNight }
+      return { key: mark.key, start: mark.t, end: marks[i + 1].t, lastNight: !!mark.lastNight }
+    },
+    /** how much of the current prayer's time has gone, 0–1 */
+    progress() {
+      const { start, end } = this.current
+      return Math.max(0, Math.min(1, (this.t - start) / (end - start)))
     },
     // the next prayer to begin today (sunrise only ends Fajr, so it is never "next")
     nextKey() {
@@ -183,28 +168,6 @@ export default {
           time: this.skyClock(this.tomorrow.fajr, this.tz)
         })
       return this.skyDate(this.t, this.tz, { weekday: 'short', month: 'short', day: 'numeric' })
-    },
-    methodName() {
-      return this.$t(`sky.prayer.methods.${this.method.key}`)
-    },
-    angles() {
-      return `${this.skyDegrees(
-        this.method.fajr,
-        this.method.fajr % 1 ? 1 : 0
-      )} / ${this.skyDegrees(this.method.isha, this.method.isha % 1 ? 1 : 0)}`
-    },
-    methodAria() {
-      return this.$t('sky.prayer.methodAria', {
-        name: this.methodName,
-        fajr: this.skyNumber(this.method.fajr, this.method.fajr % 1 ? 1 : 0),
-        isha: this.skyNumber(this.method.isha, this.method.isha % 1 ? 1 : 0)
-      })
-    },
-    asrOptions() {
-      return [
-        { key: 'standard', hanafi: false, on: !this.prayerStore.hanafi },
-        { key: 'hanafi', hanafi: true, on: this.prayerStore.hanafi }
-      ]
     }
   }
 }

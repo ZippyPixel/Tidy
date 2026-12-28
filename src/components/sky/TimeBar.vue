@@ -2,190 +2,148 @@
   <section
     data-time-bar
     :aria-label="$t('sky.bar.label')"
-    class="relative z-[5] flex min-w-0 flex-col rounded-card border bg-card p-4 text-card-foreground md:p-6"
+    class="relative z-[5] grid min-w-0 grid-cols-1 gap-x-4 gap-y-2 rounded-card border border-foreground/10 bg-night/60 p-3 text-card-foreground backdrop-blur-xl md:grid-cols-[minmax(0,1fr)_auto] md:p-4 md:pb-3 lg:grid-cols-[auto_auto_minmax(0,1fr)]"
   >
-    <!-- design/TidySky time bar. Phones stack: place, date row, time row; md+ is one row that wraps -->
-    <div
-      class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-4 md:gap-y-3"
-    >
-      <div class="flex min-w-0 items-center gap-2 md:max-w-[360px] md:flex-[1_1_240px]">
-        <button
-          ref="placeButton"
-          type="button"
-          data-place
-          aria-haspopup="dialog"
-          :aria-label="$t('sky.bar.placeAria', { name: place.name, country: place.country })"
-          :class="fieldClass"
-          class="min-w-0"
-          @click="$emit('open-place', $event)"
-        >
-          <AppIcon name="map-pin" :size="18" class="flex-none text-muted-foreground" />
-          <span class="flex min-w-0 flex-1 flex-col items-start">
-            <span class="max-w-full truncate text-base font-semibold leading-5">{{
-              place.name
-            }}</span>
-            <span
-              data-place-tag
-              class="max-w-full truncate text-xs leading-4 text-muted-foreground"
-              >{{ placeTag }}</span
-            >
+    <!-- Floats at the foot of the hero. Phones stack: date, time, slider, jumps; md puts date and
+         time side by side; from lg the jumps join them and the slider has the full width -->
+    <div class="flex min-w-0 items-center gap-1 lg:w-[282px]">
+      <button
+        type="button"
+        data-prev-day
+        :aria-label="$t('sky.bar.previousDay')"
+        :class="roundClass"
+        @click="stepDay(-1)"
+      >
+        <AppIcon name="chevron-left" :size="18" :stroke-width="2" />
+      </button>
+      <button
+        ref="dateButton"
+        type="button"
+        data-date
+        aria-haspopup="dialog"
+        :aria-expanded="String(calendarOpen)"
+        class="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 text-left outline-ring hover:bg-foreground/[0.06] focus-visible:outline focus-visible:outline-2"
+        @click="calendarOpen = !calendarOpen"
+      >
+        <AppIcon name="calendar" :size="18" class="flex-none text-muted-foreground" />
+        <span class="flex min-w-0 flex-col items-start">
+          <span data-date-text class="whitespace-nowrap text-base font-semibold leading-5">{{
+            dateText
+          }}</span>
+          <span
+            data-date-tag
+            class="text-xs leading-4"
+            :class="dayOffset === 0 ? 'font-semibold text-primary' : 'text-muted-foreground'"
+          >
+            {{ dateTag }}
           </span>
-          <AppIcon name="globe" :size="18" class="flex-none text-muted-foreground" />
+        </span>
+      </button>
+      <button
+        type="button"
+        data-next-day
+        :aria-label="$t('sky.bar.nextDay')"
+        :class="roundClass"
+        @click="stepDay(1)"
+      >
+        <AppIcon name="chevron-right" :size="18" :stroke-width="2" />
+      </button>
+    </div>
+
+    <div class="flex min-w-0 items-center gap-2">
+      <div
+        role="group"
+        :aria-label="$t('sky.bar.time')"
+        class="flex h-12 items-center rounded-lg bg-foreground/[0.06] px-1"
+      >
+        <input
+          ref="hour"
+          data-hour
+          inputmode="numeric"
+          maxlength="2"
+          :aria-label="$t('sky.bar.hour')"
+          :value="hourText"
+          :class="digitClass"
+          @input="onHour"
+          @blur="blurHour"
+          @keydown="stepKey($event, 60)"
+          @focus="$event.target.select()"
+        />
+        <span
+          aria-hidden="true"
+          class="pb-[3px] text-2xl font-medium leading-none text-muted-foreground"
+          >:</span
+        >
+        <input
+          ref="minute"
+          data-minute
+          inputmode="numeric"
+          maxlength="2"
+          :aria-label="$t('sky.bar.minute')"
+          :value="minuteText"
+          :class="digitClass"
+          @input="onMinute"
+          @blur="blurMinute"
+          @keydown="stepKey($event, 1)"
+          @focus="$event.target.select()"
+        />
+      </div>
+      <div
+        role="group"
+        :aria-label="$t('sky.bar.amPm')"
+        class="sky-toggle relative grid h-12 grid-cols-2 rounded-lg bg-foreground/[0.06] p-1"
+        :style="{ '--pad': '4px', '--index': pm ? 1 : 0 }"
+      >
+        <span
+          aria-hidden="true"
+          class="tidy-toggle-thumb pointer-events-none absolute rounded-[calc(var(--radius)-4px)]"
+        />
+        <button
+          type="button"
+          data-am
+          :aria-pressed="String(!pm)"
+          :class="segmentClass(!pm)"
+          @click="setHalf(false)"
+        >
+          {{ amLabel }}
         </button>
         <button
-          v-if="away && homeName"
           type="button"
-          data-home
-          :aria-label="$t('sky.bar.home', { name: homeName })"
-          :title="$t('sky.bar.home', { name: homeName })"
-          :class="roundClass"
-          @click="$emit('reset-place')"
+          data-pm
+          :aria-pressed="String(pm)"
+          :class="segmentClass(pm)"
+          @click="setHalf(true)"
         >
-          <AppIcon name="locate-fixed" :size="19" :stroke-width="1.75" />
+          {{ pmLabel }}
         </button>
       </div>
-
-      <div class="flex min-w-0 items-center gap-2 md:max-w-[400px] md:flex-[1_1_320px]">
+      <!-- Live and Back to now share one grid cell: the slot is as wide as the longer label in any language, and nothing moves when they swap -->
+      <div data-live-slot class="inline-grid min-w-0 flex-auto md:flex-none">
+        <span
+          data-live
+          :aria-hidden="String(!live)"
+          class="flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-sm font-semibold text-accent-foreground [grid-area:1/1] md:px-4"
+          :class="{ invisible: !live }"
+        >
+          <span aria-hidden="true" class="size-2 rounded-full bg-primary" />{{ $t('sky.bar.live') }}
+        </span>
         <button
           type="button"
-          data-prev-day
-          :aria-label="$t('sky.bar.previousDay')"
-          :class="roundClass"
-          @click="stepDay(-1)"
+          data-back-to-now
+          :aria-hidden="String(live)"
+          :tabindex="live ? -1 : undefined"
+          class="flex h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground outline-ring [grid-area:1/1] hover:shadow-[inset_0_0_0_999px_hsl(var(--primary-foreground)/0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:px-4"
+          :class="{ invisible: live }"
+          @click="$emit('live')"
         >
-          <AppIcon name="chevron-left" :size="18" :stroke-width="2" />
+          <AppIcon name="rotate-ccw" :size="16" :stroke-width="2" />
+          <span>{{ $t('sky.bar.backToNow') }}</span>
         </button>
-        <button
-          ref="dateButton"
-          type="button"
-          data-date
-          aria-haspopup="dialog"
-          :aria-expanded="String(calendarOpen)"
-          :class="fieldClass"
-          class="min-w-0 flex-1"
-          @click="calendarOpen = !calendarOpen"
-        >
-          <AppIcon name="calendar" :size="18" class="flex-none text-muted-foreground" />
-          <span class="flex min-w-0 flex-col items-start">
-            <span data-date-text class="whitespace-nowrap text-base font-semibold leading-5">{{
-              dateText
-            }}</span>
-            <span
-              data-date-tag
-              class="text-xs leading-4"
-              :class="dayOffset === 0 ? 'font-semibold text-primary' : 'text-muted-foreground'"
-            >
-              {{ dateTag }}
-            </span>
-          </span>
-        </button>
-        <button
-          type="button"
-          data-next-day
-          :aria-label="$t('sky.bar.nextDay')"
-          :class="roundClass"
-          @click="stepDay(1)"
-        >
-          <AppIcon name="chevron-right" :size="18" :stroke-width="2" />
-        </button>
-      </div>
-
-      <div class="flex flex-none flex-wrap items-center gap-2">
-        <div
-          role="group"
-          :aria-label="$t('sky.bar.time')"
-          class="flex h-12 items-center gap-1 rounded-lg border bg-card px-1.5"
-        >
-          <input
-            ref="hour"
-            data-hour
-            inputmode="numeric"
-            maxlength="2"
-            :aria-label="$t('sky.bar.hour')"
-            :value="hourText"
-            :class="digitClass"
-            @input="onHour"
-            @blur="blurHour"
-            @keydown="stepKey($event, 60)"
-            @focus="$event.target.select()"
-          />
-          <span
-            aria-hidden="true"
-            class="pb-[3px] text-2xl font-medium leading-none text-muted-foreground"
-            >:</span
-          >
-          <input
-            ref="minute"
-            data-minute
-            inputmode="numeric"
-            maxlength="2"
-            :aria-label="$t('sky.bar.minute')"
-            :value="minuteText"
-            :class="digitClass"
-            @input="onMinute"
-            @blur="blurMinute"
-            @keydown="stepKey($event, 1)"
-            @focus="$event.target.select()"
-          />
-        </div>
-        <div
-          role="group"
-          :aria-label="$t('sky.bar.amPm')"
-          class="relative grid h-12 grid-cols-2 rounded-lg bg-muted p-1"
-          :style="{ '--pad': '4px', '--index': pm ? 1 : 0 }"
-        >
-          <span
-            aria-hidden="true"
-            class="tidy-toggle-thumb pointer-events-none absolute rounded-[calc(var(--radius)-4px)]"
-          />
-          <button
-            type="button"
-            data-am
-            :aria-pressed="String(!pm)"
-            :class="segmentClass(!pm)"
-            @click="setHalf(false)"
-          >
-            {{ amLabel }}
-          </button>
-          <button
-            type="button"
-            data-pm
-            :aria-pressed="String(pm)"
-            :class="segmentClass(pm)"
-            @click="setHalf(true)"
-          >
-            {{ pmLabel }}
-          </button>
-        </div>
-        <!-- Live and Back to now share one grid cell: the slot is as wide as the longer label in any language, and nothing moves when they swap -->
-        <div data-live-slot class="inline-grid flex-auto md:flex-none">
-          <span
-            data-live
-            :aria-hidden="String(!live)"
-            class="flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground [grid-area:1/1]"
-            :class="{ invisible: !live }"
-          >
-            <span aria-hidden="true" class="size-2 rounded-full bg-current" />{{
-              $t('sky.bar.live')
-            }}
-          </span>
-          <button
-            type="button"
-            data-back-to-now
-            :aria-hidden="String(live)"
-            :tabindex="live ? -1 : undefined"
-            class="flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground outline-ring [grid-area:1/1] hover:shadow-[inset_0_0_0_999px_hsl(var(--primary-foreground)/0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            :class="{ invisible: live }"
-            @click="$emit('live')"
-          >
-            <AppIcon name="rotate-ccw" :size="16" :stroke-width="2" />
-            <span>{{ $t('sky.bar.backToNow') }}</span>
-          </button>
-        </div>
       </div>
     </div>
 
     <TimeSlider
+      class="min-w-0 md:col-span-2 lg:col-span-3 lg:row-start-2"
       :minute="minute"
       :sun="day.sun"
       :sun-up="sunUp"
@@ -196,15 +154,16 @@
     />
 
     <div
-      class="mt-4 flex items-center gap-2 overflow-x-auto border-t pt-4 scrollbar-hide md:flex-wrap"
+      role="group"
+      :aria-label="$t('sky.bar.jumpTo')"
+      class="sky-fade-x -mx-3 flex min-w-0 items-center overflow-x-auto px-3 scrollbar-hide md:col-span-2 md:mx-0 md:px-0 lg:col-span-1 lg:col-start-3 lg:row-start-1"
     >
-      <span class="flex-none text-[13px] text-muted-foreground">{{ $t('sky.bar.jumpTo') }}</span>
       <button
         v-for="jump in jumps"
         :key="jump.key"
         type="button"
         data-jump
-        class="inline-flex h-9 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] outline-ring hover:shadow-[inset_0_0_0_999px_hsl(var(--foreground)/0.05)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        class="inline-flex h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] outline-ring first:ml-auto last:mr-auto hover:bg-foreground/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 lg:last:mr-0"
         @click="$emit('commit', jump.t)"
       >
         <span class="font-medium">{{ $t(`sky.jump.${jump.key}`) }}</span>
@@ -261,10 +220,6 @@ export default {
   components: { AppIcon, Drawer, DrawerContent, Popover, PopoverContent, SkyCalendar, TimeSlider },
   mixins: [skyMixin],
   props: {
-    place: { type: Object, required: true },
-    /** a place other than the forecast location */
-    away: { type: Boolean, default: false },
-    homeName: { type: String, default: '' },
     /** the chosen instant (or now, when live) */
     t: { type: Number, required: true },
     now: { type: Number, required: true },
@@ -276,7 +231,7 @@ export default {
     ahead: { type: Object, required: true },
     sunUp: { type: Boolean, default: false }
   },
-  emits: ['commit', 'preview', 'live', 'open-place', 'reset-place'],
+  emits: ['commit', 'preview', 'live'],
   setup() {
     return { isMd: useMediaQuery('(min-width: 768px)') }
   },
@@ -287,12 +242,10 @@ export default {
       // what is being typed, until it is applied or reverted
       editHour: null,
       editMinute: null,
-      fieldClass:
-        'flex h-12 w-full items-center gap-3 rounded-lg border bg-card px-3.5 text-left outline-ring hover:shadow-[inset_0_0_0_999px_hsl(var(--foreground)/0.05)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
       roundClass:
-        'flex size-11 flex-none items-center justify-center rounded-full border outline-ring hover:shadow-[inset_0_0_0_999px_hsl(var(--foreground)/0.06)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+        'flex size-11 flex-none items-center justify-center rounded-full outline-ring hover:bg-foreground/[0.06] focus-visible:outline focus-visible:outline-2',
       digitClass:
-        'h-10 w-11 rounded-lg bg-transparent p-0 text-center text-[26px] font-medium leading-10 tabular-nums outline-ring focus-visible:outline focus-visible:outline-2'
+        'h-10 w-[38px] rounded-lg bg-transparent p-0 text-center text-2xl font-medium leading-10 tabular-nums outline-ring focus-visible:outline focus-visible:outline-2 md:w-11'
     }
   },
   computed: {
@@ -334,12 +287,6 @@ export default {
       return n > 0
         ? this.$t('sky.bar.daysAhead', { n: count }, n)
         : this.$t('sky.bar.daysAgo', { n: count }, -n)
-    },
-    placeTag() {
-      const key = this.away ? 'sky.bar.chosen' : 'sky.bar.yours'
-      return this.place.country
-        ? this.$t(`${key}WithCountry`, { country: this.place.country })
-        : this.$t(key)
     },
     amLabel() {
       return this.dayPeriod(6)
@@ -451,7 +398,7 @@ export default {
     },
     segmentClass(on) {
       return [
-        'tidy-toggle-option relative w-12 h-10 rounded-[calc(var(--radius)-4px)] text-sm font-semibold outline-ring focus-visible:outline focus-visible:outline-2',
+        'tidy-toggle-option relative h-10 w-10 rounded-[calc(var(--radius)-4px)] text-sm font-semibold outline-ring focus-visible:outline focus-visible:outline-2 md:w-12',
         on ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
       ]
     },
