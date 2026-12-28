@@ -121,7 +121,7 @@
         </div>
 
         <div
-          class="z-[1] min-w-0 md:max-lg:flex md:max-lg:items-end md:max-lg:justify-between md:max-lg:gap-8 lg:pointer-events-none lg:col-start-1 lg:row-start-2 lg:self-end lg:pb-2 lg:pt-6"
+          class="z-[1] min-w-0 [container-type:inline-size] md:max-lg:flex md:max-lg:items-end md:max-lg:justify-between md:max-lg:gap-8 lg:pointer-events-none lg:col-start-1 lg:row-start-2 lg:self-end lg:pb-2 lg:pt-6"
         >
           <template v-if="busy">
             <div class="flex flex-col gap-4">
@@ -131,7 +131,7 @@
           </template>
           <template v-else>
             <div class="min-w-0">
-              <p data-phase class="font-semibold [text-wrap:balance]" :class="phaseClass">
+              <p data-phase class="whitespace-nowrap font-semibold" :class="phaseClass">
                 {{ phaseName }}
               </p>
               <p
@@ -246,11 +246,14 @@ export default {
     phaseName() {
       return this.$t(`sky.phases.${phaseKey(this.now.phase)}`)
     },
-    // Bengali conjuncts need the room that tight display leading takes away
+    // One line at one size for every phase, so dragging the moon never moves what is around it.
+    // The cqw caps fit the longest name to the column: "Waning crescent" is 6.9em wide and
+    // "কৃষ্ণপক্ষের কুঁজো চাঁদ" 8.5em, so a longer name needs a smaller cap.
+    // Bengali conjuncts need the room that tight display leading takes away.
     phaseClass() {
       return this.$i18n?.locale === 'bn'
-        ? 'text-[clamp(2.25rem,1.4rem+3.2vw,4rem)] leading-[1.22] tracking-[-0.01em]'
-        : 'text-[clamp(2.75rem,min(1.55rem+4.6vw,9.5svh),5.5rem)] leading-[0.98] tracking-[-0.035em]'
+        ? 'text-[min(clamp(2.25rem,1.4rem+3.2vw,4rem),11.7cqw)] leading-[1.22] tracking-[-0.01em]'
+        : 'text-[min(clamp(2.75rem,min(1.55rem+4.6vw,9.5svh),5.5rem),14.5cqw)] leading-[0.98] tracking-[-0.035em]'
     },
     litText() {
       return this.$t('sky.moon.lit', { n: this.skyNumber(Math.round(this.now.lit * 100)) })
