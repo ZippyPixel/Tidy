@@ -139,6 +139,19 @@ describe('SkyMoon', () => {
     expect(commits()).toEqual(['2027-01-02T16:00'])
   })
 
+  // the page shows the previewed instant until a commit ends the drag
+  it('ends the drag it previewed when it is let go back where it started', () => {
+    mountMoon()
+    moon().element.getBoundingClientRect = () => ({ left: 0, top: 0, width: 590, height: 590 })
+    const fire = (type, clientX) =>
+      moon().element.dispatchEvent(new MouseEvent(type, { clientX, button: 0 }))
+    fire('pointerdown', 100)
+    fire('pointermove', 200)
+    fire('pointermove', 100)
+    fire('pointerup', 100)
+    expect(commits()).toEqual(['2026-12-28T16:00'])
+  })
+
   it('leaves the date alone when it is only tapped', () => {
     mountMoon()
     moon().element.dispatchEvent(new MouseEvent('pointerdown', { clientX: 10, button: 0 }))

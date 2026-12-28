@@ -156,7 +156,8 @@ export default {
         x: event.clientX,
         t: this.t,
         width: event.currentTarget.getBoundingClientRect().width || 1,
-        days: 0
+        days: 0,
+        previewed: false
       }
     },
     move(event) {
@@ -165,12 +166,14 @@ export default {
       const days = Math.round(((event.clientX - x) / width) * LUNATION_DAYS)
       if (days === this.drag.days) return
       this.drag.days = days
+      this.drag.previewed = true
       this.$emit('preview', shiftDays(t, this.tz, days))
     },
     up() {
       const drag = this.drag
       this.drag = null
-      if (drag?.days) this.$emit('commit', shiftDays(drag.t, this.tz, drag.days))
+      // also when it is back on the day it started from: the commit is what ends the preview
+      if (drag?.previewed) this.$emit('commit', shiftDays(drag.t, this.tz, drag.days))
     },
     onKey(event) {
       const days = KEY_DAYS[event.key]
