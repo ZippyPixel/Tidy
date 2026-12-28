@@ -426,3 +426,40 @@ describe('AppHeader ⌖ failures become toasts (SPEC §7)', () => {
     wrapper.unmount()
   })
 })
+
+describe('AppHeader over a scene', () => {
+  let wrapper
+  afterEach(() => {
+    wrapper?.unmount()
+    document.querySelector('[data-ground]')?.remove()
+    window.scrollY = 0
+  })
+  const scrollTo = async (y) => {
+    window.scrollY = y
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+  }
+
+  it('is the normal header without `overlay`', () => {
+    wrapper = mount(AppHeader, { global: { plugins: [createPinia(), i18n] } })
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['sticky', 'bg-background']))
+    expect(wrapper.attributes('data-stage')).toBeUndefined()
+  })
+
+  it('is clear at the top, frosted over the night and normal on the ground', async () => {
+    const ground = document.createElement('div')
+    ground.setAttribute('data-ground', '')
+    let top = 1200
+    ground.getBoundingClientRect = () => ({ top })
+    document.body.append(ground)
+    wrapper = mount(AppHeader, { props: { overlay: true }, global: { plugins: [createPinia(), i18n] } })
+    expect(wrapper.attributes('data-stage')).toBe('clear')
+    expect(wrapper.classes()).toContain('dark')
+    await scrollTo(300)
+    expect(wrapper.attributes('data-stage')).toBe('night')
+    top = -10
+    await scrollTo(1300)
+    expect(wrapper.attributes('data-stage')).toBe('ground')
+    expect(wrapper.classes()).not.toContain('dark')
+  })
+})
