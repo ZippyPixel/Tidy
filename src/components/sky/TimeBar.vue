@@ -177,9 +177,10 @@
       </button>
     </div>
 
-    <!-- the calendar: a 336px popover under the date button from md, a bottom sheet below -->
+    <!-- the calendar: a 336px popover over the date button, or a bottom sheet where the screen is
+         too narrow or too short for it -->
     <template v-if="mounted">
-      <Popover v-if="isMd" :open="calendarOpen" @update:open="calendarOpen = $event">
+      <Popover v-if="popoverFits" :open="calendarOpen" @update:open="calendarOpen = $event">
         <PopoverContent
           :reference="$refs.dateButton"
           align="start"
@@ -198,9 +199,17 @@
           @close-auto-focus.prevent="$refs.dateButton?.focus()"
         >
           <div
-            class="px-[max(16px,env(safe-area-inset-left))] pb-[calc(16px+env(safe-area-inset-bottom))] pt-3"
+            class="min-h-0 overflow-y-auto overscroll-contain pb-[calc(16px+env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))] pt-3"
           >
-            <SkyCalendar :sky="sky" :t="t" :now="now" :tz="tz" @pick="pickDay" @today="pickToday" />
+            <SkyCalendar
+              class="md:mx-auto md:max-w-md"
+              :sky="sky"
+              :t="t"
+              :now="now"
+              :tz="tz"
+              @pick="pickDay"
+              @today="pickToday"
+            />
           </div>
         </DrawerContent>
       </Drawer>
@@ -218,6 +227,11 @@ import skyMixin from '@/mixins/skyMixin'
 import { atMinute, daysBetween, parts, shiftDays, wallToT } from '@/utils/sky'
 import SkyCalendar from './SkyCalendar.vue'
 import TimeSlider from './TimeSlider.vue'
+
+// The calendar opens upwards from the bar at the foot of the screen, so its popover needs room for
+// both: 662px while the bar has its jumps in a row of their own (md), 610px from lg
+const POPOVER_FITS =
+  '(min-width: 768px) and (min-height: 670px), (min-width: 1024px) and (min-height: 618px)'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -241,7 +255,7 @@ export default {
   },
   emits: ['commit', 'preview', 'live', 'calendar'],
   setup() {
-    return { isMd: useMediaQuery('(min-width: 768px)') }
+    return { popoverFits: useMediaQuery(POPOVER_FITS) }
   },
   data() {
     return {

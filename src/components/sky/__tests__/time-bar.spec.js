@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import * as A from 'astronomy-engine'
 import TimeBar from '@/components/sky/TimeBar.vue'
@@ -187,5 +187,63 @@ describe('TimeBar', () => {
       'Next full moonNov 24',
       'Next new moonDec 9'
     ])
+  })
+})
+
+describe('TimeBar calendar', () => {
+  afterEach(() => {
+    wrapper?.unmount()
+    vi.unstubAllGlobals()
+  })
+
+  /** answers min-width and min-height queries, comma lists too, as a screen of this size */
+  function onScreen(width, height) {
+    const size = { width, height }
+    const fits = (query) =>
+      [...query.matchAll(/min-(width|height): (\d+)px/g)].every(
+        ([, k, px]) => size[k] >= Number(px)
+      )
+    vi.stubGlobal('matchMedia', (query) => ({
+      matches: query.split(',').some(fits),
+      addEventListener() {},
+      removeEventListener() {}
+    }))
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      }
+    )
+  }
+  async function openCalendar() {
+    setup()
+    await flushPromises()
+    await wrapper.get('[data-date]').trigger('click')
+    await flushPromises()
+    return document.querySelector('[data-calendar]')
+  }
+
+  // the popover opens upwards and needs 662px above the foot of the screen, 610 from lg
+  it.each([
+    ['a laptop', 1366, 650, false],
+    ['a tablet', 768, 1024, false],
+    ['a phone', 390, 844, true],
+    ['a phone on its side', 844, 390, true],
+    ['a tablet too short for the taller bar', 900, 650, true],
+    ['a short window', 1280, 580, true]
+  ])('opens where all of it can be reached on %s', async (_, width, height, sheet) => {
+    onScreen(width, height)
+    const calendar = await openCalendar()
+    expect(calendar).toBeTruthy()
+    expect(Boolean(calendar.closest('[data-vaul-drawer]'))).toBe(sheet)
+  })
+
+  it('scrolls inside the sheet when even that is too short', async () => {
+    onScreen(844, 390)
+    const calendar = await openCalendar()
+    const scroller = calendar.closest('.overflow-y-auto')
+    expect(scroller?.closest('[data-vaul-drawer]')).toBeTruthy()
+    expect(scroller.classList).toContain('min-h-0')
   })
 })
