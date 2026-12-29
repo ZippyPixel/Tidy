@@ -34,6 +34,20 @@ export default defineNuxtConfig({
   // because it guards its own flag reads with `typeof`.
   build: { transpile: ['vue-i18n'] },
 
+  // definePageMeta is a macro: Nuxt reads a page's layout from it at build time, and the call
+  // itself has nothing to do. Our pages make it at the top of a plain <script>, so it still ran
+  // each time dev loaded the file, and logged NUXT_E1001 and NUXT_E1007. This drops the call.
+  // It has to be listed by the path it is auto-imported from: under '#app' it isn't matched.
+  // (Nor can it move into setup(): Nuxt only accepts it at the top level.)
+  optimization: {
+    treeShake: {
+      composables: {
+        server: { '#app/composables/pages': ['definePageMeta'] },
+        client: { '#app/composables/pages': ['definePageMeta'] }
+      }
+    }
+  },
+
   // shadcn-vue ships a barrel index.js beside each component, which collides with
   // Nuxt's file-name-derived auto-import names. Everything under ui/ is imported
   // explicitly from those barrels, so keep it out of the scan entirely.
