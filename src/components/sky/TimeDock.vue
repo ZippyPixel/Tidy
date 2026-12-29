@@ -218,6 +218,7 @@ export default {
   mounted() {
     this.pressed = false
     this.typing = false
+    this.typed = null
     this.byHand = -Infinity
     this.turned = -Infinity
     this.wide = window.innerWidth
@@ -296,9 +297,15 @@ export default {
       // with the calendar open, a press outside the bar is in the calendar or closes it: either
       // way the bar stays. The press itself goes through to whatever is under it
       if (this.calendar || this.$refs.shell.contains(event.target)) return
+      // a finger pressed here may be about to scroll, and only a press applies a half-typed time
+      this.typed = this.$refs.bar.dropTyped()
       this.fold()
     },
-    onRelease() {
+    onRelease(event) {
+      const typed = this.typed
+      this.typed = null
+      // cancelled: the browser took the finger over to scroll the page
+      if (typed && event.type === 'pointerup') this.$refs.bar.applyTyped(typed)
       if (!this.pressed) return
       this.pressed = false
       // it was held through whatever scrolling happened meanwhile

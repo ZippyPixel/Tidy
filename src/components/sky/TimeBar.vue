@@ -382,10 +382,16 @@ export default {
     blurMinute() {
       if (this.editMinute != null) this.commitMinute(this.editMinute)
     },
-    /** forget a half-typed time, so that leaving the field doesn't apply it */
+    /** take a half-typed time out of its field, so that leaving the field doesn't apply it */
     dropTyped() {
+      const typed = { hour: this.editHour, minute: this.editMinute }
       this.editHour = null
       this.editMinute = null
+      return typed
+    },
+    applyTyped({ hour, minute }) {
+      if (hour != null) this.commitHour(hour)
+      if (minute != null) this.commitMinute(minute)
     },
     commitHour(v) {
       const n = Number(v)

@@ -189,6 +189,7 @@ describe('TimeDock', () => {
     expect(commits()).toEqual([])
     await press(document.body)
     expect(mode()).toBe('small')
+    await press(document.body, 'pointerup')
     expect(commits()).toEqual(['2026-11-16T13:48'])
     await openIt()
     await typeHour('2')
@@ -208,6 +209,19 @@ describe('TimeDock', () => {
     document.body.dispatchEvent(new Event('wheel', { bubbles: true }))
     await scrollTo(to)
     expect(mode()).toBe('small')
+    expect(commits()).toEqual([])
+    expect(wrapper.get('[data-hour]').element.value).toBe('03')
+  })
+
+  // a finger's swipe begins as a press elsewhere, and is taken over once it scrolls
+  it('drops a half-typed time when the press elsewhere turns out to be a swipe', async () => {
+    await setup({}, 1800)
+    await openIt()
+    await typeHour('1')
+    await press(document.body)
+    expect(mode()).toBe('small')
+    await press(document.body, 'pointercancel')
+    await scrollTo(1950)
     expect(commits()).toEqual([])
     expect(wrapper.get('[data-hour]').element.value).toBe('03')
   })
