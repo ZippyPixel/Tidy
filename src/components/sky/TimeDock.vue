@@ -39,6 +39,7 @@
         :class="bigClass"
       >
         <TimeBar
+          ref="bar"
           v-bind="$attrs"
           :t="t"
           :tz="tz"
@@ -260,7 +261,8 @@ export default {
 
     // ---- when: scrolling, pressing elsewhere, keys ----
 
-    /** put the bar where it belongs for the scroll position and what is being done with it */
+    /** put the bar where it belongs for the scroll position and what is being done with it.
+        Scrolling never changes the time, so a half-typed one is dropped, not applied */
     settle(options) {
       const next = dockMode({
         mode: this.mode,
@@ -269,7 +271,9 @@ export default {
         opened: this.opened,
         held: this.held()
       })
-      if (next !== this.mode) this.go(next, options)
+      if (next === this.mode) return
+      this.$refs.bar.dropTyped()
+      this.go(next, options)
     },
     /** a drag, or typing: focusing a field on a phone scrolls the page to it, which is not the
         reader moving on. Scrolling by hand while typing is */

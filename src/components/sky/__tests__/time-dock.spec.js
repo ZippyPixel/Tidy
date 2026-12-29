@@ -39,6 +39,12 @@ async function openIt() {
   await wrapper.get('[data-now-time]').trigger('click')
   await flushPromises()
 }
+async function typeHour(digits) {
+  const hour = wrapper.get('[data-hour]')
+  hour.element.focus()
+  hour.element.value = digits
+  await hour.trigger('input')
+}
 const mode = () => wrapper.get('[data-time-dock]').attributes('data-mode')
 const focused = (name) => document.activeElement?.hasAttribute(name)
 const commits = () => wrapper.emitted('commit')?.map(([t]) => formatT(t, TZ)) ?? []
@@ -176,17 +182,34 @@ describe('TimeDock', () => {
     expect(document.activeElement).toBe(next)
   })
 
-  it('applies a half-typed time before it shrinks', async () => {
+  it('applies a half-typed time when a press elsewhere or Escape shrinks it', async () => {
     await setup({}, 1800)
     await openIt()
-    const hour = wrapper.get('[data-hour]')
-    hour.element.focus()
-    hour.element.value = '1'
-    await hour.trigger('input')
+    await typeHour('1')
     expect(commits()).toEqual([])
     await press(document.body)
     expect(mode()).toBe('small')
     expect(commits()).toEqual(['2026-11-16T13:48'])
+    await openIt()
+    await typeHour('2')
+    await wrapper.get('[data-hour]').trigger('keydown', { key: 'Escape' })
+    expect(mode()).toBe('small')
+    expect(commits()).toEqual(['2026-11-16T13:48', '2026-11-16T14:48'])
+  })
+
+  // scrolling never changes the time, not even by finishing one that is half typed
+  it.each([
+    ['open', 1800, 1900],
+    ['in the hero', 0, 200]
+  ])('drops a half-typed time when the page is scrolled on, %s', async (_, from, to) => {
+    await setup({}, from)
+    if (from) await openIt()
+    await typeHour('1')
+    document.body.dispatchEvent(new Event('wheel', { bubbles: true }))
+    await scrollTo(to)
+    expect(mode()).toBe('small')
+    expect(commits()).toEqual([])
+    expect(wrapper.get('[data-hour]').element.value).toBe('03')
   })
 
   it('stays while its calendar is open: a press outside only closes that', async () => {
