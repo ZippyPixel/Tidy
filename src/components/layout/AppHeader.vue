@@ -119,8 +119,11 @@ export default {
     ...mapState(useWeatherStore, ['locating']),
     headerClass() {
       if (!this.overlay) return 'sticky bg-background [@media(max-height:500px)]:static'
+      // Over the page without taking room in it. On a short screen it scrolls away: still sticky,
+      // but out of sight. When a phone is turned, Chrome keeps the place of what is at the top of
+      // the screen, and a header that went back to the top would take the page with it
       return [
-        'fixed inset-x-0 text-foreground transition-[background-color,border-color] duration-200 ease-standard motion-reduce:transition-none [@media(max-height:500px)]:absolute',
+        'sticky -mb-[calc(3.5rem+1px+env(safe-area-inset-top))] text-foreground transition-[background-color,border-color] duration-200 ease-standard motion-reduce:transition-none md:-mb-[calc(4.25rem+1px+env(safe-area-inset-top))] [@media(max-height:500px)]:-top-24',
         {
           clear: 'dark border-transparent bg-transparent [--muted:217_22%_15%]',
           night: 'dark border-foreground/[0.08] bg-night/75 backdrop-blur-xl [--muted:217_22%_15%]',

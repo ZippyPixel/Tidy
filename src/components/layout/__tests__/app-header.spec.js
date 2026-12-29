@@ -454,7 +454,7 @@ describe('AppHeader over a scene', () => {
     document.body.append(ground)
     wrapper = mount(AppHeader, { props: { overlay: true }, global: { plugins: [createPinia(), i18n] } })
     expect(wrapper.attributes('data-stage')).toBe('clear')
-    expect(wrapper.classes()).toContain('dark')
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['dark', 'sticky']))
     await scrollTo(300)
     expect(wrapper.attributes('data-stage')).toBe('night')
     top = -10
