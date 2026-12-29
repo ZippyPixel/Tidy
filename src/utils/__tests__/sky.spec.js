@@ -135,6 +135,22 @@ describe('Joar Sahara, 2026-11-16 3:48 PM', () => {
     expect(cells.find((c) => c.mo === 10 && c.d === 1)).toBeTruthy()
   })
 
+  it('gives every calendar month six weeks, so the calendar never changes height', () => {
+    // Feb 2026 fits in four weeks, Dec 2026 in five, Jan 2027 needs six
+    for (const [y, mo] of [
+      [2026, 1],
+      [2026, 11],
+      [2027, 0]
+    ]) {
+      const cells = sky.month(y, mo)
+      expect(cells).toHaveLength(42)
+      expect(new Date(cells[0].u).getUTCDay()).toBe(0)
+      expect(cells.filter((c) => c.mo === mo)).toHaveLength(
+        new Date(Date.UTC(y, mo + 1, 0)).getUTCDate()
+      )
+    }
+  })
+
   it('caches per day', () => {
     expect(sky.day(ds)).toBe(day)
   })

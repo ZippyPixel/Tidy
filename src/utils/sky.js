@@ -374,7 +374,10 @@ export function createSky(A, place) {
     })
   }
 
-  /** calendar month (mo 0-based): 35 or 42 cells from the Sunday before the 1st, with the moon at local noon */
+  /**
+   * Calendar month (mo 0-based): 42 cells from the Sunday on or before the 1st, with the moon at
+   * local noon. Always six weeks: the calendar opens upwards, so a shorter month would move its arrows.
+   */
   function month(y, mo) {
     return memo('m' + y + '-' + mo, () => {
       const first = new Date(Date.UTC(y, mo, 1)).getUTCDay()
@@ -392,7 +395,7 @@ export function createSky(A, place) {
           wax: A.MoonPhase(noon) < 180
         })
       }
-      return cells.slice(0, cells[35].mo === mo ? 42 : 35)
+      return cells
     })
   }
 
