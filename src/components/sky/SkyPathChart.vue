@@ -195,7 +195,7 @@
         @pointerdown="scrubDown"
         @pointermove="scrubMove"
         @pointerup="scrubUp"
-        @pointercancel="scrubUp"
+        @pointercancel="scrubCancel"
       />
     </div>
 

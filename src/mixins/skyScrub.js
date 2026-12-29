@@ -1,6 +1,8 @@
 // Pointer drag across a 24-hour strip (the time slider and the sky path chart): the x
 // position is a minute of the local day, snapped to 5 minutes. While the pointer is down
-// it emits `preview` (the page redraws once per animation frame); on release, `commit`.
+// it emits `preview` (the page redraws once per animation frame); on release, `commit`. A finger
+// that turns out to be scrolling the page is taken over by the browser (pointercancel): then
+// `preview` null, which puts the time back.
 export const SNAP_MINUTES = 5
 
 export function minuteAt(fraction) {
@@ -39,6 +41,12 @@ export default {
       this.dragging = false
       this.$emit('commit', this.dragMinute)
       this.dragMinute = null
+    },
+    scrubCancel() {
+      if (!this.dragging) return
+      this.dragging = false
+      this.dragMinute = null
+      this.$emit('preview', null)
     }
   }
 }

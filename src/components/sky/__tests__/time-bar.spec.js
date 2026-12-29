@@ -52,6 +52,18 @@ const typeInto = async (selector, value) => {
 describe('TimeBar', () => {
   afterEach(() => wrapper?.unmount())
 
+  it('gives the time back when a finger on the slider turns out to be scrolling the page', () => {
+    setup()
+    const slider = wrapper.find('[data-slider]')
+    slider.element.getBoundingClientRect = () => ({ left: 0, width: 1440 })
+    const fire = (type, clientX) =>
+      slider.element.dispatchEvent(new MouseEvent(type, { clientX, button: 0 }))
+    fire('pointerdown', 601)
+    fire('pointercancel', 0)
+    expect(wrapper.emitted('preview').at(-1)).toEqual([null])
+    expect(commits()).toEqual([])
+  })
+
   it('shows the date and today, and live mode', () => {
     setup()
     expect(wrapper.find('[data-date-text]').text()).toBe('Mon, Nov 16, 2026')

@@ -88,6 +88,19 @@ describe('sky path chart', () => {
     expect(wrapper.emitted('preview').map(([m]) => m)).toEqual([600, 720])
     expect(wrapper.emitted('commit')).toEqual([[720]])
   })
+
+  // the browser takes the finger over (pointercancel) once it is scrolling the page
+  it('gives the time back when the finger turns out to be scrolling the page', () => {
+    mountCard(SkyPathChart)
+    const scrub = wrapper.find('[data-scrub]')
+    scrub.element.getBoundingClientRect = () => ({ left: 0, width: 1440 })
+    const fire = (type, clientX) =>
+      scrub.element.dispatchEvent(new MouseEvent(type, { clientX, button: 0 }))
+    fire('pointerdown', 601)
+    fire('pointercancel', 0)
+    expect(wrapper.emitted('preview')).toEqual([[600], [null]])
+    expect(wrapper.emitted('commit')).toBeUndefined()
+  })
 })
 
 describe('where to look', () => {
@@ -410,6 +423,16 @@ describe('sun, earth and moon', () => {
     expect(formatT(at, TZ).slice(0, 10)).toBe('2026-12-31')
     await moon.trigger('keydown', { key: 'ArrowRight' })
     expect(formatT(wrapper.emitted('commit')[1][0], TZ)).toBe('2026-12-29T16:00')
+    // taken over by the browser part of the way: back to where it was
+    fire('pointerdown', 254, 47)
+    fire('pointermove', 214, 36)
+    fire('pointercancel', 0, 0)
+    expect(wrapper.emitted('preview').at(-1)).toEqual([null])
+    expect(wrapper.emitted('commit')).toHaveLength(2)
+    // Chrome doesn't heed touch-action on an SVG shape, so the touch itself says not to scroll
+    const touch = new Event('touchstart', { bubbles: true, cancelable: true })
+    moon.element.dispatchEvent(touch)
+    expect(touch.defaultPrevented).toBe(true)
   })
 
   it("links to the tides nearest the page's place on the chosen date", async () => {

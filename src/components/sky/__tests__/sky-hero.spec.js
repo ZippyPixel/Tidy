@@ -152,6 +152,18 @@ describe('SkyMoon', () => {
     expect(commits()).toEqual(['2026-12-28T16:00'])
   })
 
+  it('gives the date back when the finger turns out to be scrolling the page', () => {
+    mountMoon()
+    moon().element.getBoundingClientRect = () => ({ left: 0, top: 0, width: 590, height: 590 })
+    const fire = (type, clientX) =>
+      moon().element.dispatchEvent(new MouseEvent(type, { clientX, button: 0 }))
+    fire('pointerdown', 100)
+    fire('pointermove', 200)
+    fire('pointercancel', 0)
+    expect(wrapper.emitted('preview').at(-1)).toEqual([null])
+    expect(commits()).toEqual([])
+  })
+
   it('leaves the date alone when it is only tapped', () => {
     mountMoon()
     moon().element.dispatchEvent(new MouseEvent('pointerdown', { clientX: 10, button: 0 }))

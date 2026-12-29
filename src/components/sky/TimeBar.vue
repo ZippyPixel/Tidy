@@ -155,7 +155,7 @@
       :sun-up="sunUp"
       :tz="tz"
       :time-text="timeText"
-      @preview="$emit('preview', atMinute(t, tz, $event))"
+      @preview="$emit('preview', $event == null ? null : atMinute(t, tz, $event))"
       @commit="setMinutes"
     />
 

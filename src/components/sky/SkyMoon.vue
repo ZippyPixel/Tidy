@@ -17,7 +17,7 @@
     @pointerdown="down"
     @pointermove="move"
     @pointerup="up"
-    @pointercancel="up"
+    @pointercancel="cancel"
     @keydown="onKey"
   >
     <!-- before the maps arrive: the unlit moon. Without WebGL: the flat one, in the right phase -->
@@ -174,6 +174,11 @@ export default {
       this.drag = null
       // also when it is back on the day it started from: the commit is what ends the preview
       if (drag?.previewed) this.$emit('commit', shiftDays(drag.t, this.tz, drag.days))
+    },
+    /** the browser took the finger over to scroll the page: the date goes back */
+    cancel() {
+      if (this.drag?.previewed) this.$emit('preview', null)
+      this.drag = null
     },
     onKey(event) {
       const days = KEY_DAYS[event.key]

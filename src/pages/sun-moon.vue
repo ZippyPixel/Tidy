@@ -77,7 +77,7 @@
             :next-day="nextDay"
             :now="now"
             :north="view.north"
-            @preview="preview(atMinute(t, tz, $event))"
+            @preview="preview($event == null ? null : atMinute(t, tz, $event))"
             @commit="commit(atMinute(t, tz, $event))"
           />
           <WhereToLook
@@ -339,7 +339,7 @@ export default {
     query(next) {
       return this.$router.replace({ query: next })
     },
-    // drags redraw at most once per animation frame
+    // drags redraw at most once per animation frame; null is a drag that came to nothing
     preview(t) {
       this.pendingT = t
       if (this.frame) return

@@ -138,7 +138,8 @@
         >
           {{ skyDegrees(Math.round(now.elongation)) }}
         </text>
-        <!-- a hand-sized target over the small moon -->
+        <!-- a hand-sized target over the small moon. Chrome doesn't heed touch-action on an SVG
+             shape, so the touch itself has to say that it isn't for scrolling -->
         <circle
           v-if="sky"
           ref="handle"
@@ -157,7 +158,8 @@
           @pointerdown="down"
           @pointermove="move"
           @pointerup="up"
-          @pointercancel="up"
+          @pointercancel="cancel"
+          @touchstart.prevent
           @keydown="onKey"
         />
       </svg>
@@ -398,6 +400,11 @@ export default {
     },
     up() {
       if (this.moved) this.$emit('commit', this.dragT)
+      this.dragT = null
+      this.moved = false
+    },
+    cancel() {
+      if (this.moved) this.$emit('preview', null)
       this.dragT = null
       this.moved = false
     },
