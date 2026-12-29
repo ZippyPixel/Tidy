@@ -71,6 +71,7 @@ module.exports = {
         },
         // the dark sky of the Sun & Moon page's scenes, the same in both themes
         night: 'hsl(var(--night) / <alpha-value>)',
+        'night-lift': 'hsl(var(--night-lift) / <alpha-value>)',
         sun: 'hsl(var(--sun))',
         rain: 'hsl(var(--rain))',
         'cloud-highlight': 'hsl(var(--cloud-highlight))',

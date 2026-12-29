@@ -1,5 +1,7 @@
 <template>
-  <div>
+  <!-- isolated, so the time controls in the hero (sky/TimeDock) float over the sections after it
+       and stay under the header and dialogs -->
+  <div class="isolate">
     <!-- The page is a function of { place, instant }, both kept in the URL (utils/skyRoute). It
          opens in the night sky with the moon and comes down through the horizon to the ground:
          sky is always dark, everything below it follows the theme. -->
@@ -125,7 +127,6 @@
               <p>{{ $t('sky.footerData') }}</p>
             </div>
           </footer>
-          <SkyNow :t="t" :tz="tz" :live="live" @commit="commit" @live="goLive" />
         </div>
       </template>
     </SkeletonGate>
@@ -157,7 +158,6 @@ import MoonCard from '@/components/sky/MoonCard.vue'
 import PlanetsCard from '@/components/sky/PlanetsCard.vue'
 import PrayerTimes from '@/components/sky/PrayerTimes.vue'
 import SkyHero from '@/components/sky/SkyHero.vue'
-import SkyNow from '@/components/sky/SkyNow.vue'
 import SkyPathChart from '@/components/sky/SkyPathChart.vue'
 import SunCard from '@/components/sky/SunCard.vue'
 import SunEarthMoon from '@/components/sky/SunEarthMoon.vue'
@@ -205,7 +205,6 @@ export default {
     SkyPathChart,
     SunCard,
     SkyHero,
-    SkyNow,
     SunEarthMoon,
     WhereToLook
   },

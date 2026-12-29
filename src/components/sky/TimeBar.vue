@@ -1,11 +1,11 @@
 <template>
-  <section
+  <div
     data-time-bar
-    :aria-label="$t('sky.bar.label')"
-    class="relative z-[5] grid min-w-0 grid-cols-1 gap-x-4 gap-y-2 rounded-card border border-foreground/10 bg-night/60 p-3 text-card-foreground backdrop-blur-xl md:grid-cols-[minmax(0,1fr)_auto] md:p-4 md:pb-3 lg:grid-cols-[auto_auto_minmax(0,1fr)]"
+    class="relative grid min-w-0 grid-cols-1 gap-x-4 gap-y-2 p-3 md:grid-cols-[minmax(0,1fr)_auto] md:p-4 md:pb-3 lg:grid-cols-[auto_auto_minmax(0,1fr)]"
   >
-    <!-- Floats at the foot of the hero. Phones stack: date, time, slider, jumps; md puts date and
-         time side by side; from lg the jumps join them and the slider has the full width -->
+    <!-- The controls at full size; sky/TimeDock is the glass they are on. Phones stack: date,
+         time, slider, jumps; md puts date and time side by side; from lg the jumps join them and
+         the slider has the full width -->
     <div class="flex min-w-0 items-center gap-1 lg:w-[282px]">
       <button
         type="button"
@@ -50,8 +50,7 @@
       </button>
     </div>
 
-    <!-- wraps on a phone when the longer label (Bangla, or any at 320px) has no room beside the time -->
-    <div class="flex min-w-0 flex-wrap items-center gap-2 md:flex-nowrap">
+    <div class="flex min-w-0 items-center gap-2">
       <div
         role="group"
         :aria-label="$t('sky.bar.time')"
@@ -118,8 +117,9 @@
           {{ pmLabel }}
         </button>
       </div>
-      <!-- Live and Back to now share one grid cell: the slot is as wide as the longer label in any language, and nothing moves when they swap -->
-      <div data-live-slot class="inline-grid min-w-0 flex-auto md:flex-none">
+      <!-- Live and Back to now share one grid cell, so nothing moves when they swap. On phones it
+           has the rest of the row, and a longer language takes two lines -->
+      <div data-live-slot class="inline-grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] md:flex-none">
         <span
           data-live
           :aria-hidden="String(!live)"
@@ -133,12 +133,17 @@
           data-back-to-now
           :aria-hidden="String(live)"
           :tabindex="live ? -1 : undefined"
-          class="flex h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground outline-ring [grid-area:1/1] hover:shadow-[inset_0_0_0_999px_hsl(var(--primary-foreground)/0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:px-4"
+          class="flex h-12 items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-sm font-semibold leading-[18px] text-primary-foreground outline-ring [grid-area:1/1] hover:shadow-[inset_0_0_0_999px_hsl(var(--primary-foreground)/0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:whitespace-nowrap md:px-4"
           :class="{ invisible: live }"
           @click="$emit('live')"
         >
-          <AppIcon name="rotate-ccw" :size="16" :stroke-width="2" />
-          <span>{{ $t('sky.bar.backToNow') }}</span>
+          <AppIcon
+            name="rotate-ccw"
+            :size="16"
+            :stroke-width="2"
+            class="flex-none max-[379px]:hidden max-[351px]:block"
+          />
+          <span class="max-[351px]:sr-only">{{ $t('sky.bar.backToNow') }}</span>
         </button>
       </div>
     </div>
@@ -200,7 +205,7 @@
         </DrawerContent>
       </Drawer>
     </template>
-  </section>
+  </div>
 </template>
 
 <script>
@@ -230,9 +235,11 @@ export default {
     /** sky.day() and sky.ahead() for the chosen day */
     day: { type: Object, required: true },
     ahead: { type: Object, required: true },
-    sunUp: { type: Boolean, default: false }
+    sunUp: { type: Boolean, default: false },
+    /** shrunk to the small bar: nothing of it may stay open */
+    folded: { type: Boolean, default: false }
   },
-  emits: ['commit', 'preview', 'live'],
+  emits: ['commit', 'preview', 'live', 'calendar'],
   setup() {
     return { isMd: useMediaQuery('(min-width: 768px)') }
   },
@@ -310,6 +317,14 @@ export default {
       ]
         .filter(Boolean)
         .map((j) => ({ ...j, text: j.text ?? this.skyClock(j.t, this.tz) }))
+    }
+  },
+  watch: {
+    calendarOpen(open) {
+      this.$emit('calendar', open)
+    },
+    folded(folded) {
+      if (folded) this.calendarOpen = false
     }
   },
   mounted() {

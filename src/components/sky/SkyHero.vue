@@ -2,21 +2,25 @@
   <!-- The first screen: the moon as it looks from this place at this instant, its name, when it
        rises and sets, and the time controls. Always night, whatever the theme (like the street
        scene on /wear): the sky is dark, and the ground below it follows the theme. -->
-  <section data-hero class="dark relative isolate overflow-x-clip bg-night text-foreground">
-    <div aria-hidden="true" class="absolute inset-0 -z-10 overflow-hidden">
+  <section data-hero class="dark relative overflow-x-clip bg-night text-foreground">
+    <!-- layers of the page, not of this section: the sky at 0, the moon and the words at 1, and
+         the time controls over everything at 20 (sky/TimeDock) -->
+    <div aria-hidden="true" class="absolute inset-0 z-0 overflow-hidden">
       <div class="sky-hero-lift absolute inset-0" />
       <div
         class="sky-hero-day absolute inset-0 transition-opacity duration-700 ease-standard motion-reduce:transition-none"
         :style="{ opacity: 1 - darkness }"
       />
       <canvas ref="stars" class="absolute inset-0 block size-full" />
+      <!-- into the plain night of the sky path, without a seam -->
+      <div class="absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-night to-transparent" />
     </div>
 
     <div
       class="page-gutter mx-auto flex w-full max-w-7xl flex-col pt-[calc(3.5rem+env(safe-area-inset-top))] md:pt-[calc(4.25rem+env(safe-area-inset-top))] lg:min-h-[100svh]"
     >
       <div
-        class="relative grid flex-1 grid-cols-1 gap-y-5 pb-6 md:gap-y-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-0 lg:pb-5 lg:pt-3"
+        class="relative z-[1] grid flex-1 grid-cols-1 gap-y-5 pb-6 md:gap-y-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-0 lg:pb-5 lg:pt-3"
       >
         <div class="z-[1] min-w-0 lg:col-start-1 lg:row-start-1">
           <div class="flex items-center justify-between">
@@ -162,8 +166,8 @@
       </div>
 
       <div class="pb-6 lg:pb-5">
-        <Skeleton v-if="busy" class="h-[236px] w-full rounded-card md:h-[196px] lg:h-[142px]" />
-        <TimeBar
+        <Skeleton v-if="busy" class="h-[268px] w-full rounded-card md:h-[216px] lg:h-[164px]" />
+        <TimeDock
           v-else
           :t="t"
           :now="nowMs"
@@ -190,11 +194,11 @@ import skyMixin from '@/mixins/skyMixin'
 import { phaseKey } from '@/utils/sky'
 import MoonDisc from './MoonDisc.vue'
 import SkyMoon from './SkyMoon.vue'
-import TimeBar from './TimeBar.vue'
+import TimeDock from './TimeDock.vue'
 
 export default {
   name: 'SkyHero',
-  components: { AppIcon, MoonDisc, ShareButton, Skeleton, SkyMoon, TimeBar },
+  components: { AppIcon, MoonDisc, ShareButton, Skeleton, SkyMoon, TimeDock },
   mixins: [skyMixin],
   props: {
     /** true while astronomy-engine loads; everything after `homeName` is only read once it has */
