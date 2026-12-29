@@ -617,6 +617,13 @@
       "label": "Choose a date",
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
+      "previousYear": "Previous year",
+      "nextYear": "Next year",
+      "previousYears": "Previous 12 years",
+      "nextYears": "Next 12 years",
+      "chooseMonth": "{title}, choose a month",
+      "chooseYear": "{title}, choose a year",
+      "backToDays": "{title}, back to the days",
       "note": "Moon phase shown under each day",
       "day": "{date}, moon {lit}% lit"
     },

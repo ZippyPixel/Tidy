@@ -617,6 +617,13 @@
       "label": "তারিখ বেছে নিন",
       "previousMonth": "আগের মাস",
       "nextMonth": "পরের মাস",
+      "previousYear": "আগের বছর",
+      "nextYear": "পরের বছর",
+      "previousYears": "আগের ১২ বছর",
+      "nextYears": "পরের ১২ বছর",
+      "chooseMonth": "{title}, মাস বেছে নিন",
+      "chooseYear": "{title}, বছর বেছে নিন",
+      "backToDays": "{title}, দিনগুলোতে ফিরে যান",
       "note": "প্রতিটি দিনের নিচে চাঁদের কলা দেখানো হয়েছে",
       "day": "{date}, চাঁদ {lit}% আলোকিত"
     },
