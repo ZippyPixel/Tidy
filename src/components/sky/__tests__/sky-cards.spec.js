@@ -45,31 +45,35 @@ describe('sky path chart', () => {
   it('reads out the sun and moon at the instant', () => {
     mountCard(SkyPathChart)
     const reads = wrapper.findAll('[data-read]').map((r) => r.text())
-    expect(reads[0]).toBe(
+    expect(reads[1]).toBe(
       'Sun · Daylight17° above the horizonWSW (240°) · sets 5:12 PM (in 1h 24m)'
     )
-    expect(reads[1]).toContain('Moon · Waxing crescent, 40% lit42° above the horizonSSE')
-    expect(reads[1]).toContain('sets 10:57 PM')
+    // the moon leads: it is what the page is about
+    expect(reads[0]).toContain('Moon · Waxing crescent, 40% lit42° above the horizonSSE')
+    expect(reads[0]).toContain('sets 10:57 PM')
     expect(wrapper.find('svg[role="img"]').attributes('aria-label')).toBe(
       'Height of the sun and moon through Monday, November 16. Sunrise 6:13 AM, sunset 5:12 PM, moonrise 11:44 AM, moonset 10:57 PM.'
     )
   })
 
-  it('shades the night either side of civil twilight', () => {
+  it('names where the moon comes up and goes down, clear of its own path', () => {
     mountCard(SkyPathChart)
-    expect(wrapper.findAll('rect.fill-chart-night')).toHaveLength(2)
+    const marks = wrapper.findAll('[data-moon-mark]')
+    expect(marks.map((m) => m.text())).toEqual(['Moonrise11:44 AM', 'Moonset10:57 PM'])
+    // the path climbs to the right of the rise and comes down to the left of the set
+    expect(marks[0].attributes('style')).toContain('right:')
+    expect(marks[1].attributes('style')).toMatch(/right: 4\.\d+%/) // too near the edge to go right
   })
 
-  it('shades the whole polar night', () => {
+  it('has no sunrise or sunset to mark in the polar night', () => {
     const oslo = 'Europe/Oslo'
     mountCard(SkyPathChart, {
       sky: createSky(A, { lat: 69.65, lon: 18.96, tz: oslo }),
       tz: oslo,
       t: parseT('2026-12-03T12:00', oslo)
     })
-    const bands = wrapper.findAll('rect.fill-chart-night')
-    expect(bands).toHaveLength(1)
-    expect(bands[0].attributes('width')).toBe('1000.0')
+    expect(wrapper.text()).not.toContain('Sunrise')
+    expect(wrapper.findAll('[data-read]')[1].text()).toContain('stays below the horizon')
   })
 
   it('scrubs the time with the pointer, snapped to 5 minutes', async () => {
@@ -84,6 +88,19 @@ describe('sky path chart', () => {
     expect(wrapper.emitted('preview').map(([m]) => m)).toEqual([600, 720])
     expect(wrapper.emitted('commit')).toEqual([[720]])
   })
+
+  // the browser takes the finger over (pointercancel) once it is scrolling the page
+  it('gives the time back when the finger turns out to be scrolling the page', () => {
+    mountCard(SkyPathChart)
+    const scrub = wrapper.find('[data-scrub]')
+    scrub.element.getBoundingClientRect = () => ({ left: 0, width: 1440 })
+    const fire = (type, clientX) =>
+      scrub.element.dispatchEvent(new MouseEvent(type, { clientX, button: 0 }))
+    fire('pointerdown', 601)
+    fire('pointercancel', 0)
+    expect(wrapper.emitted('preview')).toEqual([[600], [null]])
+    expect(wrapper.emitted('commit')).toBeUndefined()
+  })
 })
 
 describe('where to look', () => {
@@ -92,8 +109,8 @@ describe('where to look', () => {
   it('says where the sun and moon are', () => {
     mountCard(WhereToLook)
     const looks = wrapper.findAll('[data-look]').map((r) => r.text())
-    expect(looks[0]).toBe('Sun17° high, towards the WSW (240°)')
-    expect(looks[1]).toMatch(/^Moon42° high, towards the SSE \(\d+°\)$/)
+    expect(looks[1]).toBe('Sun17° high, towards the WSW (240°)')
+    expect(looks[0]).toMatch(/^Moon42° high, towards the SSE \(\d+°\)$/)
   })
 
   it('puts a body below the horizon outside the rim and says when it rises', () => {
@@ -103,7 +120,7 @@ describe('where to look', () => {
       Number(wrapper.find('[data-sun]').attributes('cy'))
     ]
     expect(Math.hypot(x - 120, y - 120)).toBeCloseTo(101, 0)
-    expect(wrapper.findAll('[data-look]')[0].text()).toContain('Rises 6:14 AM.')
+    expect(wrapper.findAll('[data-look]')[1].text()).toContain('Rises 6:14 AM.')
   })
 
   it('shows the tracks above the horizon only', () => {
@@ -319,8 +336,104 @@ describe('coming up', () => {
   })
 })
 
+describe('sun', () => {
+  afterEach(() => wrapper?.unmount())
+
+  async function mountSun(place = PLACE, at = '2026-12-28T16:00') {
+    const { default: SunCard } = await import('@/components/sky/SunCard.vue')
+    const s = createSky(A, place)
+    const t = parseT(at, place.tz)
+    const ds = dayStart(t, place.tz)
+    wrapper = mount(SunCard, {
+      props: {
+        t,
+        tz: place.tz,
+        day: s.day(ds),
+        prevDay: s.day(dayStart(ds - 1, place.tz)),
+        now: s.instant(t)
+      },
+      global: { plugins: [createPinia(), activeI18n()] }
+    })
+    return wrapper
+  }
+
+  it('draws the day, its length and its events', async () => {
+    await mountSun()
+    const tiles = wrapper.findAll('[data-tile]').map((x) => x.text())
+    expect(tiles[0]).toBe('Day length10h 41m0m 12s longer than the day before')
+    expect(tiles[1]).toBe('Shadow3.7 × heightA 1 m pole casts 3.7 m')
+    expect(wrapper.findAll('[data-sun-row]')).toHaveLength(7)
+    expect(wrapper.find('[data-dome-sun]').exists()).toBe(true)
+  })
+
+  it.each([
+    ['the polar night', '2026-12-28T12:00', 'stays below the horizon'],
+    ['the midnight sun', '2027-06-21T12:00', 'up all day']
+  ])('says so in %s, and still draws', async (_, at, text) => {
+    await mountSun({ lat: 69.65, lon: 18.96, tz: 'Europe/Oslo' }, at)
+    expect(wrapper.find('[data-tile]').text()).toBe(`Day length—${text}`)
+    expect(wrapper.html()).not.toMatch(/NaN|Infinity/)
+  })
+})
+
+describe('moon', () => {
+  afterEach(() => wrapper?.unmount())
+
+  it('lays out the lunation with the chosen day in it, and goes to a picked day', async () => {
+    const { default: MoonCard } = await import('@/components/sky/MoonCard.vue')
+    const t = parseT('2026-12-28T16:00', TZ)
+    mountCard(MoonCard, { t, props: { sky, ahead: sky.ahead(dayStart(t, TZ)) } })
+    const days = wrapper.findAll('[data-lunation-day]')
+    // Dec 9 (new moon) to Jan 7, the day before the next one
+    expect(days).toHaveLength(30)
+    expect(days[0].attributes('aria-label')).toMatch(/^Wednesday, December 9, \d% lit$/)
+    expect(wrapper.findAll('[aria-current="date"]')).toHaveLength(1)
+    expect(wrapper.find('[aria-current="date"]').text()).toBe('28')
+    await days[15].trigger('click')
+    expect(formatT(wrapper.emitted('commit')[0][0], TZ)).toBe('2026-12-24T16:00')
+  })
+})
+
 describe('sun, earth and moon', () => {
   afterEach(() => wrapper?.unmount())
+
+  it('turns a place on the orbit into the date the moon is there', async () => {
+    const { default: SunEarthMoon } = await import('@/components/sky/SunEarthMoon.vue')
+    const t = parseT('2026-12-28T16:00', TZ)
+    wrapper = mount(SunEarthMoon, {
+      attachTo: document.body,
+      props: { t, tz: TZ, now: sky.instant(t), place: PLACE, sky },
+      global: { plugins: [createPinia(), activeI18n()] }
+    })
+    // the drawing at its own size, so client pixels are its units: Earth at 214,116, orbit 80
+    wrapper.vm.$refs.diagram.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 360,
+      height: 232
+    })
+    const moon = wrapper.find('[data-orbit-moon]')
+    const fire = (type, clientX, clientY) =>
+      moon.element.dispatchEvent(new MouseEvent(type, { clientX, clientY, button: 0 }))
+    fire('pointerdown', 254, 47)
+    fire('pointermove', 214, 36) // last quarter: straight up
+    fire('pointerup', 214, 36)
+    const at = wrapper.emitted('commit')[0][0]
+    expect(A.MoonPhase(new Date(at))).toBeCloseTo(270, 1)
+    expect(formatT(at, TZ).slice(0, 10)).toBe('2026-12-31')
+    await moon.trigger('keydown', { key: 'ArrowRight' })
+    expect(formatT(wrapper.emitted('commit')[1][0], TZ)).toBe('2026-12-29T16:00')
+    // taken over by the browser part of the way: back to where it was
+    fire('pointerdown', 254, 47)
+    fire('pointermove', 214, 36)
+    fire('pointercancel', 0, 0)
+    expect(wrapper.emitted('preview').at(-1)).toEqual([null])
+    expect(wrapper.emitted('commit')).toHaveLength(2)
+    // Chrome doesn't heed touch-action on an SVG shape, so the touch itself says not to scroll
+    const touch = new Event('touchstart', { bubbles: true, cancelable: true })
+    moon.element.dispatchEvent(touch)
+    expect(touch.defaultPrevented).toBe(true)
+  })
 
   it("links to the tides nearest the page's place on the chosen date", async () => {
     const { default: SunEarthMoon } = await import('@/components/sky/SunEarthMoon.vue')

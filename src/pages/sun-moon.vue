@@ -1,145 +1,134 @@
 <template>
-  <div class="-mt-2 xl:-mt-3">
-    <!-- design/TidySky; placement from "Tidy Sun Moon Responsive" section 04.
-         The page is a function of { place, instant }, both kept in the URL (utils/skyRoute). -->
+  <!-- isolated, so the time controls in the hero (sky/TimeDock) float over the sections after it
+       and stay under the header and dialogs -->
+  <div class="isolate">
+    <!-- The page is a function of { place, instant }, both kept in the URL (utils/skyRoute). It
+         opens in the night sky with the moon and comes down through the horizon to the ground:
+         sky is always dark, everything below it follows the theme. -->
     <SkeletonGate v-slot="{ showSkeleton, fadeClass }" :loading="loading">
       <p role="status" class="sr-only">{{ showSkeleton ? $t('loading.sky') : '' }}</p>
-      <div class="flex items-center justify-between">
-        <NuxtLink
-          to="/"
-          class="-ml-2 mb-1 inline-flex h-11 items-center gap-0.5 rounded-full pl-1 pr-3 text-sm font-medium text-muted-foreground outline-ring hover:text-foreground focus-visible:outline focus-visible:outline-2"
-        >
-          <AppIcon name="chevron-left" :size="18" :stroke-width="2" />
-          <span>{{ $t('tides.page.back') }}</span>
-        </NuxtLink>
-        <ShareButton variant="icon" origin="sky" />
-      </div>
+      <p v-if="place && sky && !showSkeleton" data-summary aria-live="polite" class="sr-only">
+        {{ summary }}
+      </p>
 
-      <div class="mb-4 min-w-0 md:mb-6">
-        <div class="mb-1 text-[13px] font-medium leading-4 text-muted-foreground">
-          {{ $t('sky.title') }}
-        </div>
-        <div v-if="showSkeleton && !place" data-skeleton class="flex flex-col">
-          <Skeleton class="my-[4.5px] h-[22px] w-[170px] md:my-[5px] md:w-[210px]" />
-          <Skeleton class="mt-1.5 h-3 w-full max-w-[330px]" />
-        </div>
-        <template v-else-if="place">
-          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h1
-              data-place-name
-              class="text-[clamp(1.25rem,1rem+1vw,1.625rem)] font-semibold leading-[1.2] tracking-[-0.01em]"
-            >
-              {{ place.name }}
-            </h1>
-            <span v-if="place.country" class="text-[15px] text-muted-foreground">{{
-              place.country
-            }}</span>
-          </div>
-          <div
-            data-summary
-            aria-live="polite"
-            class="mt-1 min-h-5 text-sm leading-5 tabular-nums text-muted-foreground"
+      <section
+        v-if="failed || (!place && !showSkeleton)"
+        class="dark bg-night text-foreground"
+        :data-failed="failed ? '' : undefined"
+        :data-no-place="failed ? undefined : ''"
+      >
+        <div
+          class="page-gutter mx-auto flex min-h-[72svh] max-w-7xl flex-col items-start justify-end gap-6 pb-16 pt-[calc(6rem+env(safe-area-inset-top))] md:pb-24"
+        >
+          <NuxtLink
+            to="/"
+            class="-ml-2 mb-auto inline-flex h-11 items-center gap-0.5 rounded-full pl-1 pr-3 text-sm font-medium text-muted-foreground outline-ring hover:text-foreground focus-visible:outline focus-visible:outline-2"
           >
-            <Skeleton v-if="showSkeleton" class="my-1 h-3 w-full max-w-[330px]" />
-            <span v-else :class="fadeClass">{{ summary }}</span>
-          </div>
-        </template>
-      </div>
+            <AppIcon name="chevron-left" :size="18" :stroke-width="2" />
+            <span>{{ $t('tides.page.back') }}</span>
+          </NuxtLink>
+          <h1
+            class="text-[clamp(2.75rem,1.55rem+4.6vw,5.5rem)] font-semibold leading-none tracking-[-0.035em]"
+          >
+            {{ $t('sky.title') }}
+          </h1>
+          <p class="max-w-[40ch] text-lg leading-7 text-muted-foreground">
+            {{ $t(failed ? 'sky.failed' : 'sky.noPlace') }}
+          </p>
+          <button
+            v-if="!failed"
+            type="button"
+            data-choose-place
+            aria-haspopup="dialog"
+            class="inline-flex h-12 flex-none items-center whitespace-nowrap rounded-full bg-primary px-6 text-[15px] font-semibold text-primary-foreground outline-ring focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            @click="openExplorer($event)"
+          >
+            {{ $t('sky.choosePlace') }}
+          </button>
+        </div>
+      </section>
 
-      <section
-        v-if="failed"
-        data-failed
-        class="rounded-card border bg-card p-6 text-[15px] text-muted-foreground md:p-10"
-      >
-        {{ $t('sky.failed') }}
-      </section>
-      <section
-        v-else-if="!place && !showSkeleton"
-        data-no-place
-        class="flex flex-col items-start gap-4 rounded-card border bg-card p-6 md:p-10"
-      >
-        <span class="text-[15px] text-muted-foreground">{{ $t('sky.noPlace') }}</span>
-        <button
-          type="button"
-          data-choose-place
-          aria-haspopup="dialog"
-          :class="pillButton"
-          @click="openExplorer($event)"
-        >
-          {{ $t('sky.choosePlace') }}
-        </button>
-      </section>
-      <SkySkeleton v-else-if="showSkeleton" />
-      <div v-else :class="[grid, fadeClass]">
-        <TimeBar
-          :class="layout.bar"
+      <template v-else>
+        <SkyHero
+          :busy="showSkeleton || !sky"
           :place="place"
           :away="away"
           :home-name="home?.name ?? ''"
           :t="t"
-          :now="nowMs"
+          :now-ms="nowMs"
           :tz="tz"
           :live="live"
           :sky="sky"
-          :day="day"
-          :ahead="ahead"
-          :sun-up="now.sun.alt > -0.833"
+          :day="sky && day"
+          :ahead="sky && ahead"
+          :now="sky && now"
           @commit="commit"
           @preview="preview"
           @live="goLive"
           @open-place="openExplorer"
           @reset-place="resetPlace"
         />
-        <SkyPathChart
-          :class="layout.chart"
-          :t="t"
-          :tz="tz"
-          :day="day"
-          :next-day="nextDay"
-          :now="now"
-          @preview="preview(atMinute(t, tz, $event))"
-          @commit="commit(atMinute(t, tz, $event))"
-        />
-        <WhereToLook
-          :class="layout.look"
-          :t="t"
-          :tz="tz"
-          :day="day"
-          :next-day="nextDay"
-          :now="now"
-        />
-        <SunCard :class="layout.sun" :t="t" :tz="tz" :day="day" :prev-day="prevDay" :now="now" />
-        <MoonCard
-          :class="layout.moon"
-          :t="t"
-          :tz="tz"
-          :sky="sky"
-          :day="day"
-          :ahead="ahead"
-          :now="now"
-          @commit="commit"
-        />
-        <SunEarthMoon :class="layout.geo" :t="t" :tz="tz" :now="now" :place="place" />
-        <PrayerTimes :class="layout.prayer" :t="t" :tz="tz" :sky="sky" :ds="ds" />
-        <PlanetsCard :class="layout.planet" :t="t" :tz="tz" :day="day" :now="now" />
-        <ComingUp
-          :class="layout.ahead"
-          :tz="tz"
-          :now="nowMs"
-          :sky="sky"
-          :ds="ds"
-          :place-name="place.name"
-          :lat="place.lat"
-          @commit="commit"
-        />
-      </div>
-
-      <footer
-        v-if="place"
-        class="mt-6 max-w-[760px] border-t pt-5 text-[13px] leading-[19px] text-muted-foreground md:mt-8"
-      >
-        <p>{{ $t('sky.footer', { place: place.name }) }}</p>
-      </footer>
+        <SkySkeleton v-if="showSkeleton || !sky" />
+        <div v-else :class="fadeClass">
+          <SkyPathChart
+            :t="t"
+            :tz="tz"
+            :day="day"
+            :next-day="nextDay"
+            :now="now"
+            :north="view.north"
+            @preview="preview($event == null ? null : atMinute(t, tz, $event))"
+            @commit="commit(atMinute(t, tz, $event))"
+          />
+          <WhereToLook
+            :t="t"
+            :tz="tz"
+            :day="day"
+            :next-day="nextDay"
+            :now="now"
+            :north="view.north"
+          />
+          <SunCard :t="t" :tz="tz" :day="day" :prev-day="prevDay" :now="now" />
+          <MoonCard
+            :t="t"
+            :tz="tz"
+            :sky="sky"
+            :day="day"
+            :ahead="ahead"
+            :now="now"
+            @commit="commit"
+          />
+          <SunEarthMoon
+            :t="t"
+            :tz="tz"
+            :now="now"
+            :place="place"
+            :sky="sky"
+            :north="view.north"
+            @preview="preview"
+            @commit="commit"
+          />
+          <PrayerTimes :t="t" :tz="tz" :sky="sky" :ds="ds" />
+          <PlanetsCard :t="t" :tz="tz" :day="day" :now="now" />
+          <ComingUp
+            :tz="tz"
+            :now="nowMs"
+            :sky="sky"
+            :ds="ds"
+            :place-name="place.name"
+            :lat="place.lat"
+            @commit="commit"
+          />
+          <footer class="page-gutter mx-auto max-w-7xl">
+            <div
+              class="flex max-w-[78ch] flex-col gap-2 border-t pt-6 text-[13px] leading-[19px] text-muted-foreground [text-wrap:pretty]"
+            >
+              <p>{{ $t('sky.footer', { place: place.name }) }}</p>
+              <p>{{ $t('sky.footerData') }}</p>
+            </div>
+          </footer>
+        </div>
+      </template>
     </SkeletonGate>
 
     <ClientOnly>
@@ -162,20 +151,17 @@ import { defineAsyncComponent, markRaw, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { mapState } from 'pinia'
 import AppIcon from '@/components/common/AppIcon.vue'
-import ShareButton from '@/components/share/ShareButton.vue'
 import SkeletonGate from '@/components/common/SkeletonGate.vue'
 import SkySkeleton from '@/components/skeletons/SkySkeleton.vue'
-import { SKY_GRID, SKY_PLACE } from '@/components/sky/layout'
 import ComingUp from '@/components/sky/ComingUp.vue'
 import MoonCard from '@/components/sky/MoonCard.vue'
 import PlanetsCard from '@/components/sky/PlanetsCard.vue'
 import PrayerTimes from '@/components/sky/PrayerTimes.vue'
+import SkyHero from '@/components/sky/SkyHero.vue'
 import SkyPathChart from '@/components/sky/SkyPathChart.vue'
 import SunCard from '@/components/sky/SunCard.vue'
 import SunEarthMoon from '@/components/sky/SunEarthMoon.vue'
-import TimeBar from '@/components/sky/TimeBar.vue'
 import WhereToLook from '@/components/sky/WhereToLook.vue'
-import { Skeleton } from '@/components/ui/skeleton'
 import skyMixin from '@/mixins/skyMixin'
 import useWeatherStore from '@/stores/weather'
 import { renderNow } from '@/utils/renderClock'
@@ -199,14 +185,15 @@ import {
   withTime
 } from '@/utils/skyRoute'
 
+// the header floats over the night sky at the top (module level, like share.vue: it is a macro)
+definePageMeta({ layout: 'immersive' })
+
 const LIVE_TICK_MS = 30000
 
 export default {
   name: 'SunMoonPage',
   components: {
-    ShareButton,
     AppIcon,
-    Skeleton,
     SkeletonGate,
     SkySkeleton,
     // the globe and its data only load when someone opens it
@@ -217,8 +204,8 @@ export default {
     PrayerTimes,
     SkyPathChart,
     SunCard,
+    SkyHero,
     SunEarthMoon,
-    TimeBar,
     WhereToLook
   },
   mixins: [skyMixin],
@@ -238,11 +225,7 @@ export default {
       explorerOpen: false,
       explorerOpener: null,
       // set while the finder closes: on a phone that takes a history step
-      pendingPlace: null,
-      grid: SKY_GRID,
-      layout: SKY_PLACE,
-      pillButton:
-        'inline-flex h-11 flex-none items-center gap-2 whitespace-nowrap rounded-full border bg-card px-[18px] text-sm font-semibold text-foreground outline-ring hover:bg-foreground/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
+      pendingPlace: null
     }
   },
   computed: {
@@ -301,7 +284,11 @@ export default {
     now() {
       return this.sky.instant(this.t)
     },
-    // the line under the heading is announced, so it follows the released instant, not the drag
+    /** which way the moon is turned and lit (utils/moonView) */
+    view() {
+      return this.sky.moonView(this.t)
+    },
+    // announced to screen readers, so it follows the released instant, not the drag
     summary() {
       if (!this.sky) return ''
       const t = this.chosenT ?? this.nowMs
@@ -352,7 +339,7 @@ export default {
     query(next) {
       return this.$router.replace({ query: next })
     },
-    // drags redraw at most once per animation frame
+    // drags redraw at most once per animation frame; null is a drag that came to nothing
     preview(t) {
       this.pendingT = t
       if (this.frame) return

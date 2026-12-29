@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import * as A from 'astronomy-engine'
 import TimeBar from '@/components/sky/TimeBar.vue'
@@ -24,7 +24,6 @@ function setup(props = {}) {
   wrapper = mount(TimeBar, {
     attachTo: document.body,
     props: {
-      place: PLACE,
       t,
       now: NOW,
       tz: TZ,
@@ -53,10 +52,20 @@ const typeInto = async (selector, value) => {
 describe('TimeBar', () => {
   afterEach(() => wrapper?.unmount())
 
-  it('shows the place, the date and today, and live mode', () => {
+  it('gives the time back when a finger on the slider turns out to be scrolling the page', () => {
     setup()
-    expect(wrapper.find('[data-place]').text()).toContain('Joar Sahara')
-    expect(wrapper.find('[data-place-tag]').text()).toBe('Bangladesh · your location')
+    const slider = wrapper.find('[data-slider]')
+    slider.element.getBoundingClientRect = () => ({ left: 0, width: 1440 })
+    const fire = (type, clientX) =>
+      slider.element.dispatchEvent(new MouseEvent(type, { clientX, button: 0 }))
+    fire('pointerdown', 601)
+    fire('pointercancel', 0)
+    expect(wrapper.emitted('preview').at(-1)).toEqual([null])
+    expect(commits()).toEqual([])
+  })
+
+  it('shows the date and today, and live mode', () => {
+    setup()
     expect(wrapper.find('[data-date-text]').text()).toBe('Mon, Nov 16, 2026')
     expect(wrapper.find('[data-date-tag]').text()).toBe('Today')
     expect(wrapper.find('[data-hour]').element.value).toBe('03')
@@ -64,7 +73,6 @@ describe('TimeBar', () => {
     expect(wrapper.find('[data-pm]').attributes('aria-pressed')).toBe('true')
     expect(shown('[data-live]')).toBe(true)
     expect(shown('[data-back-to-now]')).toBe(false)
-    expect(wrapper.find('[data-home]').exists()).toBe(false)
   })
 
   it('names days ahead and offers the way back to now', () => {
@@ -180,20 +188,62 @@ describe('TimeBar', () => {
       'Next new moonDec 9'
     ])
   })
-
-  it('offers the way back home when away', async () => {
-    setup({ away: true, homeName: 'Joar Sahara', place: { ...PLACE, name: 'Dhaka Division' } })
-    expect(wrapper.find('[data-place-tag]').text()).toBe('Bangladesh · chosen on the globe')
-    await wrapper.find('[data-home]').trigger('click')
-    expect(wrapper.emitted('reset-place')).toHaveLength(1)
-  })
 })
 
-describe('TimeBar without a forecast location', () => {
-  afterEach(() => wrapper?.unmount())
+describe('TimeBar calendar', () => {
+  afterEach(() => {
+    wrapper?.unmount()
+    vi.unstubAllGlobals()
+  })
 
-  it('has no way back home when there is no home', () => {
-    setup({ away: true, homeName: '' })
-    expect(wrapper.find('[data-home]').exists()).toBe(false)
+  /** answers min-width and min-height queries, comma lists too, as a screen of this size */
+  function onScreen(width, height) {
+    const size = { width, height }
+    const fits = (query) =>
+      [...query.matchAll(/min-(width|height): (\d+)px/g)].every(
+        ([, k, px]) => size[k] >= Number(px)
+      )
+    vi.stubGlobal('matchMedia', (query) => ({
+      matches: query.split(',').some(fits),
+      addEventListener() {},
+      removeEventListener() {}
+    }))
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      }
+    )
+  }
+  async function openCalendar() {
+    setup()
+    await flushPromises()
+    await wrapper.get('[data-date]').trigger('click')
+    await flushPromises()
+    return document.querySelector('[data-calendar]')
+  }
+
+  // the popover opens upwards and needs 662px above the foot of the screen, 610 from lg
+  it.each([
+    ['a laptop', 1366, 650, false],
+    ['a tablet', 768, 1024, false],
+    ['a phone', 390, 844, true],
+    ['a phone on its side', 844, 390, true],
+    ['a tablet too short for the taller bar', 900, 650, true],
+    ['a short window', 1280, 580, true]
+  ])('opens where all of it can be reached on %s', async (_, width, height, sheet) => {
+    onScreen(width, height)
+    const calendar = await openCalendar()
+    expect(calendar).toBeTruthy()
+    expect(Boolean(calendar.closest('[data-vaul-drawer]'))).toBe(sheet)
+  })
+
+  it('scrolls inside the sheet when even that is too short', async () => {
+    onScreen(844, 390)
+    const calendar = await openCalendar()
+    const scroller = calendar.closest('.overflow-y-auto')
+    expect(scroller?.closest('[data-vaul-drawer]')).toBeTruthy()
+    expect(scroller.classList).toContain('min-h-0')
   })
 })

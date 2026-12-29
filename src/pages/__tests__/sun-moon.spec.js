@@ -115,6 +115,30 @@ describe('Sun & Moon page', () => {
     expect(route.query).toEqual({})
   })
 
+  it.each([
+    ['chosen', { t: '2026-11-16T21:00' }, '9:00 PM'],
+    ['live', {}, '3:48 PM']
+  ])('is back at the %s time after a swipe that began on the sky path', async (_, query, time) => {
+    const { route, router } = await setup({ query })
+    await ready()
+    const frame = async () => {
+      await vi.advanceTimersByTimeAsync(50)
+      await flushPromises()
+    }
+    const scrub = wrapper.find('[data-scrub]')
+    scrub.element.getBoundingClientRect = () => ({ left: 0, width: 1440 })
+    const fire = (type, clientX) =>
+      scrub.element.dispatchEvent(new MouseEvent(type, { clientX, button: 0 }))
+    fire('pointerdown', 600)
+    await frame()
+    expect(wrapper.find('[data-now-time]').text()).toContain('10:00 AM')
+    fire('pointercancel', 0)
+    await frame()
+    expect(wrapper.find('[data-now-time]').text()).toContain(time)
+    expect(route.query).toEqual(query)
+    expect(router.replace).not.toHaveBeenCalled()
+  })
+
   it('changes place after the finder closes, keeping the clock time, and comes back home', async () => {
     const { route } = await setup({ query: { t: '2026-11-16T21:00' } })
     await ready()

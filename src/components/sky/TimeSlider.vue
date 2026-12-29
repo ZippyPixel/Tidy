@@ -1,5 +1,5 @@
 <template>
-  <div class="px-3 pt-[22px]">
+  <div class="px-3 pt-4">
     <!-- design/TidySky slider: one 24-hour track for the chosen date, shaded night → twilight → day -->
     <div
       role="slider"
@@ -10,11 +10,11 @@
       aria-valuemax="1439"
       :aria-valuenow="minute"
       :aria-valuetext="timeText"
-      class="relative h-11 cursor-pointer touch-none rounded-lg outline-ring focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      class="relative h-11 cursor-pointer touch-pan-y rounded-lg outline-ring focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       @pointerdown="scrubDown"
       @pointermove="scrubMove"
       @pointerup="scrubUp"
-      @pointercancel="scrubUp"
+      @pointercancel="scrubCancel"
       @keydown="onKey"
     >
       <span

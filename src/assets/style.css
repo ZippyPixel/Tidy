@@ -70,6 +70,12 @@
     --moon-lit: 220 14% 86%;
     --moon-shadow: 220 10% 42%;
     --cloud-shade: 216 20% 86%;
+    /* Sun & Moon page: the night its scenes are set in. Not redefined in .dark: the sky ignores
+       the theme, the ground below it follows it. --night-lift is the glow behind the moon,
+       --night-day what daylight does to it. */
+    --night: 222 38% 5.5%;
+    --night-lift: 217 34% 13%;
+    --night-day: 214 38% 20%;
 
     /* charts (unovis) */
     --chart-line: var(--primary);
@@ -353,6 +359,76 @@
     .tidy-toggle-option {
       transition: none;
     }
+  }
+
+  /* Sun & Moon hero: midnight, lifted behind the moon; daylight adds a haze from below */
+  .sky-hero-lift {
+    background:
+      radial-gradient(75% 85% at 60% 44%, hsl(var(--night-lift)) 0%, hsl(var(--night) / 0) 100%),
+      hsl(var(--night));
+  }
+
+  .sky-hero-day {
+    background:
+      radial-gradient(90% 80% at 60% 40%, hsl(var(--night-day) / 0.7) 0%, hsl(var(--night-day) / 0) 100%),
+      linear-gradient(hsl(var(--night-day) / 0.35) 0%, hsl(var(--night-day) / 0.2) 70%, hsl(var(--night-day) / 0) 100%);
+  }
+
+  .sky-hero-glow {
+    background: radial-gradient(closest-side, hsl(214 50% 78% / 0.1) 48%, hsl(214 50% 70% / 0.035) 68%, transparent 100%);
+  }
+
+  /* the AM/PM thumb on the hero's glass, where the card colour would be too dark */
+  .sky-toggle .tidy-toggle-thumb {
+    background-color: hsl(var(--foreground) / 0.14);
+  }
+
+  /* a sideways scroller that fades out at its edges */
+  .sky-fade-x {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  }
+
+  /* Sun & Moon sections (sky/SkySection) show themselves the first time they are scrolled to:
+     words fade up a little, and a drawing of the day unrolls from midnight to midnight */
+  .sky-reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 700ms var(--ease-tidy),
+      transform 800ms var(--ease-tidy);
+  }
+
+  .sky-unroll {
+    clip-path: inset(-20% 100% -20% -2%);
+    transition: clip-path 1500ms var(--ease-tidy);
+  }
+
+  [data-seen] .sky-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-seen] .sky-unroll {
+    clip-path: inset(-20% -2% -20% -2%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sky-reveal,
+    .sky-unroll {
+      opacity: 1;
+      transform: none;
+      clip-path: none;
+      transition: none;
+    }
+  }
+
+  /* a scroller inside the gutter that runs to the screen's edges */
+  .page-bleed {
+    margin-left: calc(-1 * max(var(--gutter), env(safe-area-inset-left)));
+    margin-right: calc(-1 * max(var(--gutter), env(safe-area-inset-right)));
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
   }
 
   .page-gutter {

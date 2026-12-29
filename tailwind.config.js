@@ -69,6 +69,9 @@ module.exports = {
           DEFAULT: 'hsl(var(--tide) / <alpha-value>)',
           soft: 'hsl(var(--tide-soft) / <alpha-value>)'
         },
+        // the dark sky of the Sun & Moon page's scenes, the same in both themes
+        night: 'hsl(var(--night) / <alpha-value>)',
+        'night-lift': 'hsl(var(--night-lift) / <alpha-value>)',
         sun: 'hsl(var(--sun))',
         rain: 'hsl(var(--rain))',
         'cloud-highlight': 'hsl(var(--cloud-highlight))',

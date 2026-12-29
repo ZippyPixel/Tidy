@@ -1,6 +1,8 @@
 <template>
   <header
-    class="sticky top-0 z-30 border-b bg-background pt-[env(safe-area-inset-top)] [@media(max-height:500px)]:static"
+    class="top-0 z-30 border-b pt-[env(safe-area-inset-top)]"
+    :class="headerClass"
+    :data-stage="overlay ? stage : undefined"
   >
     <!-- V3 header. Phone: wordmark + search / locate / settings icon buttons (56px bar).
          md+: wordmark · search pill + locate · settings on a 68px grid, search column
@@ -66,7 +68,9 @@
           @open-auto-focus.prevent="$refs.screenSearch?.focus()"
         >
           <DialogTitle class="sr-only">{{ $t('header.searchCity') }}</DialogTitle>
-          <DialogDescription class="sr-only">{{ $t('header.searchPlaceholder') }}</DialogDescription>
+          <DialogDescription class="sr-only">{{
+            $t('header.searchPlaceholder')
+          }}</DialogDescription>
           <CitySearch ref="screenSearch" variant="screen" @close="searchOpen = false" />
         </DialogContent>
       </DialogPortal>
@@ -95,9 +99,15 @@ export default {
     DialogRoot,
     DialogTitle
   },
+  props: {
+    /** floats over a dark scene at the top of the page (layouts/immersive): clear at the very
+        top, frosted while the scene is behind it, the normal header from [data-ground] on */
+    overlay: { type: Boolean, default: false }
+  },
   data() {
     return {
       searchOpen: false,
+      stage: 'clear',
       // 44px icon buttons (design tap-target rule)
       iconButton:
         'flex size-11 flex-none items-center justify-center rounded-full hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50'
@@ -106,10 +116,37 @@ export default {
   computed: {
     // the header is real from the first frame; only locate waits, and only on its own
     // request (a refresh or a city search leaves it alone)
-    ...mapState(useWeatherStore, ['locating'])
+    ...mapState(useWeatherStore, ['locating']),
+    headerClass() {
+      if (!this.overlay) return 'sticky bg-background [@media(max-height:500px)]:static'
+      // Over the page without taking room in it. On a short screen it scrolls away: still sticky,
+      // but out of sight. When a phone is turned, Chrome keeps the place of what is at the top of
+      // the screen, and a header that went back to the top would take the page with it
+      return [
+        'sticky -mb-[calc(3.5rem+1px+env(safe-area-inset-top))] text-foreground transition-[background-color,border-color] duration-200 ease-standard motion-reduce:transition-none md:-mb-[calc(4.25rem+1px+env(safe-area-inset-top))] [@media(max-height:500px)]:-top-24',
+        {
+          clear: 'dark border-transparent bg-transparent [--muted:217_22%_15%]',
+          night: 'dark border-foreground/[0.08] bg-night/75 backdrop-blur-xl [--muted:217_22%_15%]',
+          ground: 'bg-background'
+        }[this.stage]
+      ]
+    }
+  },
+  mounted() {
+    if (!this.overlay) return
+    this.onScroll()
+    window.addEventListener('scroll', this.onScroll, { passive: true })
+  },
+  beforeUnmount() {
+    window.removeEventListener('scroll', this.onScroll)
   },
   methods: {
     ...mapActions(useWeatherStore, ['detectUserLocation']),
+    onScroll() {
+      const ground = document.querySelector('[data-ground]')?.getBoundingClientRect().top
+      if (ground != null && ground <= this.$el.offsetHeight) this.stage = 'ground'
+      else this.stage = window.scrollY < 8 ? 'clear' : 'night'
+    },
     // without permission this shows the approximate place and resolves; why, and what
     // to do, is a toast (stores/location locateFailed, location/LocationToast)
     async handleLocationClick() {

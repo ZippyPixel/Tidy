@@ -135,6 +135,22 @@ describe('Joar Sahara, 2026-11-16 3:48 PM', () => {
     expect(cells.find((c) => c.mo === 10 && c.d === 1)).toBeTruthy()
   })
 
+  it('gives every calendar month six weeks, so the calendar never changes height', () => {
+    // Feb 2026 fits in four weeks, Dec 2026 in five, Jan 2027 needs six
+    for (const [y, mo] of [
+      [2026, 1],
+      [2026, 11],
+      [2027, 0]
+    ]) {
+      const cells = sky.month(y, mo)
+      expect(cells).toHaveLength(42)
+      expect(new Date(cells[0].u).getUTCDay()).toBe(0)
+      expect(cells.filter((c) => c.mo === mo)).toHaveLength(
+        new Date(Date.UTC(y, mo + 1, 0)).getUTCDate()
+      )
+    }
+  })
+
   it('caches per day', () => {
     expect(sky.day(ds)).toBe(day)
   })
@@ -213,5 +229,39 @@ describe('coming-up event feed', () => {
   it('is cached per day', () => {
     const sky = createSky(A, { lat: 23.817, lon: 90.417, tz })
     expect(sky.events(ds)).toBe(sky.events(ds))
+  })
+})
+
+describe('lunation', () => {
+  const place = { lat: 23.817, lon: 90.417, tz: 'Asia/Dhaka' }
+  const sky = createSky(A, place)
+  const on = (s) => dayStart(parseT(`${s}T12:00`, place.tz), place.tz)
+  const date = (d) => formatT(d.ds, place.tz).slice(0, 10)
+
+  it('runs from the day of one new moon to the day before the next', () => {
+    const days = sky.lunation(on('2026-12-28'))
+    expect(date(days[0])).toBe('2026-12-09')
+    expect(date(days.at(-1))).toBe('2027-01-07')
+    expect(days.filter((d) => d.quarter != null).map((d) => [date(d), d.quarter])).toEqual([
+      ['2026-12-09', 0],
+      ['2026-12-17', 1],
+      ['2026-12-24', 2],
+      ['2026-12-31', 3]
+    ])
+  })
+
+  it('always contains the day it was asked for, the day of the new moon included', () => {
+    for (let ds = on('2027-01-01'), i = 0; i < 65; i++, ds = nextDayStart(ds, place.tz)) {
+      const days = sky.lunation(ds)
+      expect(days.length).toBeGreaterThanOrEqual(29)
+      expect(days.length).toBeLessThanOrEqual(30)
+      expect(days.some((d) => d.ds === ds)).toBe(true)
+    }
+  })
+
+  it('finds the nearest time the moon is at a phase, either way', () => {
+    const t = parseT('2026-12-28T16:00', place.tz)
+    expect(formatT(sky.phaseTime(t, 270), place.tz).slice(0, 10)).toBe('2026-12-31')
+    expect(formatT(sky.phaseTime(t, 180), place.tz).slice(0, 10)).toBe('2026-12-24')
   })
 })
